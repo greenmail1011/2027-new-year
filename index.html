@@ -205,7 +205,7 @@ var pref={};
 try{pref=JSON.parse(localStorage.getItem(LKEY)||'{}')||{};}catch(e){pref={};}
 function savePref(){try{localStorage.setItem(LKEY,JSON.stringify(pref));}catch(e){}}
 
-var MUSIC_VIDEOS={5:'https://www.youtube.com/watch?v=bSU0f719Rtk',6:'https://www.youtube.com/watch?v=DhSWgpJzhI8'};
+var MUSIC_VIDEOS={5:'https://www.youtube.com/watch?v=bSU0f719Rtk',6:'https://www.youtube.com/watch?v=dbG9H06Y15E'};
 var MUSIC_YT={6:'DhSWgpJzhI8'};
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function inline(t,dlg){
@@ -345,6 +345,9 @@ var MUSIC_VERSIONS={1:[
   {v:'大旗A',file:'M1_v2_A-web.mp3',note:'大旗A｜11/3 依第 4 次會議：開場即震撼→中段稍弱→尾段大旗再加強（2:29）'},
   {v:'大旗B',file:'M1_v2_B-web.mp3',note:'大旗B｜同一份提示詞的另一首（2:30）'},
   {v:'原版',file:'M1-web.mp3',note:'原版｜原本的門神威武版（2:28）'}],
+  6:[
+  {v:'舞蹈版',yt:'dbG9H06Y15E',note:'舞蹈版｜福氣要來到 帶動舞蹈示範影片'},
+  {v:'原曲',yt:'DhSWgpJzhI8',note:'原曲｜福氣要來到 原曲影片'}],
   2:[
   {v:'v1',file:'M2-v1-web.mp3',note:'v1｜晴宣朗朗上口版，12/15 採用為 M2 預設'},
   {v:'v3',file:'M2-v3-web.mp3',note:'v3｜依照 v2 的風格，結合 v1 的朗朗上口（最新生成）'},
@@ -353,14 +356,15 @@ function playMusic(i,vi){
   var dock=document.getElementById('musicDock'),audio=document.getElementById('musicAudio');
   var vers=MUSIC_VERSIONS[i],ver=vers?vers[vi||0]:null,key=i+(ver?'-'+ver.v:'');
   var yt=document.getElementById('musicYT');
-  if(MUSIC_YT[i]){
+  var ytid=ver&&ver.yt||MUSIC_YT[i];
+  if(ytid){
     audio.pause();audio.hidden=true;audio.dataset.music='';yt.hidden=false;
-    if(yt.dataset.id!==MUSIC_YT[i]){yt.src='https://www.youtube.com/embed/'+MUSIC_YT[i]+'?autoplay=1&rel=0&playsinline=1';yt.dataset.id=MUSIC_YT[i];}
+    if(yt.dataset.id!==ytid){yt.src='https://www.youtube.com/embed/'+ytid+'?autoplay=1&rel=0&playsinline=1';yt.dataset.id=ytid;}
   }else{
     if(yt.dataset.id){yt.src='about:blank';yt.dataset.id='';}
     yt.hidden=true;audio.hidden=false;
   }
-  if(!MUSIC_YT[i]&&audio.dataset.music!==key){audio.src='music/'+(ver?ver.file:MUSIC_FILES[i])+'?v='+MUSIC_REV;audio.dataset.music=key;}
+  if(!ytid&&audio.dataset.music!==key){audio.src='music/'+(ver?ver.file:MUSIC_FILES[i])+'?v='+MUSIC_REV;audio.dataset.music=key;}
   document.getElementById('musicTitle').textContent=(MUSIC_NAMES[i]||('M'+i))+(ver?' '+ver.v:'');
   var vb=document.getElementById('musicVers'),nt=document.getElementById('musicNote');
   if(vers){vb.hidden=false;nt.hidden=false;nt.textContent=ver.note;
@@ -370,7 +374,7 @@ function playMusic(i,vi){
   document.getElementById('musicStatus').textContent='載入中…';
   dock.hidden=false;document.body.classList.add('has-music');
   [].slice.call(document.querySelectorAll('.music-link')).forEach(function(b){b.setAttribute('aria-current',String(+b.dataset.music===i));});
-  if(MUSIC_YT[i]){document.getElementById('musicStatus').textContent='YouTube 播放中';return;}
+  if(ytid){document.getElementById('musicStatus').textContent='YouTube 播放中';return;}
   var p=audio.play();if(p&&p.catch)p.catch(function(){document.getElementById('musicStatus').textContent='請按播放器的播放鍵';});
 }
 function highlightMusicCues(){
