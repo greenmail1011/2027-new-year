@@ -117,6 +117,8 @@ p{margin:0}
 .dlg.long{grid-template-columns:1fr;gap:0}
 .spk{font-family:var(--serif);font-weight:700;color:var(--ink);white-space:nowrap}
 .dlg.long .spk{white-space:normal}
+.spk .actor{display:block;font-family:var(--sans);font-weight:400;font-size:11px;line-height:1.2;color:var(--muted)}
+.dlg.long .spk .actor{display:inline;margin-left:4px}
 .spk .sub{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
 .act{color:var(--act);font-size:15px}
 @media (min-width:560px){.act,.cueline{margin-left:calc(4.4em + 12px)}}
@@ -193,6 +195,7 @@ body.editing .act,body.editing .cueline{margin-left:0}
 (function(){
 var SRC=JSON.parse(document.getElementById('src').textContent);
 var ROLES=['阿嬤','阿誠','麗玲','小寶','妞妞','春嬌'];
+var ACTORS={'阿嬤':'冠德','阿誠':'瑋德','麗玲':'羽芯','小寶':'冠麟','妞妞':'欣柔','春嬌':'佳慧'};
 var SPEAKERS=['阿嬤','阿誠','麗玲','小寶','妞妞','春嬌','小寶、妞妞','全體'];
 var FONTS='<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">\n';
 var LKEY='kitchen-script-view', SKEY='kitchen-script-draft';
@@ -302,7 +305,10 @@ function renderBody(){
         var sel='<select class="spsel" data-si="'+i+'" aria-label="說話的角色">'+opts.map(function(o){return '<option'+(o===d.spk?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'<option value="__act">→ 改成舞台動作</option></select>';
         out.push('<div class="line dlg'+lng+changed(i)+'" data-s="'+who+'"><span class="spk">'+sel+'</span>'+wrapEdit(i,src(i,d.spk+'：',d.text))+'</div>');
       }else{
-        out.push('<div class="line dlg'+lng+'" data-s="'+who+'"><span class="spk">'+esc(shown)+(sub?'<span class="sub">'+esc(sub)+'</span>':'')+'</span><p>'+inline(d.text,true)+'</p></div>');
+        var parts=shown.split('、'),actorHtml='';
+        if(parts.length===1&&ACTORS[shown])actorHtml='<small class="actor">'+esc(ACTORS[shown])+'</small>';
+        else if(parts.length>1)shown=parts.map(function(x){return ACTORS[x]?x+'（'+ACTORS[x]+'）':x;}).join('、');
+        out.push('<div class="line dlg'+lng+'" data-s="'+who+'"><span class="spk">'+esc(shown)+actorHtml+(sub?'<span class="sub">'+esc(sub)+'</span>':'')+'</span><p>'+inline(d.text,true)+'</p></div>');
       }
       continue;
     }
