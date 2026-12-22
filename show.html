@@ -33,6 +33,15 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 .open .doorL,.open .doorR{transform:scaleX(.12)}
 .scene.photo>svg{transition:transform 2.6s ease,filter 2.6s ease;transform-origin:50% 0}
 .scene.photo.open>svg{transform:scale(1.07);filter:brightness(1.18) sepia(.15)}
+.gatebox{position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);background:url(bg/gate.jpg) center/100% 100%;transition:transform 5s ease-in-out;transform-origin:50% 0}
+.gatelight{position:absolute;left:20.78%;top:0;width:58.7%;height:100%;background:radial-gradient(ellipse at 50% 55%,#fff6cf 0,#ffd678 28%,#b4661d 62%,#3a1608 100%)}
+.leaves{position:absolute;inset:0;perspective:150cqw;perspective-origin:50% 50%}
+.leaf{position:absolute;top:0;height:100%;background-image:url(bg/gate.jpg);background-repeat:no-repeat;backface-visibility:hidden;transition:transform 5s cubic-bezier(.45,.05,.35,1),filter 5s ease-in-out}
+.leafL{left:20.78%;width:29.27%;background-size:341.64% 100%;background-position:29.38% 0;transform-origin:0 50%}
+.leafR{left:50.05%;width:29.43%;background-size:339.82% 100%;background-position:70.92% 0;transform-origin:100% 50%}
+.open .leafL{transform:rotateY(80deg);filter:brightness(.6)}
+.open .leafR{transform:rotateY(-80deg);filter:brightness(.6)}
+.open .gatebox{transform:translate(-50%,-50%) scale(1.05)}
 .deco{opacity:0;transition:opacity 1.2s}.deco.on{opacity:1}
 #prop{opacity:0;transition:opacity .6s;background:#fbf3e6}
 #prop.on{opacity:1}
@@ -185,6 +194,8 @@ function finaleSVG(){
 var cam=document.getElementById('cam'), SC={};
 /* 寫實背景照片（約 1980 年風格）；讀不到照片時保留上面的插畫 */
 function photoSVG(n){
+  /* 寫實門圖切成兩扇門板，開門時往內緩緩轉開 */
+  if(n==='gate') return '<div class="gatebox"><div class="gatelight"></div><div class="leaves"><div class="leaf leafL"></div><div class="leaf leafR"></div></div></div>';
   var s='<image href="bg/'+n+'.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>';
   if(n==='home'){
     s+='<g class="deco">'+lantern(178,300,.8)+lantern(455,300,.8)+R(512,290,96,52,'#f4ead2','stroke="#4a2f1c" stroke-width="5" rx="4"')+T(560,327,30,'春嬌','#33200f')+
@@ -345,7 +356,7 @@ var noBed=false,AU={},cur=null,paused=false,master=.9,fades={},AC=null,G={},OUT=
 try{var sv=localStorage.getItem('show-vol');if(sv!==null&&+sv>=0&&+sv<=1)master=+sv;}catch(e){}
 Object.keys(TRACK).forEach(function(k){var a=new Audio('music/'+TRACK[k].f+'?v='+MREV);a.preload='auto';a.loop=!!TRACK[k].loop;AU[k]=a;});
 var gongAu=new Audio('sfx/gong.mp3');gongAu.preload='auto';
-var doorAu=new Audio('sfx/door.mp3');doorAu.preload='auto';
+var doorAu=new Audio('sfx/door.mp3?v=2');doorAu.preload='auto';
 /* 先把音樂整首下載到裝置再播，避免手機邊下載邊播而斷續 */
 (function(){
   var ks=Object.keys(AU),done=0,fail=0;
@@ -397,7 +408,7 @@ var SFX={
   door:function(){
     doorAu.currentTime=0;doorAu.play().catch(function(){});
     var k=cur;if(!k)return;fade(k,level(k)*.3,200);
-    setTimeout(function(){if(cur===k)fade(k,level(k),800);},2600);
+    setTimeout(function(){if(cur===k)fade(k,level(k),800);},5400);
   },
   depart:function(){SFX.drums();},
   drums:function(){SFX.gong();[0,.22,.44].forEach(function(t){tone(95,t,.3,.8);});},
