@@ -30,8 +30,10 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 #title.on{opacity:1}#title{background:radial-gradient(ellipse at center,rgba(10,3,3,.82) 20%,rgba(10,3,3,.35) 70%)}
 #title b{font-size:11cqh;letter-spacing:.08em}
 #title span{font-size:5cqh;margin-top:2cqh}
-#subbox{position:absolute;left:0;right:0;bottom:0;padding:9cqh 5cqw 4.5cqh;background:linear-gradient(transparent,rgba(0,0,0,.82) 55%);text-align:center;color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
+#subbox{position:absolute;left:0;right:0;bottom:0;padding:9cqh 5cqw 11cqh;background:linear-gradient(transparent,rgba(0,0,0,.82) 55%);text-align:center;color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
 #subbox.on{opacity:1}
+/* 按鈕列出現時，字幕讓到按鈕上方 */
+body:has(#bar:not(.hide)) #subbox{padding-bottom:max(11cqh,72px)}
 #who{display:inline-block;font-size:3.6cqh;font-weight:700;color:#3a1606;background:#ffd36b;border-radius:2cqh;padding:.2cqh 2cqw;margin-bottom:1.4cqh}
 #line{font-size:6.4cqh;font-weight:700;line-height:1.35;text-shadow:0 .3cqh 1cqh #000;text-wrap:balance}
 #tr{font-size:4cqh;color:#ffe9b8;margin-top:.8cqh;line-height:1.35;text-wrap:balance}
