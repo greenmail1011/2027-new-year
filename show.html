@@ -88,6 +88,49 @@ body:has(#bar.hide) *{cursor:none!important}
 #m6L{font-size:3cqh;padding:1cqh 2.5cqw;border:1px solid #ffd36b;border-radius:1.5cqh;color:#ffd36b;cursor:pointer}
 #start #m6S{font-size:2.6cqh;line-height:1.3}
 #video video{width:100%;height:100%;object-fit:contain}
+/* ---------- 手機 ---------- */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+@media (max-width:1000px){#bar select{font-size:16px}} /* 小於 16px 時 iPhone 點選單會自動放大整頁 */
+/* 直向：畫面在上、字幕在中間、按鈕在下，全部不重疊（字幕與開始頁由程式移到 #wrap 外面） */
+@media (orientation:portrait) and (max-width:700px){
+  html,body{overflow-x:hidden}
+  body{display:flex;flex-direction:column;height:100dvh;overflow-y:auto;padding-top:env(safe-area-inset-top)}
+  #wrap{position:relative;inset:auto;flex:0 0 auto;width:100%}
+  #stage{width:100vw;height:56.25vw}
+  #title span{font-size:14px;margin-top:6px}
+  #stage:has(#subbox.on) #title{padding-bottom:0}
+  body #subbox,body:has(#bar:not(.hide)) #subbox{position:static;flex:1 1 auto;min-height:132px;max-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px;background:none}
+  #who{font-size:15px;padding:2px 14px;border-radius:12px;margin-bottom:8px}
+  #line{font-size:23px;text-shadow:none}
+  #tr{font-size:16px;margin-top:6px}
+  body #bar,body #bar.hide{position:static;transform:none;opacity:1;pointer-events:auto;width:100%;max-width:none;flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;border-radius:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#141414;white-space:nowrap}
+  #bar button{min-height:42px;padding:4px 2px}
+  #bPrev{grid-column:span 2}
+  #bNext{grid-column:span 3;order:-1;min-height:60px!important;font-size:19px!important;font-weight:700;background:#c0392b!important;border-color:#c0392b!important}
+  #bPrev{order:-2;min-height:60px!important;font-size:16px!important}
+  #jump{grid-column:span 4;max-width:none!important;width:100%;min-height:42px;order:-1}
+  #pos{order:-1;align-self:center;text-align:center;font-size:13px}
+  #volRow{grid-column:1/-1;order:9}
+  #bM6{grid-column:1/-1;order:-1}
+  #bFull{display:none}
+  #notes{font-size:12px;max-width:100%;left:0;top:0;padding:6px 8px;border-radius:0}
+  #start{position:fixed;gap:14px;padding:24px 20px 90px;overflow-y:auto;background:#0a0404}
+  #start h1{font-size:32px}#start p,#start #m6S{font-size:15px;line-height:1.6}
+  #start button{font-size:22px;padding:14px 48px;border-radius:14px}#start #resume{font-size:16px!important;padding:10px 18px}
+  #m6L{font-size:16px;padding:10px 18px;border-radius:10px}
+  .deskOnly{display:none}
+  body:has(#start:not([style*="none"])) #bar{display:none!important}
+}
+.phoneOnly{display:none}
+@media (orientation:portrait) and (max-width:700px){.phoneOnly{display:inline}}
+/* 橫向手機：畫面滿版，按鈕列縮成一排 */
+@media (orientation:landscape) and (max-height:500px){
+  #volRow,#bNotes,#bFull{display:none!important}
+  #bar{flex-wrap:nowrap;bottom:calc(4px + env(safe-area-inset-bottom));padding:5px 8px;gap:5px;font-size:13px}
+  #bar select{max-width:120px}
+  body:has(#bar:not(.hide)) #subbox{padding-bottom:62px}
+  #start{gap:7px}#start h1{font-size:26px}#start p,#start #m6S{font-size:12px;line-height:1.45}#start button{font-size:18px;padding:7px 36px}#m6L{font-size:13px;padding:5px 12px}
+}
 </style>
 </head>
 <body>
@@ -103,7 +146,7 @@ body:has(#bar.hide) *{cursor:none!important}
   <div id="notes"></div>
   <div id="start">
     <h1>老壇主的時光廚房</h1>
-    <p>演出投影頁<br>按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　M 開關台詞配樂　V 旁白　L 笑聲　N 操作提示（觀眾也看得到，排練用）</p>
+    <p>演出投影頁<br><span class="phoneOnly">點畫面或按「下一步」前進。手機橫放，畫面會變滿版。</span><span class="deskOnly">按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　M 開關台詞配樂　V 旁白　L 笑聲　N 操作提示（觀眾也看得到，排練用）</span></p>
     <button id="go" disabled>讀取劇本中…</button>
     <button id="resume" hidden style="background:#555;font-size:3cqh"></button>
     <label id="m6L">📁 載入最後帶動影片<input type="file" id="m6F" accept="video/*" hidden></label>
@@ -114,9 +157,9 @@ body:has(#bar.hide) *{cursor:none!important}
 </div></div>
 <div id="bar">
   <label id="volRow">🔊 音量<input type="range" id="vol" min="0" max="100" value="90"><output id="volN">90%</output></label>
-  <button id="bPrev">◀ 上一步</button><button id="bNext">下一步 ▶</button>
+  <button id="bPrev">◀&#xFE0E; 上一步</button><button id="bNext">下一步 ▶&#xFE0E;</button>
   <select id="jump" aria-label="跳到段落"></select>
-  <button id="bPause">⏸ 音樂</button>
+  <button id="bPause">⏸&#xFE0E; 音樂</button>
   <button id="bNar" aria-pressed="true">旁白</button>
   <button id="bLaugh" aria-pressed="true">笑聲</button>
   <button id="bNotes" aria-pressed="false">提示</button>
@@ -407,6 +450,7 @@ Object.keys(TRACK).forEach(function(k){var a=new Audio('music/'+TRACK[k].f+'?v='
 var gongAu=new Audio('sfx/gong.mp3');gongAu.preload='auto';
 var doorAu=new Audio('sfx/door.mp3?v=2');doorAu.preload='auto';
 /* 旁白與罐頭笑聲 */
+var LAUGH_WAIT=1500,laughT=0; /* 按下後等 1.5 秒才笑，讓演員把話講完（12/22 Harry） */
 var VO={},narOn=null,narT=0,ducked=null,noNar=false,noLaugh=false;
 try{noNar=localStorage.getItem('show-nonar')==='1';noLaugh=localStorage.getItem('show-nolaugh')==='1';}catch(e){}
 ['N1','N2','N3','N5','N6','laugh','chuckle'].forEach(function(k){
@@ -460,7 +504,7 @@ function setMusic(k){
   if(k){var a=AU[k];clearInterval(fades[k]);a.currentTime=0;var soft=k==='B2'||k==='B3';G[k].gain.value=soft?0:level(k);a.play().catch(function(){});if(soft)fade(k,level(k),2500);}
   pauseBtn();
 }
-function pauseBtn(){document.getElementById('bPause').textContent=paused?'▶ 音樂':'⏸ 音樂';}
+function pauseBtn(){document.getElementById('bPause').textContent=paused?'▶\uFE0E 音樂':'⏸\uFE0E 音樂';}
 function togglePause(){var mv=document.querySelector('#video video');if(mv){mv.paused?mv.play():mv.pause();return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
 function tone(freq,t,dur,gain,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(gain,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+dur);o.connect(g).connect(OUT);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+dur);}
 function noise(t,dur,gain,hp){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);var s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=gain;s.connect(f).connect(g).connect(OUT);s.start(AC.currentTime+t);}
@@ -526,7 +570,8 @@ function render(forward){
   stopNar();
   setMusic(c.music);
   if(forward&&c.sfx)SFX[c.sfx]();
-  if(forward&&c.vo&&!noLaugh){VO[c.vo].currentTime=0;VO[c.vo].play().catch(function(){});}
+  clearTimeout(laughT);
+  if(forward&&c.vo&&!noLaugh)laughT=setTimeout(function(){if(noLaugh)return;VO[c.vo].currentTime=0;VO[c.vo].play().catch(function(){});},LAUGH_WAIT);
   if(forward&&c.nar&&!noNar)playNar(c.nar,c.sfx?1800:700);
   lockUntil=forward&&c.hold?Date.now()+c.hold*1000:0;
   var nx=cues[idx+1];
@@ -549,6 +594,12 @@ function togNar(){noNar=!noNar;if(noNar)stopNar();$('subbox').classList.toggle('
 function togLaugh(){noLaugh=!noLaugh;if(noLaugh)['laugh','chuckle'].forEach(function(k){VO[k].pause();});tog();}
 function tog(){$('bNar').setAttribute('aria-pressed',!noNar);$('bLaugh').setAttribute('aria-pressed',!noLaugh);try{localStorage.setItem('show-nonar',noNar?1:0);localStorage.setItem('show-nolaugh',noLaugh?1:0);}catch(e){}}
 function full(){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{var r=e.requestFullscreen||e.webkitRequestFullscreen;if(r)r.call(e);}}
+/* 直向手機：字幕與開始頁搬到投影框外面，才有足夠大的字 */
+var phoneMQ=matchMedia('(orientation:portrait) and (max-width:700px)');
+function phoneLayout(){var p=phoneMQ.matches,sb=$('subbox'),st=$('start');
+  if(p){document.body.insertBefore(sb,$('bar'));document.body.appendChild(st);}
+  else{$('stage').insertBefore(sb,$('black'));$('stage').appendChild(st);}}
+phoneLayout();phoneMQ.addEventListener?phoneMQ.addEventListener('change',phoneLayout):phoneMQ.addListener(phoneLayout);
 var hideT;function poke(){$('bar').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(function(){if(running&&!$('bar').matches(':hover'))$('bar').classList.add('hide');},3000);}
 ['mousemove','touchstart'].forEach(function(e){addEventListener(e,poke,{passive:true});});
 $('stage').addEventListener('click',function(e){if(e.target.closest('#start'))return;step(1);});
