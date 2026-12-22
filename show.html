@@ -67,7 +67,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
   <div id="notes"></div>
   <div id="start">
     <h1>老壇主的時光廚房</h1>
-    <p>演出投影頁<br>按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　N 操作提示（觀眾也看得到，排練用）</p>
+    <p>演出投影頁<br>按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　M 開關台詞配樂　N 操作提示（觀眾也看得到，排練用）</p>
     <button id="go" disabled>讀取劇本中…</button>
     <button id="resume" hidden style="background:#555;font-size:3cqh"></button>
     <p id="src"></p>
@@ -184,7 +184,9 @@ function photoSVG(n){
 /* ---------- 劇本 → 投影步驟 ---------- */
 var ROLES=['阿嬤','阿誠','麗玲','小寶','妞妞','春嬌'];
 var ACTORS={'阿嬤':'冠德','阿誠':'瑋德','麗玲':'羽芯','小寶':'冠麟','妞妞':'欣柔','春嬌':'佳慧'};
-var TRACK={M1:{f:'M1_v3-web.mp3'},M2:{f:'M2-v1-web.mp3'},M3:{f:'M3-web.mp3',loop:true,v:.28},M4:{f:'M4-web.mp3'},M5:{f:'M5-web.mp3',loop:true}};
+var TRACK={M1:{f:'M1_v3-web.mp3'},M2:{f:'M2-v1-web.mp3'},M3:{f:'M3-web.mp3',loop:true,v:.28},M4:{f:'M4-web.mp3'},M5:{f:'M5-web.mp3',loop:true},
+  /* 台詞襯底（12/22 試用）：B1 出發、B2 心事、B3 溫暖、B4 團圓；按 M 可整組關掉 */
+  B1:{f:'B1_chufa.mp3',loop:true,v:.34},B2:{f:'B2_xinshi.mp3',loop:true,v:.22},B3:{f:'B3_wennuan.mp3',loop:true,v:.28},B4:{f:'B4_tuanyuan.mp3',loop:true,v:.34}};
 var MREV='20261215b';
 function parseDlg(ln){
   var m=ln.match(/^([^：*〔【（]{1,30}(?:（[^）]*）)?)：(.*)$/);if(!m)return null;
@@ -301,11 +303,22 @@ function buildCues(md){
   push({title:'過年囉！',sub:'',sfx:'crackers',note:'帶動結尾全體高喊，接鞭炮聲。'});
   music='M5';push({sec:'發放結緣品',title:'恭賀新禧',sub:'3D列印福定吉羊　結緣發放中',note:'M5 循環播放。花絮影片另外播。各區發完再按下一步。'});
   music=null;push({sec:'發放結緣品',title:'謝謝大家',sub:'羊年行大運',note:'結束。'});
+  /* 原本沒音樂的台詞段落補襯底，用台詞／場景定位，改劇本步數變了也對得上 */
+  var bed=null;
+  cues.forEach(function(c){
+    if(c.line&&c.line.indexOf('走！蘿蔔糕')===0)bed='B1';
+    if(c.music==='M4'||c.sfx==='drums')bed=null;
+    if(c.title==='春嬌家')bed='B2';
+    if(c.sfx==='chime'&&c.sec.indexOf('3-2')===0)bed='B3';
+    if(c.line&&c.line.indexOf('積善之家')>=0)bed='';      /* 金句與 3 秒留白：刻意安靜 */
+    if(bed&&!c.music)c.music=bed;
+    if(c.hold&&bed==='')bed='B4';
+  });
   return cues;
 }
 
 /* ---------- 聲音 ---------- */
-var AU={},cur=null,paused=false,master=.9,fades={},AC=null;
+var noBed=false,AU={},cur=null,paused=false,master=.9,fades={},AC=null;
 Object.keys(TRACK).forEach(function(k){var a=new Audio('music/'+TRACK[k].f+'?v='+MREV);a.preload='auto';a.loop=!!TRACK[k].loop;AU[k]=a;});
 var gongAu=new Audio('sfx/gong.mp3');gongAu.preload='auto';
 function level(k){return master*(TRACK[k].v||1);}
@@ -314,6 +327,7 @@ function fade(k,to,ms,done){
   fades[k]=setInterval(function(){var p=Math.min(1,(Date.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*p));if(p>=1){clearInterval(fades[k]);if(done)done();}},40);
 }
 function setMusic(k){
+  if(noBed&&k&&k.charAt(0)==='B')k=null;
   if(k===cur)return;
   if(cur){(function(old){fade(old,0,1200,function(){AU[old].pause();});})(cur);}
   cur=k;paused=false;
@@ -398,6 +412,7 @@ addEventListener('keydown',function(e){
   if(k===' '||k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k==='Enter'){e.preventDefault();if(!e.repeat)step(1);}
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();if(!e.repeat)step(-1);}
   else if(k==='f'||k==='F')full();else if(k==='p'||k==='P')togglePause();else if(k==='n'||k==='N')notes();
+  else if(k==='m'||k==='M'){noBed=!noBed;setMusic(cues[idx].music);}
   else if(k==='b'||k==='B'||k==='.')black(!$('black').classList.contains('on'));
 });
 
