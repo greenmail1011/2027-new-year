@@ -71,6 +71,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
     <button id="go" disabled>讀取劇本中…</button>
     <button id="resume" hidden style="background:#555;font-size:3cqh"></button>
     <p id="src"></p>
+    <p id="dl"></p>
   </div>
 </div></div>
 <div id="bar">
@@ -321,6 +322,17 @@ function buildCues(md){
 var noBed=false,AU={},cur=null,paused=false,master=.9,fades={},AC=null;
 Object.keys(TRACK).forEach(function(k){var a=new Audio('music/'+TRACK[k].f+'?v='+MREV);a.preload='auto';a.loop=!!TRACK[k].loop;AU[k]=a;});
 var gongAu=new Audio('sfx/gong.mp3');gongAu.preload='auto';
+/* 先把音樂整首下載到裝置再播，避免手機邊下載邊播而斷續 */
+(function(){
+  var ks=Object.keys(AU),done=0,fail=0;
+  function show(){document.getElementById('dl').textContent=done+fail<ks.length?'音樂下載中 '+done+'／'+ks.length+'（下載完再開始，聲音才不會斷）':fail?'有 '+fail+' 首沒下載成功，會改成邊播邊下載':'✓ 音樂已下載完成';}
+  show();
+  ks.forEach(function(k){
+    fetch('music/'+TRACK[k].f+'?v='+MREV).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
+      if(cur!==k)AU[k].src=URL.createObjectURL(b);done++;show();
+    }).catch(function(){fail++;show();});
+  });
+})();
 function level(k){return master*(TRACK[k].v||1);}
 function fade(k,to,ms,done){
   var a=AU[k],from=a.volume,t0=Date.now();clearInterval(fades[k]);
@@ -442,7 +454,7 @@ $('go').onclick=function(e){
   e.stopPropagation();this.blur();
   AC=new (window.AudioContext||window.webkitAudioContext)();
   /* 解鎖各音軌，之後才能程式播放 */
-  Object.keys(AU).map(function(k){return AU[k];}).concat(gongAu).forEach(function(a){a.muted=true;var p=a.play();if(p)p.then(function(){a.pause();a.currentTime=0;a.muted=false;}).catch(function(){a.muted=false;});});
+  Object.keys(AU).map(function(k){return AU[k];}).concat(gongAu).forEach(function(a){a.muted=true;var p=a.play();if(p)p.then(function(){if(!(cur&&AU[cur]===a)){a.pause();a.currentTime=0;}a.muted=false;}).catch(function(){a.muted=false;});});
   setTimeout(function(){
     $('start').style.display='none';running=true;idx=0;
     if(resumeAt){idx=resumeAt;}
