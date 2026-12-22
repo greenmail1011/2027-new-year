@@ -159,7 +159,7 @@ function finaleSVG(){
   [[260,230,'#ffd35a'],[1330,200,'#ff9ac2'],[1100,110,'#8fe3ff'],[520,120,'#b7ff8a'],[180,560,'#ff9a4a'],[1440,520,'#ffd35a']].forEach(function(f){
     for(var i=0;i<16;i++){var a=i*Math.PI/8;s+=P('M'+(f[0]+Math.cos(a)*35)+' '+(f[1]+Math.sin(a)*35)+'L'+(f[0]+Math.cos(a)*115)+' '+(f[1]+Math.sin(a)*115),'none','stroke="'+f[2]+'" stroke-width="6" stroke-linecap="round" opacity=".85"');}
   });
-  s+=spring(800,280,230)+lantern(120,160,1.4)+lantern(1480,160,1.4)+T(800,560,96,'羊年行大運','#ffe08a')+T(800,630,44,'三 羊 開 泰','#ffd36b');
+  s+=spring(800,280,230)+lantern(120,160,1.4)+lantern(1480,160,1.4)+T(800,560,96,'羊年行大運','#ffe08a')+T(800,630,44,'彌勒迎春　吉「羊」如意','#ffd36b');
   return svg(s);
 }
 
@@ -204,7 +204,7 @@ function buildCues(md){
     for(var k in o)c[k]=o[k];
     note=[];cues.push(c);return c;
   }
-  push({sec:'開場',title:'老壇主的時光廚房',sub:'2027 新春團拜｜三羊開泰',note:'開場等待畫面。按下一步：M1 起。'});
+  push({sec:'開場',title:'老壇主的時光廚房',sub:'2027 新春團拜｜彌勒迎春　吉「羊」如意',note:'開場等待畫面。按下一步：M1 起。'});
   for(i=0;i<lines.length;i++){
     var ln=lines[i].trim(),m;
     if(!ln)continue;
