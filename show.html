@@ -85,6 +85,9 @@ body:has(#bar.hide) *{cursor:none!important}
 #start p{font-size:3cqh;line-height:1.8;color:#ddd}
 #start button{font:inherit;font-size:4.5cqh;font-weight:700;padding:1.6cqh 5cqw;border:0;border-radius:2cqh;background:#c0392b;color:#fff;cursor:pointer}
 #start button:disabled{opacity:.5}
+#m6L{font-size:3cqh;padding:1cqh 2.5cqw;border:1px solid #ffd36b;border-radius:1.5cqh;color:#ffd36b;cursor:pointer}
+#start #m6S{font-size:2.6cqh;line-height:1.3}
+#video video{width:100%;height:100%;object-fit:contain}
 </style>
 </head>
 <body>
@@ -103,6 +106,8 @@ body:has(#bar.hide) *{cursor:none!important}
     <p>演出投影頁<br>按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　M 開關台詞配樂　V 旁白　L 笑聲　N 操作提示（觀眾也看得到，排練用）</p>
     <button id="go" disabled>讀取劇本中…</button>
     <button id="resume" hidden style="background:#555;font-size:3cqh"></button>
+    <label id="m6L">📁 載入最後帶動影片<input type="file" id="m6F" accept="video/*" hidden></label>
+    <p id="m6S"></p>
     <p id="src"></p>
     <p id="dl"></p>
   </div>
@@ -365,7 +370,7 @@ function buildCues(md){
     }
   }
   sec='四、轉場與帶動';scene='finale';focus='full';prop=null;freeze=false;deco=false;
-  music=null;push({video:true,note:'M6《福氣要來到》全體帶動（YouTube，需要網路）。畫面中的播放鍵可重播；跳完按下一步。'});
+  music=null;push({video:true,note:'M6《好運樣樣來》全體帶動。P 可暫停；跳完按下一步。'});
   push({title:'過年囉！',sub:'',sfx:'crackers',note:'帶動結尾全體高喊，接鞭炮聲。'});
   music='M5';push({sec:'發放結緣品',title:'恭賀新禧',sub:'3D列印福定吉羊　結緣發放中',note:'M5 循環播放。花絮影片另外播。各區發完再按下一步。'});
   music=null;push({sec:'發放結緣品',title:'謝謝大家',sub:'羊年行大運',note:'結束。'});
@@ -456,7 +461,7 @@ function setMusic(k){
   pauseBtn();
 }
 function pauseBtn(){document.getElementById('bPause').textContent=paused?'▶ 音樂':'⏸ 音樂';}
-function togglePause(){if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
+function togglePause(){var mv=document.querySelector('#video video');if(mv){mv.paused?mv.play():mv.pause();return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
 function tone(freq,t,dur,gain,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(gain,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+dur);o.connect(g).connect(OUT);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+dur);}
 function noise(t,dur,gain,hp){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);var s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=gain;s.connect(f).connect(g).connect(OUT);s.start(AC.currentTime+t);}
 var SFX={
@@ -481,16 +486,23 @@ var SFX={
 
 /* ---------- 畫面 ---------- */
 var $=function(id){return document.getElementById(id);};
-var cues=[],idx=0,running=false,lockUntil=0,last=0,yt='dbG9H06Y15E';
+var cues=[],idx=0,running=false,lockUntil=0,last=0,yt='DhSWgpJzhI8';
+/* 最後的帶動影片（好運樣樣來＋動作示範）：歌曲有版權、影片有人像，不放公開網站；由操作者選檔，存在這台電腦的瀏覽器裡 */
+var m6=null,m6Local=true;
+function m6DB(fn){return new Promise(function(ok,no){var q=indexedDB.open('kitchen-show',1);q.onupgradeneeded=function(){q.result.createObjectStore('f');};q.onerror=function(){no(q.error);};q.onsuccess=function(){var t=q.result.transaction('f','readwrite'),x=fn(t.objectStore('f'));t.oncomplete=function(){ok(x.result);q.result.close();};t.onerror=t.onabort=function(){no(t.error);};};});}
+function m6Set(b,saved){if(m6)URL.revokeObjectURL(m6);m6=b?URL.createObjectURL(b):null;$('m6S').textContent=b?'✓ 最後帶動影片已就緒（不需要網路）'+(saved?'':'；這次有效，重新整理後要再選一次'):'⚠ 還沒載入最後帶動影片，會改播 YouTube 原曲（需要網路）';}
 /* 鏡頭：[放大倍率, 左上角 x, y]（以 1600×900 為準） */
 var CAM={full:[1,0,0,0,0],kitchen:[1.55,568,200,1,0],alley:[1,0,0,0,0],chun:[1.55,0,200,0,1]};
 var PROP={lid:'img/lid.png',phone1:'img/phone1.png',phone2:'img/phone2.png'};
 Object.keys(PROP).forEach(function(k){new Image().src=PROP[k];});
 function showVideo(on){
   var v=$('video');
-  if(on){if(!v.firstChild)v.innerHTML='<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';v.firstChild.onload=function(){setTimeout(ytVol,800);setTimeout(ytVol,2500);};}
-  else v.innerHTML='';
-  v.classList.toggle('on',on);$('bM6').hidden=!on;
+  if(on&&m6&&m6Local){
+    if(!v.querySelector('video')){v.innerHTML='<video playsinline></video>';var e=v.firstChild;e.src=m6;if(AC)AC.createMediaElementSource(e).connect(OUT);e.play().catch(function(){});}
+  }
+  else if(on){if(!v.firstChild)v.innerHTML='<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';v.firstChild.onload=function(){setTimeout(ytVol,800);setTimeout(ytVol,2500);};}
+  else{var o=v.querySelector('video');if(o){o.pause();o.removeAttribute('src');o.load();}v.innerHTML='';}
+  v.classList.toggle('on',on);$('bM6').hidden=!on;$('bM6').textContent=m6&&m6Local?'改播 YouTube':m6?'播動作影片':yt==='DhSWgpJzhI8'?'換舞蹈版':'換原曲';
 }
 /* 角色標籤後面加演員名：阿嬤（冠德）；多人同說時各自標，「全體」不標 */
 function whoLabel(w){return w.split('、').map(function(n){return ACTORS[n]?n+'（'+ACTORS[n]+'）':n;}).join('、');}
@@ -548,7 +560,11 @@ $('vol').onchange=function(){this.blur();};
 $('vol').addEventListener('touchmove',poke,{passive:true});
 setVol(master);
 ['pointerdown','keydown'].forEach(function(e){addEventListener(e,wake,{passive:true});});
-$('bM6').onclick=function(){yt=yt==='dbG9H06Y15E'?'DhSWgpJzhI8':'dbG9H06Y15E';this.textContent=yt==='dbG9H06Y15E'?'換原曲':'換舞蹈版';$('video').innerHTML='';showVideo(true);};
+$('bM6').onclick=function(){if(m6)m6Local=!m6Local;else yt=yt==='dbG9H06Y15E'?'DhSWgpJzhI8':'dbG9H06Y15E';showVideo(false);showVideo(true);};
+$('m6F').onchange=function(){var f=this.files[0];if(!f)return;$('m6S').textContent='儲存中…';
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+  m6DB(function(o){return o.put(f,'m6');}).then(function(){m6Set(f,true);},function(){m6Set(f,false);});};
+m6DB(function(o){return o.get('m6');}).then(function(b){if(!m6)m6Set(b||null,true);},function(){m6Set(null);});
 $('jump').onchange=function(){if(!running)return;idx=+this.value;black(false);render(true);this.blur();};
 addEventListener('keydown',function(e){
   if(e.metaKey||e.ctrlKey||e.altKey)return;
