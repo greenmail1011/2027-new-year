@@ -352,7 +352,7 @@ var SFX={
 var $=function(id){return document.getElementById(id);};
 var cues=[],idx=0,running=false,lockUntil=0,last=0,yt='dbG9H06Y15E';
 /* 鏡頭：[放大倍率, 左上角 x, y]（以 1600×900 為準） */
-var CAM={full:[1,0,0,0,0],kitchen:[1.55,568,200,1,0],alley:[1.55,284,140,1,1],chun:[1.55,0,200,0,1]};
+var CAM={full:[1,0,0,0,0],kitchen:[1.55,568,200,1,0],alley:[1,0,0,0,0],chun:[1.55,0,200,0,1]};
 var PROP={lid:'img/lid.png',phone1:'img/phone1.png',phone2:'img/phone2.png'};
 Object.keys(PROP).forEach(function(k){new Image().src=PROP[k];});
 function showVideo(on){
