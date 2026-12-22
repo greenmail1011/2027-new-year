@@ -42,6 +42,8 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 .open .leafL{transform:rotateY(80deg);filter:brightness(.6)}
 .open .leafR{transform:rotateY(-80deg);filter:brightness(.6)}
 .open .gatebox{transform:translate(-50%,-50%) scale(1.05)}
+.gv{position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);object-fit:cover;opacity:0;pointer-events:none}
+.gv.show{opacity:1}
 .deco{opacity:0;transition:opacity 1.2s}.deco.on{opacity:1}
 #prop{opacity:0;transition:opacity .6s;background:#fbf3e6}
 #prop.on{opacity:1}
@@ -193,9 +195,30 @@ function finaleSVG(){
 
 var cam=document.getElementById('cam'), SC={};
 /* 寫實背景照片（約 1980 年風格）；讀不到照片時保留上面的插畫 */
+/* 第 1 步：門神走出門板（gate1）；下一步：回到門板、開門（gate2）。影片讀不到時保留原本的 CSS 開門 */
+var GV=['video/gate1.mp4','video/gate2.mp4'],gvEl=null,gvIdx=-1;
+function gateVid(c,i){return '<video class="gv '+c+'" muted playsinline preload="auto" src="'+GV[i]+'"></video>';}
+GV.forEach(function(u,i){fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
+  GV[i]=URL.createObjectURL(b);var v=document.querySelector(i?'.gvB':'.gvA');if(v&&v!==gvEl)v.src=GV[i];}).catch(function(){});});
+function gateVideo(c){
+  var a=document.querySelector('.gvA'),b=document.querySelector('.gvB');if(!a)return;
+  var v=running&&c.scene==='gate'&&!c.title?(c.open?b:a):null,back=idx<gvIdx;gvIdx=idx;
+  if(v===gvEl)return;
+  gvEl=v;
+  [a,b].forEach(function(x){if(x!==v){x.pause();if(!v||x===b)x.classList.remove('show');}});
+  if(!v)return;
+  if(v===a)b.classList.remove('show');
+  var go=function(){
+    if(gvEl!==v)return;
+    var on=function(){if(gvEl===v){v.classList.add('show');if(v===b)a.classList.remove('show');}};
+    if(back){v.onseeked=on;v.currentTime=Math.max(0,v.duration-.05);}
+    else{v.onplaying=on;v.currentTime=0;v.play().catch(function(){});}
+  };
+  if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
+}
 function photoSVG(n){
   /* 寫實門圖切成兩扇門板，開門時往內緩緩轉開 */
-  if(n==='gate') return '<div class="gatebox"><div class="gatelight"></div><div class="leaves"><div class="leaf leafL"></div><div class="leaf leafR"></div></div></div>';
+  if(n==='gate') return '<div class="gatebox"><div class="gatelight"></div><div class="leaves"><div class="leaf leafL"></div><div class="leaf leafR"></div></div></div>'+gateVid('gvA',0)+gateVid('gvB',1);
   var s='<image href="bg/'+n+'.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>';
   if(n==='home'){
     s+='<g class="deco">'+lantern(178,300,.8)+lantern(455,300,.8)+R(512,290,96,52,'#f4ead2','stroke="#4a2f1c" stroke-width="5" rx="4"')+T(560,327,30,'春嬌','#33200f')+
@@ -406,9 +429,10 @@ var SFX={
   chime:function(){[880,1760,2640].forEach(function(f,i){tone(f,0,2.6-i*.6,.28/(i+1),'triangle');});},
   /* 木門打開；這 2.6 秒把配樂壓低，才聽得到 */
   door:function(){
-    doorAu.currentTime=0;doorAu.play().catch(function(){});
+    var at=cues[idx],wait=document.querySelector('.gvB')?2000:0;
+    setTimeout(function(){if(cues[idx]===at){doorAu.currentTime=0;doorAu.play().catch(function(){});}},wait);
     var k=cur;if(!k)return;fade(k,level(k)*.3,200);
-    setTimeout(function(){if(cur===k)fade(k,level(k),800);},5400);
+    setTimeout(function(){if(cur===k)fade(k,level(k),800);},7400);
   },
   depart:function(){SFX.drums();},
   drums:function(){SFX.gong();[0,.22,.44].forEach(function(t){tone(95,t,.3,.8);});},
@@ -447,6 +471,7 @@ function render(forward){
   if(c.title){t.children[0].textContent=c.title;t.children[1].textContent=c.sub||'';}
   var sb=$('subbox');sb.classList.toggle('on',!!c.line);
   if(c.line){$('who').textContent=whoLabel(c.who);$('line').textContent=c.line;$('tr').textContent=c.tr||'';['who','line','tr'].forEach(function(id){var e=$(id);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');});}
+  gateVideo(c);
   showVideo(!!c.video);
   setMusic(c.music);
   if(forward&&c.sfx)SFX[c.sfx]();
