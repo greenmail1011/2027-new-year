@@ -71,6 +71,11 @@ body:has(#bar:not(.hide)) #subbox{padding-bottom:max(11cqh,120px)}
 #video{display:none;background:#000}
 #video.on{display:block}
 #video iframe{width:100%;height:100%;border:0}
+/* 沒載入完整影片的人：YouTube 原曲（有聲）＋無聲動作影片並排，動作跟著歌曲時間走 */
+#video.duo{display:none;background:#14090a url(bg/finale.jpg) center/cover}
+#video.duo.on{display:flex;align-items:center;justify-content:center;gap:1.5cqw;padding:0 1.5cqw}
+#video.duo iframe{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:16/9}
+#video.duo video{flex:none;width:auto;height:98cqh;aspect-ratio:4/5;border:.5cqh solid #ffd45c}
 #notes{position:absolute;left:1cqw;top:1cqh;max-width:44cqw;background:rgba(0,0,0,.8);color:#d8f3d0;font-size:2.4cqh;line-height:1.5;padding:1.2cqh 1.2cqw;border-radius:1cqh;display:none;pointer-events:none;white-space:pre-wrap}
 #notes.on{display:block}
 #bar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:max-content;gap:6px;align-items:center;background:rgba(20,20,20,.92);padding:7px 10px;border-radius:12px;color:#ddd;font-size:14px;z-index:9;transition:opacity .4s;white-space:nowrap;max-width:98vw}
@@ -508,7 +513,7 @@ function setMusic(k){
   pauseBtn();
 }
 function pauseBtn(){document.getElementById('bPause').textContent=paused?'▶\uFE0E 音樂':'⏸\uFE0E 音樂';}
-function togglePause(){var mv=document.querySelector('#video video');if(mv){mv.paused?mv.play():mv.pause();return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
+function togglePause(){var mv=document.querySelector('#video:not(.duo) video');if(mv){mv.paused?mv.play():mv.pause();return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
 function tone(freq,t,dur,gain,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(gain,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+dur);o.connect(g).connect(OUT);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+dur);}
 function noise(t,dur,gain,hp){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);var s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=gain;s.connect(f).connect(g).connect(OUT);s.start(AC.currentTime+t);}
 var SFX={
@@ -542,13 +547,29 @@ function m6Set(b,saved){if(m6)URL.revokeObjectURL(m6);m6=b?URL.createObjectURL(b
 var CAM={full:[1,0,0,0,0],kitchen:[1.55,568,200,1,0],alley:[1,0,0,0,0],chun:[1.55,0,200,0,1]};
 var PROP={lid:'img/lid.png',phone1:'img/phone1.png',phone2:'img/phone2.png'};
 Object.keys(PROP).forEach(function(k){new Image().src=PROP[k];});
+var DANCE='video/dance.mp4',DANCE_YT='DhSWgpJzhI8',danceOK=false;
+fetch(DANCE,{method:'HEAD'}).then(function(r){danceOK=r.ok;}).catch(function(){});
+/* YouTube 每隔幾百毫秒回報播放狀態與秒數；廣告、暫停、拖曳時，動作影片都跟著走 */
+addEventListener('message',function(e){
+  if(e.origin!=='https://www.youtube.com')return;
+  var f=document.querySelector('#video iframe'),v=document.querySelector('#video.duo video');if(!f||!v||e.source!==f.contentWindow)return;
+  var d;try{d=JSON.parse(e.data).info;}catch(x){return;}if(!d)return;
+  if(d.playerState!==undefined)v._st=d.playerState;
+  if(typeof d.currentTime==='number'&&Math.abs(v.currentTime-d.currentTime)>.35&&d.currentTime<v.duration)v.currentTime=d.currentTime;
+  if(v._st===1&&(d.currentTime===undefined||d.currentTime<v.duration)){if(v.paused&&!v.ended)v.play().catch(function(){});}else if(v._st!==undefined&&v._st!==1)v.pause();
+});
+function ytListen(){var f=document.querySelector('#video iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube.com');}
 function showVideo(on){
   var v=$('video');
   if(on&&m6&&m6Local){
+    v.classList.remove('duo');
     if(!v.querySelector('video')){v.innerHTML='<video playsinline></video>';var e=v.firstChild;e.src=m6;if(AC)AC.createMediaElementSource(e).connect(OUT);e.play().catch(function(){});}
   }
-  else if(on){if(!v.firstChild)v.innerHTML='<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';v.firstChild.onload=function(){setTimeout(ytVol,800);setTimeout(ytVol,2500);};}
-  else{var o=v.querySelector('video');if(o){o.pause();o.removeAttribute('src');o.load();}v.innerHTML='';}
+  else if(on){if(!v.firstChild)v.innerHTML='<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';v.firstChild.onload=function(){setTimeout(ytVol,800);setTimeout(ytVol,2500);[0,500,1500,3000].forEach(function(t){setTimeout(ytListen,t);});};
+    var duo=danceOK&&yt===DANCE_YT;v.classList.toggle('duo',duo);
+    if(duo&&!v.querySelector('video')){var dv=document.createElement('video');dv.muted=true;dv.playsInline=true;dv.setAttribute('playsinline','');dv.preload='auto';dv.src=DANCE;v.appendChild(dv);}
+  }
+  else{var o=v.querySelector('video');if(o){o.pause();o.removeAttribute('src');o.load();}v.innerHTML='';v.classList.remove('duo');}
   v.classList.toggle('on',on);$('bM6').hidden=!on;$('bM6').textContent=m6&&m6Local?'改播 YouTube':m6?'播動作影片':yt==='DhSWgpJzhI8'?'換舞蹈版':'換原曲';
 }
 /* 角色標籤後面加演員名：阿嬤（冠德）；多人同說時各自標，「全體」不標 */
