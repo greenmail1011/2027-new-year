@@ -193,10 +193,10 @@ function photoSVG(n){
   }
   return svg(s);
 }
-['gate','home','finale'].forEach(function(n){
-  var d=document.createElement('div');d.className='scene';d.innerHTML={gate:gateSVG,home:homeSVG,finale:finaleSVG}[n]();cam.appendChild(d);SC[n]=d;
+['gate','home','living','finale'].forEach(function(n){
+  var d=document.createElement('div');d.className='scene';d.innerHTML={gate:gateSVG,home:homeSVG,living:homeSVG,finale:finaleSVG}[n]();cam.appendChild(d);SC[n]=d;
 });
-['gate','home','finale'].forEach(function(n){
+['gate','home','living','finale'].forEach(function(n){
   var img=new Image();img.onload=function(){SC[n].innerHTML=photoSVG(n);SC[n].classList.add('photo');if(running)render(false);};img.src='bg/'+n+'.jpg';
 });
 
@@ -291,7 +291,7 @@ function buildCues(md){
     /* 以下是舞台指示：觀眾看不到，只有需要換畫面或聲音時才成為一步 */
     var clean=ln.replace(/^- /,'');
     if(phase===2){
-      if(/^【M2/.test(ln)){music='M2';scene='home';focus='clean';push({title:'歡樂大掃除',sub:'起床囉！年欲到囉',note:'M2 起（前奏雞啼）。'});}
+      if(/^【M2/.test(ln)){music='M2';scene='living';focus='full';push({title:'歡樂大掃除',sub:'起床囉！年欲到囉',note:'M2 起（前奏雞啼）。'});}
       else if(/^- 0:05/.test(ln))note.push(clean);
       else if(/^- 0:20/.test(ln)){push({note:'大掃除舞蹈。跳完（尾奏換景）再按下一步。\n'+clean});}
       else note.push(clean);
@@ -410,7 +410,7 @@ var SFX={
 var $=function(id){return document.getElementById(id);};
 var cues=[],idx=0,running=false,lockUntil=0,last=0,yt='dbG9H06Y15E';
 /* 鏡頭：[放大倍率, 左上角 x, y]（以 1600×900 為準） */
-var CAM={full:[1,0,0,0,0],clean:[2.46,950,308,0,0],kitchen:[1.55,568,200,1,0],alley:[1,0,0,0,0],chun:[1.55,0,200,0,1]};
+var CAM={full:[1,0,0,0,0],kitchen:[1.55,568,200,1,0],alley:[1,0,0,0,0],chun:[1.55,0,200,0,1]};
 var PROP={lid:'img/lid.png',phone1:'img/phone1.png',phone2:'img/phone2.png'};
 Object.keys(PROP).forEach(function(k){new Image().src=PROP[k];});
 function showVideo(on){
