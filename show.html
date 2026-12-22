@@ -291,7 +291,7 @@ function buildCues(md){
     /* 以下是舞台指示：觀眾看不到，只有需要換畫面或聲音時才成為一步 */
     var clean=ln.replace(/^- /,'');
     if(phase===2){
-      if(/^【M2/.test(ln)){music='M2';scene='home';focus='full';push({title:'歡樂大掃除',sub:'起床囉！年欲到囉',note:'M2 起（前奏雞啼）。'});}
+      if(/^【M2/.test(ln)){music='M2';scene='home';focus='clean';push({title:'歡樂大掃除',sub:'起床囉！年欲到囉',note:'M2 起（前奏雞啼）。'});}
       else if(/^- 0:05/.test(ln))note.push(clean);
       else if(/^- 0:20/.test(ln)){push({note:'大掃除舞蹈。跳完（尾奏換景）再按下一步。\n'+clean});}
       else note.push(clean);
@@ -345,6 +345,7 @@ var noBed=false,AU={},cur=null,paused=false,master=.9,fades={},AC=null,G={},OUT=
 try{var sv=localStorage.getItem('show-vol');if(sv!==null&&+sv>=0&&+sv<=1)master=+sv;}catch(e){}
 Object.keys(TRACK).forEach(function(k){var a=new Audio('music/'+TRACK[k].f+'?v='+MREV);a.preload='auto';a.loop=!!TRACK[k].loop;AU[k]=a;});
 var gongAu=new Audio('sfx/gong.mp3');gongAu.preload='auto';
+var doorAu=new Audio('sfx/door.mp3');doorAu.preload='auto';
 /* 先把音樂整首下載到裝置再播，避免手機邊下載邊播而斷續 */
 (function(){
   var ks=Object.keys(AU),done=0,fail=0;
@@ -364,6 +365,7 @@ function initAudio(){
   OUT=AC.createGain();OUT.gain.value=master;OUT.connect(AC.destination);
   Object.keys(AU).forEach(function(k){G[k]=AC.createGain();AC.createMediaElementSource(AU[k]).connect(G[k]).connect(OUT);});
   AC.createMediaElementSource(gongAu).connect(OUT);
+  AC.createMediaElementSource(doorAu).connect(OUT);
 }
 function wake(){if(AC&&AC.state!=='running')AC.resume();}
 function ytVol(){var f=document.querySelector('#video iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[Math.round(master*100)]}),'https://www.youtube.com');}
@@ -391,7 +393,12 @@ function noise(t,dur,gain,hp){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuf
 var SFX={
   gong:function(){gongAu.currentTime=0;gongAu.play().catch(function(){});},
   chime:function(){[880,1760,2640].forEach(function(f,i){tone(f,0,2.6-i*.6,.28/(i+1),'triangle');});},
-  door:function(){var o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(130,t+.6);o.frequency.linearRampToValueAtTime(85,t+1.3);f.type='bandpass';f.frequency.value=900;f.Q.value=6;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.5,t+.2);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(f).connect(g).connect(OUT);o.start(t);o.stop(t+1.4);SFX.gong();},
+  /* 木門打開；這 2.6 秒把配樂壓低，才聽得到 */
+  door:function(){
+    doorAu.currentTime=0;doorAu.play().catch(function(){});
+    var k=cur;if(!k)return;fade(k,level(k)*.3,200);
+    setTimeout(function(){if(cur===k)fade(k,level(k),800);},2600);
+  },
   depart:function(){SFX.drums();},
   drums:function(){SFX.gong();[0,.22,.44].forEach(function(t){tone(95,t,.3,.8);});},
   knock:function(){[0,.25,.5].forEach(function(t){tone(160,t,.12,.9,'triangle');noise(t,.05,.5,800);});},
@@ -403,7 +410,7 @@ var SFX={
 var $=function(id){return document.getElementById(id);};
 var cues=[],idx=0,running=false,lockUntil=0,last=0,yt='dbG9H06Y15E';
 /* 鏡頭：[放大倍率, 左上角 x, y]（以 1600×900 為準） */
-var CAM={full:[1,0,0,0,0],kitchen:[1.55,568,200,1,0],alley:[1,0,0,0,0],chun:[1.55,0,200,0,1]};
+var CAM={full:[1,0,0,0,0],clean:[2.46,950,308,0,0],kitchen:[1.55,568,200,1,0],alley:[1,0,0,0,0],chun:[1.55,0,200,0,1]};
 var PROP={lid:'img/lid.png',phone1:'img/phone1.png',phone2:'img/phone2.png'};
 Object.keys(PROP).forEach(function(k){new Image().src=PROP[k];});
 function showVideo(on){
@@ -499,7 +506,7 @@ $('go').onclick=function(e){
   e.stopPropagation();this.blur();
   initAudio();wake();
   /* 解鎖各音軌，之後才能程式播放 */
-  Object.keys(AU).map(function(k){return AU[k];}).concat(gongAu).forEach(function(a){a.muted=true;var p=a.play();if(p)p.then(function(){if(!(cur&&AU[cur]===a)){a.pause();a.currentTime=0;}a.muted=false;}).catch(function(){a.muted=false;});});
+  Object.keys(AU).map(function(k){return AU[k];}).concat(gongAu,doorAu).forEach(function(a){a.muted=true;var p=a.play();if(p)p.then(function(){if(!(cur&&AU[cur]===a)){a.pause();a.currentTime=0;}a.muted=false;}).catch(function(){a.muted=false;});});
   setTimeout(function(){
     $('start').style.display='none';running=true;idx=0;
     if(resumeAt){idx=resumeAt;}
