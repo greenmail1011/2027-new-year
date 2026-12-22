@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>老壇主的時光廚房｜演出投影</title>
+<meta name="description" content="2027 教定區新春團拜節目《老壇主的時光廚房》演出投影頁，有背景畫面、字幕、音樂與角色配音。">
+<link rel="canonical" href="https://greenmail1011.github.io/2027-new-year/show.html">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="2027 教定區新春團拜">
+<meta property="og:title" content="老壇主的時光廚房｜演出投影頁">
+<meta property="og:description" content="打開就能看整齣戲：背景畫面、字幕、音樂與角色配音。">
+<meta property="og:url" content="https://greenmail1011.github.io/2027-new-year/show.html">
+<meta property="og:image" content="https://greenmail1011.github.io/2027-new-year/show-og.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="老壇主的時光廚房：年節灶腳裡冒著熱氣的蒸籠與蘿蔔糕">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none}
@@ -84,20 +98,42 @@ body:has(#bar.hide) *{cursor:none!important}
 #bar select{max-width:190px}
 #bar button[aria-pressed="true"]{background:#8a5b12}
 #bar #bLaugh.joke{background:#ffd36b;color:#3a1606}
-#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqh;background:rgba(10,4,4,.93);color:#fff;text-align:center;z-index:5;padding:2cqw}
-#start h1{font-size:8cqh;color:#ffd36b}
-#start p{font-size:3cqh;line-height:1.8;color:#ddd}
-#start button{font:inherit;font-size:4.5cqh;font-weight:700;padding:1.6cqh 5cqw;border:0;border-radius:2cqh;background:#c0392b;color:#fff;cursor:pointer}
-#start button:disabled{opacity:.5}
-#m6L{font-size:3cqh;padding:1cqh 2.5cqw;border:1px solid #ffd36b;border-radius:1.5cqh;color:#ffd36b;cursor:pointer}
-#start #m6S{font-size:2.6cqh;line-height:1.3}
-#start{gap:1.6cqh;padding-bottom:104px}
-#tryL{display:flex;gap:1.5cqw;justify-content:center}
-#castBox:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:1cqh;font-size:2.6cqh;color:#ddd}
-#castBtns{display:flex;flex-wrap:wrap;gap:1cqw;justify-content:center}
-#start #castBtns button{font-size:2.6cqh;font-weight:400;padding:.8cqh 1.8cqw;background:#222;color:#999;border:1px solid #555;border-radius:5cqh}
-#start #castBtns button[aria-pressed="true"]{background:#8a5b12;color:#fff;border-color:#ffd36b}
-#start #tryL button{font-size:2.6cqh;font-weight:400;padding:.9cqh 2cqw;background:#333;border:1px solid #666;border-radius:1.2cqh}
+/* ---------- 開始頁（封面） ---------- */
+@font-face{font-family:CoverSerif;src:url(img/title.woff2) format("woff2");font-display:swap}
+#start{position:fixed;inset:0;z-index:5;overflow:auto;color:#fff3dc;background:#120a07 url(bg/cover.jpg) 60% 50%/cover no-repeat;display:flex;align-items:center;--u:min(1vw,1.62vh);padding:calc(var(--u)*3) calc(var(--u)*6)}
+#start::before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(14,8,6,.86) 0,rgba(14,8,6,.7) 32%,rgba(14,8,6,0) 62%);pointer-events:none}
+#cover{position:relative;width:calc(var(--u)*43);margin:auto 0;display:flex;flex-direction:column;align-items:flex-start}
+#start .kick{font-size:calc(var(--u)*1.7);letter-spacing:.14em}
+#start h1{font:400 calc(var(--u)*7.6)/1.14 CoverSerif,"Songti TC",serif;letter-spacing:.02em;margin:calc(var(--u)*.9) 0 calc(var(--u)*2.4)}
+#start h1 span{display:block;white-space:nowrap}#start h1 span+span{color:#ef5a41}
+#start button,#m6L,#more summary{font:inherit;cursor:pointer}
+#acts{display:flex;align-items:center;gap:calc(var(--u)*1.6);flex-wrap:wrap}
+#start #go{font:400 calc(var(--u)*2.7)/1.2 CoverSerif,"Songti TC",serif;letter-spacing:.12em;padding:calc(var(--u)*1.1) calc(var(--u)*4.4);border:0;border-radius:calc(var(--u)*.7);background:#cf3a26;color:#fff8ea;transition:background .2s}
+#start #go:hover{background:#e24a34}#start #go:disabled{background:#5b4a42;letter-spacing:.04em;padding-inline:calc(var(--u)*2.4)}
+#start #resume{font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.8) 0;border:0;background:none;color:#ffd98a;text-decoration:underline;text-underline-offset:.3em}
+#start :focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
+#stat{margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*1.2);line-height:1.7;color:#d8c6ae}
+#castBox:not([hidden]){display:block;margin-top:calc(var(--u)*2.6);font-size:calc(var(--u)*1.35)}
+#castBox>span small{font-size:.88em;color:#d8c6ae;margin-left:.7em}
+#castBtns{display:grid;grid-template-columns:repeat(3,calc(var(--u)*11.8));gap:calc(var(--u)*.8);margin-top:calc(var(--u)*.9)}
+#castBtns button{display:flex;align-items:center;gap:.5em;font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.7) calc(var(--u)*1);border:1px solid #6d5a4c;border-radius:calc(var(--u)*.6);background:rgba(20,12,9,.6);color:#b3a294;white-space:nowrap}
+#castBtns button small{font-size:.8em}#castBtns button i{margin-left:auto;font-style:normal;font-size:.8em}
+#castBtns button[aria-pressed="true"]{background:#f4e3c3;border-color:#f4e3c3;color:#3a1a10}
+#more{margin-top:calc(var(--u)*2);font-size:calc(var(--u)*1.35)}
+#more summary{color:#ffd98a;list-style:none;text-decoration:underline;text-underline-offset:.3em;width:max-content}
+#more summary::-webkit-details-marker{display:none}
+#panel{position:fixed;right:calc(var(--u)*4);top:calc(50% - 45px);transform:translateY(-50%);width:calc(var(--u)*41);max-height:calc(100vh - 130px);overflow:auto;background:rgba(24,13,9,.95);border-radius:calc(var(--u)*1);padding:calc(var(--u)*2.2);line-height:1.6}
+#panel h2{font-size:1.1em;color:#ffd98a;margin:calc(var(--u)*1.7) 0 calc(var(--u)*.6)}#panel h2:first-child{margin-top:0}
+#keys{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:calc(var(--u)*.6) calc(var(--u)*.9);align-items:center}
+#keys kbd{font:inherit;font-size:.9em;text-align:center;padding:.05em .6em;border-radius:.3em;background:#4a342a}
+#keys .w{grid-column:span 3}
+#m6L,#tryL button{display:inline-flex;align-items:center;font-size:1em;padding:.45em 1em;border:1px solid #a88a5c;border-radius:.45em;background:none;color:#fff3dc}
+#m6S{margin-top:.5em;color:#d8c6ae;font-size:.92em}#tryL{display:flex;gap:.7em;flex-wrap:wrap}
+/* 開始頁不顯示按鈕列；打開設定時只留音量與全螢幕 */
+body:has(#start:not([style*="none"])):not(:has(#more[open])) #bar{display:none}
+body:has(#start:not([style*="none"])) #bar>*:not(#volRow):not(#bFull){display:none}
+body:has(#start:not([style*="none"])) #volRow{flex:1}
+body:has(#start:not([style*="none"])) #bar{left:auto;right:calc(min(1vw,1.62vh)*4);bottom:14px;transform:none;flex-wrap:nowrap;width:calc(min(1vw,1.62vh)*41)}
 #video video{width:100%;height:100%;object-fit:contain}
 /* ---------- 手機 ---------- */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -125,14 +161,19 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #bM6{grid-column:1/-1;order:-1}
   #bFull{display:none}
   #notes{font-size:12px;max-width:100%;left:0;top:0;padding:6px 8px;border-radius:0}
-  #start{position:fixed;gap:14px;padding:24px 20px 90px;overflow-y:auto;background:#0a0404}
-  #start h1{font-size:32px}#start p,#start #m6S{font-size:15px;line-height:1.6}
-  #start button{font-size:22px;padding:14px 48px;border-radius:14px}#start #resume{font-size:16px!important;padding:10px 18px}
-  #m6L{font-size:16px;padding:10px 18px;border-radius:10px}
-  #castBox{font-size:14px!important;gap:8px!important}#castBtns{gap:8px}#start #castBtns button{font-size:16px;padding:8px 16px;border-radius:20px}
-  #tryL{gap:10px}#start #tryL button{font-size:15px;padding:10px 12px;border-radius:10px}
+  #start{display:block;padding:0 20px calc(28px + env(safe-area-inset-bottom));background:#120a07}
+  #start::before{position:absolute;inset:0 0 auto;height:74vw;background:linear-gradient(180deg,rgba(18,10,7,.1) 45%,#120a07 100%),url(bg/cover.jpg) 74% 50%/cover no-repeat}
+  #cover{width:100%;padding-top:58vw}
+  #start .kick{font-size:15px}#start h1{font-size:min(15.5vw,68px);margin:6px 0 18px}
+  #acts{width:100%;gap:6px;flex-direction:column;align-items:stretch}#start #go,#start #go:disabled{font-size:25px;padding:15px 0;border-radius:10px}#start #resume{font-size:16px;padding:12px 0}
+  #stat{font-size:14px;margin-top:12px}
+  #castBox:not([hidden]){width:100%;font-size:16px;margin-top:26px}#castBox>span small{display:block;margin:2px 0 0}
+  #castBtns{grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#castBtns button{font-size:16px;min-height:48px;padding:8px 12px;border-radius:9px}
+  #more{width:100%;margin-top:18px;font-size:16px}#more summary{padding:12px 0}
+  #panel{position:static;transform:none;width:100%;max-height:none;padding:18px;border-radius:12px;background:#22130d}#panel h2{margin:22px 0 8px}
+  #m6L,#tryL button{min-height:44px}
   body #notes{position:static;font-size:14px;padding:10px 14px;background:#0d1a10;flex:0 0 auto}
-  .deskOnly{display:none}
+  .deskOnly,#keys{display:none}
   body:has(#start:not([style*="none"])) #bar{display:none!important}
 }
 .phoneOnly{display:none}
@@ -144,7 +185,11 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #bar select{max-width:120px}
   body:has(#bar:not(.hide)) #subbox{padding-bottom:62px}
   body:has(#start:not([style*="none"])) #bar{display:none!important}
-  #start{gap:5px;padding-bottom:4px}#start h1{font-size:22px}#start p,#start #m6S{font-size:12px;line-height:1.45}#start button{font-size:18px;padding:7px 36px}#m6L{font-size:13px;padding:5px 12px}#start #tryL button{font-size:12px;padding:4px 12px}
+  #start{--u:2.1vh;padding:14px max(24px,env(safe-area-inset-left))}
+  #cover{width:min(56vw,440px)}#start h1{font-size:44px;margin:4px 0 12px}#start .kick{font-size:13px}
+  #start #go{font-size:20px;padding:9px 34px}#start #resume{font-size:14px;padding:8px 0}#stat{font-size:12px;margin-top:8px}
+  #castBox:not([hidden]),#more{font-size:14px;margin-top:14px}#castBtns{grid-template-columns:repeat(3,1fr);width:100%;gap:7px}#castBtns button{font-size:14px;min-height:38px;padding:5px 9px}#castBtns button small{display:none}
+  #more{width:100%}#panel{position:static;transform:none;width:100%;max-height:none;margin-top:10px;padding:14px}
 }
 </style>
 </head>
@@ -159,18 +204,23 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <div id="subbox"><div id="who"></div><div id="line"></div><div id="tr"></div></div>
   <div class="layer" id="black"></div>
   <div id="notes"></div>
-  <div id="start">
-    <h1>老壇主的時光廚房</h1>
-    <p>演出投影頁<br><span class="phoneOnly">點畫面或按「下一步」前進。手機橫放，畫面會變滿版。</span><span class="deskOnly">按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　M 開關台詞配樂　V 旁白　L 大笑　K 輕笑　N 操作提示（觀眾也看得到，排練用）</span></p>
-    <button id="go" disabled>讀取劇本中…</button>
-    <button id="resume" hidden style="background:#555;font-size:3cqh"></button>
-    <label id="m6L">📁 載入最後帶動影片<input type="file" id="m6F" accept="video/*" hidden></label>
-    <p id="m6S"></p>
-    <div id="castBox" hidden><span>角色配音（點一下開／關，真人演就關掉）</span><div id="castBtns"></div></div>
-    <div id="tryL"><button type="button" data-k="laugh">😄 試播大笑（L）</button><button type="button" data-k="chuckle">🙂 試播輕笑（K）</button></div>
-    <p id="src"></p>
-    <p id="dl"></p>
-  </div>
+  <div id="start"><div id="cover">
+    <p class="kick">2027 教定區新春團拜</p>
+    <h1><span>老壇主的</span><span>時光廚房</span></h1>
+    <div id="acts"><button id="go" disabled>讀取劇本中…</button><button id="resume" hidden></button></div>
+    <div id="stat"><p id="src"></p><p id="dl"></p></div>
+    <div id="castBox" hidden><span>角色配音<small>真人上場的角色，點一下關掉</small></span><div id="castBtns"></div></div>
+    <details id="more"><summary>設定與操作說明</summary><div id="panel">
+      <h2>怎麼操作</h2>
+      <p class="phoneOnly">點畫面或按「下一步」前進。手機橫放，畫面會變滿版。</p>
+      <div id="keys" class="deskOnly"><kbd>空白鍵</kbd><span class="w">下一步（→、簡報筆、點畫面也可以）</span><kbd>←</kbd><span>上一步</span><kbd>F</kbd><span>全螢幕</span><kbd>L</kbd><span>大笑</span><kbd>K</kbd><span>輕笑</span><kbd>V</kbd><span>開關旁白</span><kbd>M</kbd><span>開關台詞配樂</span><kbd>P</kbd><span>暫停音樂</span><kbd>B</kbd><span>黑幕</span><kbd>N</kbd><span class="w">操作提示（觀眾也看得到，排練用）</span></div>
+      <h2>試播笑聲</h2>
+      <div id="tryL"><button type="button" data-k="laugh">大笑（L）</button><button type="button" data-k="chuckle">輕笑（K）</button></div>
+      <h2>最後帶動影片</h2>
+      <label id="m6L">選擇影片檔<input type="file" id="m6F" accept="video/*" hidden></label>
+      <p id="m6S"></p>
+    </div></details>
+  </div></div>
 </div></div>
 <div id="bar">
   <label id="volRow">🔊 音量<input type="range" id="vol" min="0" max="100" value="90"><output id="volN">90%</output></label>
@@ -482,7 +532,7 @@ var CAST={},castBuf={},castOff={};
 try{castOff=JSON.parse(localStorage.getItem('show-castoff')||'{}');}catch(e){}
 function castBtns(){var box=$('castBtns');box.textContent='';
   Object.keys(CAST).filter(function(w){return ACTORS[w];}).forEach(function(w){var b=document.createElement('button');b.type='button';
-    function lab(){b.textContent=(castOff[w]?'🔇 ':'🔊 ')+w+(ACTORS[w]?'（'+ACTORS[w]+'）':'');b.setAttribute('aria-pressed',!castOff[w]);}
+    function lab(){b.innerHTML='<b></b><small></small><i></i>';b.children[0].textContent=w;b.children[1].textContent=ACTORS[w];b.children[2].textContent=castOff[w]?'關':'開';b.setAttribute('aria-pressed',!castOff[w]);}
     b.onclick=function(e){e.stopPropagation();castOff[w]=!castOff[w];lab();this.blur();try{localStorage.setItem('show-castoff',JSON.stringify(castOff));}catch(x){}};
     lab();box.appendChild(b);});
   $('castBox').hidden=!Object.keys(CAST).length;}
@@ -632,10 +682,10 @@ function tog(){$('bNar').setAttribute('aria-pressed',!noNar);try{localStorage.se
 function full(){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{var r=e.requestFullscreen||e.webkitRequestFullscreen;if(r)r.call(e);}}
 /* 直向手機：字幕與開始頁搬到投影框外面，才有足夠大的字 */
 var phoneMQ=matchMedia('(orientation:portrait) and (max-width:700px)');
-function phoneLayout(){var p=phoneMQ.matches,sb=$('subbox'),st=$('start');
-  if(p){document.body.insertBefore(sb,$('bar'));document.body.insertBefore($('notes'),$('bar').nextSibling);document.body.appendChild(st);}
-  else{$('stage').insertBefore(sb,$('black'));$('stage').appendChild($('notes'));$('stage').appendChild(st);}}
-phoneLayout();phoneMQ.addEventListener?phoneMQ.addEventListener('change',phoneLayout):phoneMQ.addListener(phoneLayout);
+function phoneLayout(){var p=phoneMQ.matches,sb=$('subbox');document.body.appendChild($('start'));
+  if(p){document.body.insertBefore(sb,$('bar'));document.body.insertBefore($('notes'),$('bar').nextSibling);}
+  else{$('stage').insertBefore(sb,$('black'));$('stage').appendChild($('notes'));}}
+phoneLayout();$('more').ontoggle=function(){this.firstElementChild.blur();};phoneMQ.addEventListener?phoneMQ.addEventListener('change',phoneLayout):phoneMQ.addListener(phoneLayout);
 var hideT;function poke(){$('bar').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(function(){if(running&&!$('bar').matches(':hover'))$('bar').classList.add('hide');},3000);}
 ['mousemove','touchstart'].forEach(function(e){addEventListener(e,poke,{passive:true});});
 $('stage').addEventListener('click',function(e){if(e.target.closest('#start'))return;step(1);});
