@@ -59,6 +59,9 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 /* 按鈕列出現時，字幕讓到按鈕上方 */
 body:has(#bar:not(.hide)) #subbox{padding-bottom:max(11cqh,120px)}
 #who{display:inline-block;font-size:3.6cqh;font-weight:700;color:#3a1606;background:#ffd36b;border-radius:2cqh;padding:.2cqh 2cqw;margin-bottom:1.4cqh}
+/* 給操作者的笑點暗號：名牌後的小圓點。實心＝L 大笑，空心＝K 輕笑 */
+#who.laugh::after,#who.chuckle::after{content:'';display:inline-block;width:.36em;height:.36em;margin-left:.4em;border-radius:50%;border:.08em solid #a8321c;vertical-align:.14em}
+#who.laugh::after{background:#a8321c}
 #line{font-size:6.4cqh;font-weight:700;line-height:1.35;text-shadow:0 .3cqh 1cqh #000;text-wrap:balance}
 #tr{font-size:4cqh;color:#ffe9b8;margin-top:.8cqh;line-height:1.35;text-wrap:balance}
 .rise{animation:rise .45s ease both}
@@ -571,6 +574,7 @@ function render(forward){
   setMusic(c.music);
   if(forward&&c.sfx)SFX[c.sfx]();
   $('bLaugh').classList.toggle('joke',!!c.joke);
+  ['laugh','chuckle'].forEach(function(k){$('who').classList.toggle(k,c.joke===k);});
   if(forward&&c.nar&&!noNar)playNar(c.nar,c.sfx?1800:700);
   lockUntil=forward&&c.hold?Date.now()+c.hold*1000:0;
   var nx=cues[idx+1];
