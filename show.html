@@ -16,10 +16,15 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 .scene{position:absolute;inset:0;opacity:0;transition:opacity 1s}
 .scene.on{opacity:1}
 /* 敲鑼定格：畫面維持彩色，雲霧飄進來 */
-#mist{opacity:0;transition:opacity 1.4s;pointer-events:none;overflow:hidden;background:linear-gradient(transparent 55%,rgba(250,246,238,.55))}
+#mist{opacity:0;transition:opacity 1.4s;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 60% 75% at 50% 40%,rgba(255,214,110,.34),rgba(255,190,60,.14) 55%,transparent 75%),linear-gradient(transparent 60%,rgba(255,196,70,.28))}
 #stage.freeze #mist{opacity:1}
-#mist i{position:absolute;top:0;left:0;width:200%;height:100%;background:url(img/mist.webp) 0 0/50% 100% repeat-x;animation:drift 38s linear infinite}
-#mist i+i{opacity:.6;transform-origin:center;animation:drift2 55s linear infinite}
+#mist i{opacity:.3;position:absolute;top:0;left:0;width:200%;height:100%;background:url(img/mist.webp) 0 0/50% 100% repeat-x;animation:drift 38s linear infinite}
+#mist i+i{opacity:.18;transform-origin:center;animation:drift2 55s linear infinite}
+#mist b{position:absolute;background:radial-gradient(circle,#fff 0,#ffe27a 35%,#f2a900 100%);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:twinkle 1.8s ease-in-out infinite}
+#mist u{position:absolute;inset:0}
+#stage.freeze #mist u{filter:drop-shadow(0 0 1cqh #ffc83d)}
+#stage:not(.freeze) #mist b,#stage:not(.freeze) #mist i{animation-play-state:paused}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(25deg)}}
 @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes drift2{from{transform:translateX(-50%) scaleY(-1)}to{transform:translateX(0) scaleY(-1)}}
 .dim{transition:opacity 1.2s}
@@ -67,7 +72,8 @@ body:has(#bar:not(.hide)) #subbox{padding-bottom:max(11cqh,72px)}
 <body>
 <div id="wrap"><div id="stage">
   <div class="layer" id="cam"></div>
-  <div class="layer" id="mist"><i></i><i></i></div>
+  <div class="layer" id="mist"><i></i><i></i><u></u></div>
+  <script>(function(){var u=document.querySelector('#mist u'),s='',r=Math.random;for(var i=0;i<70;i++){var z=(i%9===0?5+r()*3:1.6+r()*2.6).toFixed(1);s+='<b style="left:'+(r()*97).toFixed(1)+'%;top:'+(r()*85).toFixed(1)+'%;width:'+z+'cqh;height:'+z+'cqh;animation-delay:-'+(r()*1.8).toFixed(2)+'s;animation-duration:'+(1.2+r()*1.4).toFixed(2)+'s"></b>';}u.innerHTML=s;})();</script>
   <div class="layer" id="prop"><img alt=""></div>
   <div class="layer" id="title"><b></b><span></span></div>
   <div class="layer" id="video"></div>
