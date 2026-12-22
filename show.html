@@ -221,8 +221,8 @@ function photoSVG(n){
   if(n==='gate') return '<div class="gatebox"><div class="gatelight"></div><div class="leaves"><div class="leaf leafL"></div><div class="leaf leafR"></div></div></div>'+gateVid('gvA',0)+gateVid('gvB',1);
   var s='<image href="bg/'+n+'.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>';
   if(n==='home'){
-    s+='<g class="deco">'+lantern(178,300,.8)+lantern(455,300,.8)+R(512,290,96,52,'#f4ead2','stroke="#4a2f1c" stroke-width="5" rx="4"')+T(560,327,30,'春嬌','#33200f')+
-      '<image href="img/ram.png" x="501" y="347" width="118" height="129"/>'+spring(560,535,74)+'</g>'+
+    s+='<g class="deco"><image href="img/lantern.png" x="129" y="212" width="97" height="170"/><image href="img/lantern.png" x="406" y="212" width="97" height="170"/>'+R(512,290,96,52,'#f4ead2','stroke="#4a2f1c" stroke-width="5" rx="4"')+T(560,327,30,'春嬌','#33200f')+
+      '<image href="img/ram.png" x="501" y="347" width="118" height="129"/>'+'<image href="img/chun.png" x="494" y="470" width="132" height="130"/>'+'</g>'+
       '<rect class="dim dimL" x="0" y="0" width="515" height="900" fill="#0b0810" opacity="0"/><rect class="dim dimR" x="1090" y="0" width="510" height="900" fill="#0b0810" opacity="0"/>';
   }
   return svg(s);
