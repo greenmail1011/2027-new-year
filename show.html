@@ -73,6 +73,8 @@ body:has(#bar:not(.hide)) #subbox{padding-bottom:max(11cqh,120px)}
 #vol{flex:1;min-width:0;height:28px;accent-color:#ffd36b;touch-action:none;cursor:pointer}
 #volN{width:3.2em;text-align:right}
 #bar.hide{opacity:0;pointer-events:none}
+/* 按鈕列收起時，滑鼠游標也一起隱藏，不留在投影畫面上 */
+body:has(#bar.hide) *{cursor:none!important}
 #bar button,#bar select{font:inherit;background:#333;color:#fff;border:1px solid #555;border-radius:8px;padding:6px 10px;cursor:pointer}
 #bar select{max-width:190px}
 #bar button[aria-pressed="true"]{background:#8a5b12}
@@ -198,8 +200,8 @@ var cam=document.getElementById('cam'), SC={};
 /* 第 1 步：門神走出門板（gate1）；下一步：回到門板、開門（gate2）。影片讀不到時保留原本的 CSS 開門 */
 var GV=['video/gate1.mp4','video/gate2.mp4'],gvEl=null,gvIdx=-1;
 function gateVid(c,i){return '<video class="gv '+c+'" muted playsinline preload="auto" src="'+GV[i]+'"></video>';}
-GV.forEach(function(u,i){fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
-  GV[i]=URL.createObjectURL(b);var v=document.querySelector(i?'.gvB':'.gvA');if(v&&v!==gvEl)v.src=GV[i];}).catch(function(){});});
+var GVP=GV.map(function(u,i){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
+  GV[i]=URL.createObjectURL(b);var v=document.querySelector(i?'.gvB':'.gvA');if(v&&v!==gvEl)v.src=GV[i];});});
 function gateVideo(c){
   var a=document.querySelector('.gvA'),b=document.querySelector('.gvB');if(!a)return;
   var v=running&&c.scene==='gate'&&!c.title?(c.open?b:a):null,back=idx<gvIdx;gvIdx=idx;
@@ -325,7 +327,7 @@ function buildCues(md){
     /* 以下是舞台指示：觀眾看不到，只有需要換畫面或聲音時才成為一步 */
     var clean=ln.replace(/^- /,'');
     if(phase===2){
-      if(/^【M2/.test(ln)){music='M2';scene='living';focus='full';push({title:'歡樂大掃除',sub:'起床囉！年欲到囉',note:'M2 起（前奏雞啼）。'});}
+      if(/^【M2/.test(ln)){music='M2';scene='living';focus='full';push({title:'歡樂大掃除',sub:'起床囉！要過年了',note:'M2 起（前奏雞啼）。'});}
       else if(/^- 0:05/.test(ln))note.push(clean);
       else if(/^- 0:20/.test(ln)){push({note:'大掃除舞蹈。跳完（尾奏換景）再按下一步。\n'+clean});}
       else note.push(clean);
@@ -383,9 +385,10 @@ var gongAu=new Audio('sfx/gong.mp3');gongAu.preload='auto';
 var doorAu=new Audio('sfx/door.mp3?v=2');doorAu.preload='auto';
 /* 先把音樂整首下載到裝置再播，避免手機邊下載邊播而斷續 */
 (function(){
-  var ks=Object.keys(AU),done=0,fail=0;
-  function show(){document.getElementById('dl').textContent=done+fail<ks.length?'音樂下載中 '+done+'／'+ks.length+'（下載完再開始，聲音才不會斷）':fail?'有 '+fail+' 首沒下載成功，會改成邊播邊下載':'✓ 音樂已下載完成';}
+  var ks=Object.keys(AU),done=0,fail=0,all=ks.length+GVP.length;
+  function show(){document.getElementById('dl').textContent=done+fail<all?'音樂與門神影片下載中 '+done+'／'+all+'（下載完再開始，播放才不會斷）':fail?'有 '+fail+' 個檔案沒下載成功，會改成邊播邊下載':'✓ 音樂與門神影片已下載完成';}
   show();
+  GVP.forEach(function(p){p.then(function(){done++;show();}).catch(function(){fail++;show();});});
   ks.forEach(function(k){
     fetch('music/'+TRACK[k].f+'?v='+MREV).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
       if(cur!==k)AU[k].src=URL.createObjectURL(b);done++;show();
