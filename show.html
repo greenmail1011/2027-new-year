@@ -364,6 +364,7 @@ function buildCues(md){
     if(has('那誰幫明叔公'))c.music=null;
     if(has('走！蘿蔔糕')){bed='B1';c.sfx='depart';}
     if(c.music==='M4'||c.sfx==='drums'||c.title==='春嬌家'||(c.sfx==='chime'&&c.sec.indexOf('3-2')===0))bed=null;
+    if(has('春嬌姐')&&c.sec.indexOf('3-2')===0&&bed===null)bed='B3';   /* 進門先放輕的溫暖襯底，訴苦時才換二胡 */
     if(has('本來都算好了'))bed='B2';
     if(seen){bed='B3';seen=false;}
     if(has('有人看見啦'))seen=true;
