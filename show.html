@@ -281,7 +281,7 @@ var ZH={
 '好！阿嬤負責切，切甲攏是邊邊！':'好！阿嬤負責切，切到全部都是邊邊！',
 '來，這隻金羊掛佇妳門口，結一个善緣——羊年行大運！':'來，這隻金羊掛在妳門口，結一個善緣——羊年行大運！'
 };
-/* 旁白（12/22 Harry 選 Sandra，ElevenLabs）。N4 不放：春嬌接著自己會說明便當與年菜 */
+/* 旁白（12/22 Harry 選 Nydia，ElevenLabs）。N4 不放：春嬌接著自己會說明便當與年菜 */
 var NAR={N1:'過年前幾天的早上，老壇主家的灶腳，蘿蔔糕的香氣已經飄出來了。',N2:'春嬌今年沒來拿蘿蔔糕。老壇主說：要幫人，不是等人家喊救命才去。',N3:'穿過巷子，另一頭，春嬌正坐在門口，一個一個排好要送給長輩的便當。',N5:'一隻金羊，一份善緣。善，是會轉回來的。',N6:'這個年，我們一起過。'};
 function buildCues(md){
   var lines=md.split('\n'),cues=[],sec='',scene='gate',focus='full',music=null,deco=false,freeze=false,note=[],phase=0,prop=null,i,started=false,pendingGong=false;
@@ -405,7 +405,7 @@ var doorAu=new Audio('sfx/door.mp3?v=2');doorAu.preload='auto';
 var VO={},narOn=null,narT=0,ducked=null,noNar=false,noLaugh=false;
 try{noNar=localStorage.getItem('show-nonar')==='1';noLaugh=localStorage.getItem('show-nolaugh')==='1';}catch(e){}
 ['N1','N2','N3','N5','N6','laugh','chuckle'].forEach(function(k){
-  var u='voice/'+k+'.mp3?v=1',a=new Audio(u);a.preload='auto';VO[k]=a;
+  var u='voice/'+k+'.mp3?v=2',a=new Audio(u);a.preload='auto';VO[k]=a;
   GVP.push(fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){if(a.paused)a.src=URL.createObjectURL(b);}));
 });
 /* 旁白時配樂壓低，念完或按下一步就恢復 */
