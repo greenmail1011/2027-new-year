@@ -222,7 +222,7 @@ function photoSVG(n){
   var s='<image href="bg/'+n+'.jpg" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>';
   if(n==='home'){
     s+='<g class="deco">'+lantern(178,300,.8)+lantern(455,300,.8)+R(512,290,96,52,'#f4ead2','stroke="#4a2f1c" stroke-width="5" rx="4"')+T(560,327,30,'春嬌','#33200f')+
-      '<g transform="translate(560 385)">'+C(0,0,22,'#f5c542')+P('M-18 -12q-22 -4 -12 16M18 -12q22 -4 12 16','none','stroke="#c9921f" stroke-width="7"')+C(-7,-2,3,'#4a2c08')+C(7,-2,3,'#4a2c08')+'</g>'+spring(560,465,74)+'</g>'+
+      '<image href="img/ram.png" x="501" y="347" width="118" height="129"/>'+spring(560,535,74)+'</g>'+
       '<rect class="dim dimL" x="0" y="0" width="515" height="900" fill="#0b0810" opacity="0"/><rect class="dim dimR" x="1090" y="0" width="510" height="900" fill="#0b0810" opacity="0"/>';
   }
   return svg(s);
