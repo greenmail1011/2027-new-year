@@ -72,10 +72,20 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 #subbox.on{opacity:1}
 /* 按鈕列出現時，字幕讓到按鈕上方 */
 body:has(#bar:not(.hide)) #subbox{padding-bottom:max(11cqh,120px)}
+/* 字幕在上方（預設）：只用在電腦與橫向；手機直向字幕本來就在畫面外 */
+@media not all and (orientation:portrait) and (max-width:700px){
+body.subTop #subbox,body.subTop:has(#bar:not(.hide)) #subbox{top:0;bottom:auto;padding:3.5cqh 5cqw 9cqh;background:linear-gradient(rgba(0,0,0,.82) 45%,transparent)}
+body.subTop #stage:has(#subbox.on) #title{padding-bottom:0;padding-top:30cqh}
+body.subTop #notes{top:auto;bottom:1cqh}
+body.subTop:has(#bar:not(.hide)) #notes{bottom:max(1cqh,100px)}
+}
+#who:empty:not(.laugh):not(.chuckle){display:none}
 #who{display:inline-block;font-size:3.6cqh;font-weight:700;color:#3a1606;background:#ffd36b;border-radius:2cqh;padding:.2cqh 2cqw;margin-bottom:1.4cqh}
 /* 給操作者的笑點暗號：名牌後的小圓點。實心＝L 大笑，空心＝K 輕笑 */
 #who.laugh::after,#who.chuckle::after{content:'';display:inline-block;width:.36em;height:.36em;margin-left:.4em;border-radius:50%;border:.08em solid #a8321c;vertical-align:.14em}
 #who.laugh::after{background:#a8321c}
+/* 名字都隱藏時，笑點暗號只剩一顆小圓點 */
+#who:empty{background:none}#who:empty::after{margin:0;border-color:#ffd36b}#who.laugh:empty::after{background:#ffd36b}
 #line{font-size:6.4cqh;font-weight:700;line-height:1.35;text-shadow:0 .3cqh 1cqh #000;text-wrap:balance}
 #tr{font-size:4cqh;color:#ffe9b8;margin-top:.8cqh;line-height:1.35;text-wrap:balance}
 .rise{animation:rise .45s ease both}
@@ -100,7 +110,7 @@ body:has(#bar.hide) *{cursor:none!important}
 #bar #bLaugh.joke{background:#ffd36b;color:#3a1606}
 /* ---------- 開始頁（封面） ---------- */
 @font-face{font-family:CoverSerif;src:url(img/title.woff2) format("woff2");font-display:swap}
-#start{position:fixed;inset:0;z-index:5;overflow:auto;color:#fff3dc;background:#120a07 url(bg/cover.jpg) 60% 50%/cover no-repeat;display:flex;align-items:center;--u:min(1vw,1.62vh);padding:calc(var(--u)*3) calc(var(--u)*6)}
+#start{position:fixed;inset:0;z-index:5;overflow:auto;color:#fff3dc;background:#120a07 url(bg/cover.jpg) 60% 50%/cover no-repeat;display:flex;align-items:center;--u:min(1vw,1.42vh);padding:calc(var(--u)*3) calc(var(--u)*6)}
 #start::before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(14,8,6,.86) 0,rgba(14,8,6,.7) 32%,rgba(14,8,6,0) 62%);pointer-events:none}
 #cover{position:relative;width:calc(var(--u)*43);margin:auto 0;display:flex;flex-direction:column;align-items:flex-start}
 #start .kick{font-size:calc(var(--u)*1.7);letter-spacing:.14em}
@@ -114,11 +124,12 @@ body:has(#bar.hide) *{cursor:none!important}
 #start :focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
 #stat{margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*1.2);line-height:1.7;color:#d8c6ae}
 #castBox:not([hidden]){display:block;margin-top:calc(var(--u)*2.6);font-size:calc(var(--u)*1.35)}
+#optBox{margin-top:calc(var(--u)*1.5);font-size:calc(var(--u)*1.35)}
 #castBox>span small{font-size:.88em;color:#d8c6ae;margin-left:.7em}
-#castBtns{display:grid;grid-template-columns:repeat(3,calc(var(--u)*11.8));gap:calc(var(--u)*.8);margin-top:calc(var(--u)*.9)}
-#castBtns button{display:flex;align-items:center;gap:.5em;font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.7) calc(var(--u)*1);border:1px solid #6d5a4c;border-radius:calc(var(--u)*.6);background:rgba(20,12,9,.6);color:#b3a294;white-space:nowrap}
-#castBtns button small{font-size:.8em}#castBtns button i{margin-left:auto;font-style:normal;font-size:.8em}
-#castBtns button[aria-pressed="true"]{background:#f4e3c3;border-color:#f4e3c3;color:#3a1a10}
+#castBtns,#optBtns{display:grid;grid-template-columns:repeat(3,calc(var(--u)*11.8));gap:calc(var(--u)*.8);margin-top:calc(var(--u)*.9)}
+#castBtns button,#optBtns button{display:flex;align-items:center;gap:.5em;font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.7) calc(var(--u)*1);border:1px solid #6d5a4c;border-radius:calc(var(--u)*.6);background:rgba(20,12,9,.6);color:#b3a294;white-space:nowrap}
+#castBtns button small{font-size:.8em}#castBtns button i,#optBtns button i{margin-left:auto;font-style:normal;font-size:.8em}
+#castBtns button[aria-pressed="true"],#optBtns button[aria-pressed="true"]{background:#f4e3c3;border-color:#f4e3c3;color:#3a1a10}
 #more{margin-top:calc(var(--u)*2);font-size:calc(var(--u)*1.35)}
 #more summary{color:#ffd98a;list-style:none;text-decoration:underline;text-underline-offset:.3em;width:max-content}
 #more summary::-webkit-details-marker{display:none}
@@ -133,7 +144,7 @@ body:has(#bar.hide) *{cursor:none!important}
 body:has(#start:not([style*="none"])):not(:has(#more[open])) #bar{display:none}
 body:has(#start:not([style*="none"])) #bar>*:not(#volRow):not(#bFull){display:none}
 body:has(#start:not([style*="none"])) #volRow{flex:1}
-body:has(#start:not([style*="none"])) #bar{left:auto;right:calc(min(1vw,1.62vh)*4);bottom:14px;transform:none;flex-wrap:nowrap;width:calc(min(1vw,1.62vh)*41)}
+body:has(#start:not([style*="none"])) #bar{left:auto;right:calc(min(1vw,1.42vh)*4);bottom:14px;transform:none;flex-wrap:nowrap;width:calc(min(1vw,1.42vh)*41)}
 #video video{width:100%;height:100%;object-fit:contain}
 /* ---------- 手機 ---------- */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -168,7 +179,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #acts{width:100%;gap:6px;flex-direction:column;align-items:stretch}#start #go,#start #go:disabled{font-size:25px;padding:15px 0;border-radius:10px}#start #resume{font-size:16px;padding:12px 0}
   #stat{font-size:14px;margin-top:12px}
   #castBox:not([hidden]){width:100%;font-size:16px;margin-top:26px}#castBox>span small{display:block;margin:2px 0 0}
-  #castBtns{grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#castBtns button{font-size:16px;min-height:48px;padding:8px 12px;border-radius:9px}
+  #optBox{width:100%;font-size:16px;margin-top:22px}#castBtns,#optBtns{grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#optBtns [data-o=top]{display:none}#castBtns button,#optBtns button{font-size:16px;min-height:48px;padding:8px 12px;border-radius:9px}
   #more{width:100%;margin-top:18px;font-size:16px}#more summary{padding:12px 0}
   #panel{position:static;transform:none;width:100%;max-height:none;padding:18px;border-radius:12px;background:#22130d}#panel h2{margin:22px 0 8px}
   #m6L,#tryL button{min-height:44px}
@@ -188,7 +199,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #start{--u:2.1vh;padding:14px max(24px,env(safe-area-inset-left))}
   #cover{width:min(56vw,440px)}#start h1{font-size:44px;margin:4px 0 12px}#start .kick{font-size:13px}
   #start #go{font-size:20px;padding:9px 34px}#start #resume{font-size:14px;padding:8px 0}#stat{font-size:12px;margin-top:8px}
-  #castBox:not([hidden]),#more{font-size:14px;margin-top:14px}#castBtns{grid-template-columns:repeat(3,1fr);width:100%;gap:7px}#castBtns button{font-size:14px;min-height:38px;padding:5px 9px}#castBtns button small{display:none}
+  #castBox:not([hidden]),#more{font-size:14px;margin-top:14px}#optBox{width:100%;font-size:14px;margin-top:12px}#castBtns,#optBtns{grid-template-columns:repeat(3,1fr);width:100%;gap:7px}#castBtns button,#optBtns button{font-size:14px;min-height:38px;padding:5px 9px}#castBtns button small{display:none}
   #more{width:100%}#panel{position:static;transform:none;width:100%;max-height:none;margin-top:10px;padding:14px}
 }
 </style>
@@ -210,6 +221,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <div id="acts"><button id="go" disabled>讀取劇本中…</button><button id="resume" hidden></button></div>
     <div id="stat"><p id="src"></p><p id="dl"></p></div>
     <div id="castBox" hidden><span>角色配音<small>真人上場的角色，點一下關掉</small></span><div id="castBtns"></div></div>
+    <div id="optBox"><span>字幕</span><div id="optBtns"><button type="button" data-o="role"><b>角色名</b><i></i></button><button type="button" data-o="actor"><b>演員名</b><i></i></button><button type="button" data-o="top"><b>位置</b><i></i></button></div></div>
     <details id="more"><summary>設定與操作說明</summary><div id="panel">
       <h2>怎麼操作</h2>
       <p class="phoneOnly">點畫面或按「下一步」前進。手機橫放，畫面會變滿版。</p>
@@ -633,7 +645,10 @@ function showVideo(on){
   v.classList.toggle('on',on);$('bM6').hidden=!on;$('bM6').textContent=m6&&m6Local?'改播 YouTube':m6?'播動作影片':yt===YT_DANCE?'換原曲 MV':'換動作版';
 }
 /* 角色標籤後面加演員名：阿嬤（冠德）；多人同說時各自標，「全體」不標 */
-function whoLabel(w){return w.split('、').map(function(n){return ACTORS[n]?n+'（'+ACTORS[n]+'）':n;}).join('、');}
+/* 名牌與字幕位置的選項，記在這台裝置 */
+var OPT={top:true,role:true,actor:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('show-opt')||'{}'));}catch(e){}
+function whoLabel(w){return w.split('、').map(function(n){var a=ACTORS[n];if(!a)return OPT.role?n:'';return OPT.role?(OPT.actor?n+'（'+a+'）':n):OPT.actor?a:'';}).filter(Boolean).join('、');}
+function optShow(){document.body.classList.toggle('subTop',OPT.top);[].forEach.call(document.querySelectorAll('#optBtns button'),function(b){var k=b.dataset.o,on=OPT[k];b.setAttribute('aria-pressed',on||k==='top');b.lastChild.textContent=k==='top'?(on?'上方':'下方'):on?'顯示':'隱藏';});}
 function render(forward){
   var c=cues[idx];
   Object.keys(SC).forEach(function(n){SC[n].classList.toggle('on',n===c.scene);});
@@ -685,6 +700,7 @@ var phoneMQ=matchMedia('(orientation:portrait) and (max-width:700px)');
 function phoneLayout(){var p=phoneMQ.matches,sb=$('subbox');document.body.appendChild($('start'));
   if(p){document.body.insertBefore(sb,$('bar'));document.body.insertBefore($('notes'),$('bar').nextSibling);}
   else{$('stage').insertBefore(sb,$('black'));$('stage').appendChild($('notes'));}}
+[].forEach.call(document.querySelectorAll('#optBtns button'),function(b){b.onclick=function(){var k=b.dataset.o;OPT[k]=!OPT[k];optShow();b.blur();try{localStorage.setItem('show-opt',JSON.stringify(OPT));}catch(e){}};});optShow();
 phoneLayout();$('more').ontoggle=function(){this.firstElementChild.blur();};phoneMQ.addEventListener?phoneMQ.addEventListener('change',phoneLayout):phoneMQ.addListener(phoneLayout);
 var hideT;function poke(){$('bar').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(function(){if(running&&!$('bar').matches(':hover'))$('bar').classList.add('hide');},3000);}
 ['mousemove','touchstart'].forEach(function(e){addEventListener(e,poke,{passive:true});});
