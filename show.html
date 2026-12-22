@@ -91,6 +91,9 @@ body:has(#bar.hide) *{cursor:none!important}
 #start button:disabled{opacity:.5}
 #m6L{font-size:3cqh;padding:1cqh 2.5cqw;border:1px solid #ffd36b;border-radius:1.5cqh;color:#ffd36b;cursor:pointer}
 #start #m6S{font-size:2.6cqh;line-height:1.3}
+#start{gap:1.6cqh;padding-bottom:104px}
+#tryL{display:flex;gap:1.5cqw;justify-content:center}
+#start #tryL button{font-size:2.6cqh;font-weight:400;padding:.9cqh 2cqw;background:#333;border:1px solid #666;border-radius:1.2cqh}
 #video video{width:100%;height:100%;object-fit:contain}
 /* ---------- 手機 ---------- */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -98,7 +101,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* 直向：畫面在上、字幕在中間、按鈕在下，全部不重疊（字幕與開始頁由程式移到 #wrap 外面） */
 @media (orientation:portrait) and (max-width:700px){
   html,body{overflow-x:hidden}
-  body{display:flex;flex-direction:column;height:100dvh;overflow-y:auto;padding-top:env(safe-area-inset-top)}
+  body{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow-y:auto;padding-top:env(safe-area-inset-top)}
   #wrap{position:relative;inset:auto;flex:0 0 auto;width:100%}
   #stage{width:100vw;height:56.25vw}
   #title span{font-size:14px;margin-top:6px}
@@ -122,6 +125,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #start h1{font-size:32px}#start p,#start #m6S{font-size:15px;line-height:1.6}
   #start button{font-size:22px;padding:14px 48px;border-radius:14px}#start #resume{font-size:16px!important;padding:10px 18px}
   #m6L{font-size:16px;padding:10px 18px;border-radius:10px}
+  #tryL{gap:10px}#start #tryL button{font-size:15px;padding:10px 12px;border-radius:10px}
+  body #notes{position:static;font-size:14px;padding:10px 14px;background:#0d1a10;flex:0 0 auto}
   .deskOnly{display:none}
   body:has(#start:not([style*="none"])) #bar{display:none!important}
 }
@@ -133,7 +138,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #bar{flex-wrap:nowrap;bottom:calc(4px + env(safe-area-inset-bottom));padding:5px 8px;gap:5px;font-size:13px}
   #bar select{max-width:120px}
   body:has(#bar:not(.hide)) #subbox{padding-bottom:62px}
-  #start{gap:7px}#start h1{font-size:26px}#start p,#start #m6S{font-size:12px;line-height:1.45}#start button{font-size:18px;padding:7px 36px}#m6L{font-size:13px;padding:5px 12px}
+  body:has(#start:not([style*="none"])) #bar{display:none!important}
+  #start{gap:5px;padding-bottom:4px}#start h1{font-size:22px}#start p,#start #m6S{font-size:12px;line-height:1.45}#start button{font-size:18px;padding:7px 36px}#m6L{font-size:13px;padding:5px 12px}#start #tryL button{font-size:12px;padding:4px 12px}
 }
 </style>
 </head>
@@ -155,6 +161,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <button id="resume" hidden style="background:#555;font-size:3cqh"></button>
     <label id="m6L">📁 載入最後帶動影片<input type="file" id="m6F" accept="video/*" hidden></label>
     <p id="m6S"></p>
+    <div id="tryL"><button type="button" data-k="laugh">😄 試播大笑（L）</button><button type="button" data-k="chuckle">🙂 試播輕笑（K）</button></div>
     <p id="src"></p>
     <p id="dl"></p>
   </div>
@@ -594,20 +601,21 @@ function black(v){$('black').classList.toggle('on',v);$('bBlack').setAttribute('
 function notes(){var on=$('notes').classList.toggle('on');$('bNotes').setAttribute('aria-pressed',on);}
 function togNar(){noNar=!noNar;if(noNar)stopNar();$('subbox').classList.toggle('on',!!cues[idx].line&&!(cues[idx].nar&&noNar));tog();}
 /* 笑聲：按了立刻播；再按一次重新播 */
-function playLaugh(k){if(!running)return;['laugh','chuckle'].forEach(function(x){VO[x].pause();});VO[k].currentTime=0;VO[k].play().catch(function(){});}
+function playLaugh(k){if(!running)VO[k].volume=master; /* 開始前可試播 */
+  ['laugh','chuckle'].forEach(function(x){VO[x].pause();});VO[k].currentTime=0;VO[k].play().catch(function(){});}
 function tog(){$('bNar').setAttribute('aria-pressed',!noNar);try{localStorage.setItem('show-nonar',noNar?1:0);}catch(e){}}
 function full(){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{var r=e.requestFullscreen||e.webkitRequestFullscreen;if(r)r.call(e);}}
 /* 直向手機：字幕與開始頁搬到投影框外面，才有足夠大的字 */
 var phoneMQ=matchMedia('(orientation:portrait) and (max-width:700px)');
 function phoneLayout(){var p=phoneMQ.matches,sb=$('subbox'),st=$('start');
-  if(p){document.body.insertBefore(sb,$('bar'));document.body.appendChild(st);}
-  else{$('stage').insertBefore(sb,$('black'));$('stage').appendChild(st);}}
+  if(p){document.body.insertBefore(sb,$('bar'));document.body.insertBefore($('notes'),$('bar').nextSibling);document.body.appendChild(st);}
+  else{$('stage').insertBefore(sb,$('black'));$('stage').appendChild($('notes'));$('stage').appendChild(st);}}
 phoneLayout();phoneMQ.addEventListener?phoneMQ.addEventListener('change',phoneLayout):phoneMQ.addListener(phoneLayout);
 var hideT;function poke(){$('bar').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(function(){if(running&&!$('bar').matches(':hover'))$('bar').classList.add('hide');},3000);}
 ['mousemove','touchstart'].forEach(function(e){addEventListener(e,poke,{passive:true});});
 $('stage').addEventListener('click',function(e){if(e.target.closest('#start'))return;step(1);});
 $('bPrev').onclick=function(){step(-1);};$('bNext').onclick=function(){step(1);};
-tog();$('bNar').onclick=togNar;$('bLaugh').onclick=function(){playLaugh(cues[idx]&&cues[idx].joke||'laugh');};$('bPause').onclick=togglePause;$('bNotes').onclick=notes;$('bFull').onclick=full;
+tog();$('bNar').onclick=togNar;$('bLaugh').onclick=function(){playLaugh(cues[idx]&&cues[idx].joke||'laugh');};$('bPause').onclick=togglePause;$('bNotes').onclick=notes;document.querySelectorAll('#tryL button').forEach(function(b){b.onclick=function(e){e.stopPropagation();playLaugh(this.dataset.k);this.blur();};});$('bFull').onclick=full;
 $('bBlack').onclick=function(){black(!$('black').classList.contains('on'));};
 $('vol').oninput=function(){setVol(this.value/100);wake();poke();};
 $('vol').onchange=function(){this.blur();};
@@ -623,7 +631,7 @@ $('jump').onchange=function(){if(!running)return;idx=+this.value;black(false);re
 addEventListener('keydown',function(e){
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   var k=e.key;
-  if(!running){if(k==='Enter'&&!$('go').disabled)$('go').click();return;}
+  if(!running){if(k==='Enter'&&!$('go').disabled)$('go').click();else if(!e.repeat&&(k==='l'||k==='L'))playLaugh('laugh');else if(!e.repeat&&(k==='k'||k==='K'))playLaugh('chuckle');return;}
   if(k===' '||k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k==='Enter'){e.preventDefault();if(!e.repeat)step(1);}
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();if(!e.repeat)step(-1);}
   else if(k==='f'||k==='F')full();else if(k==='p'||k==='P')togglePause();else if(k==='n'||k==='N')notes();
@@ -656,6 +664,7 @@ var resumeAt=0;
 $('resume').onclick=function(e){e.stopPropagation();resumeAt=+this.dataset.i;$('go').click();};
 $('go').onclick=function(e){
   e.stopPropagation();this.blur();
+  ['laugh','chuckle'].forEach(function(k){VO[k].pause();VO[k].volume=1;});
   initAudio();wake();
   /* 解鎖各音軌，之後才能程式播放 */
   Object.keys(AU).map(function(k){return AU[k];}).concat(gongAu,doorAu,Object.keys(VO).map(function(k){return VO[k];})).forEach(function(a){a.muted=true;var p=a.play();if(p)p.then(function(){if(!(cur&&AU[cur]===a)){a.pause();a.currentTime=0;}a.muted=false;}).catch(function(){a.muted=false;});});
