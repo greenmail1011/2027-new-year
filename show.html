@@ -434,7 +434,8 @@ var SFX={
     var k=cur;if(!k)return;fade(k,level(k)*.3,200);
     setTimeout(function(){if(cur===k)fade(k,level(k),800);},7400);
   },
-  depart:function(){SFX.drums();},
+  /* 出發：輕快木魚「叩、叩、叩叩」；不用銅鑼，免得像門神又要出場 */
+  depart:function(){[[0,820],[.2,820],[.38,980],[.52,1180]].forEach(function(n){tone(n[1],n[0],.12,.45,'triangle');tone(n[1]*2.4,n[0],.05,.12);});},
   drums:function(){SFX.gong();[0,.22,.44].forEach(function(t){tone(95,t,.3,.8);});},
   knock:function(){[0,.25,.5].forEach(function(t){tone(160,t,.12,.9,'triangle');noise(t,.05,.5,800);});},
   ding:function(){tone(1318,0,.5,.35);tone(1760,.13,.9,.35);},
