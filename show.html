@@ -223,7 +223,7 @@ function buildCues(md){
       if(tx.indexOf('寫「春嬌」')===0)prop='lid';
       var ss=tr?[tx]:sentences(tx);
       ss.forEach(function(s,k){
-        push({who:who,line:s,tr:k===ss.length-1?tr:'',note:[note.join('\n'),ACTORS[who]?who+'＝'+ACTORS[who]:'',k===0?act:''].filter(Boolean).join('\n')});
+        push({who:who,line:s,sfx:k===0&&d.text.indexOf('敲門聲')>=0?'knock':undefined,tr:k===ss.length-1?tr:'',note:[note.join('\n'),ACTORS[who]?who+'＝'+ACTORS[who]:'',k===0?act:''].filter(Boolean).join('\n')});
       });
       continue;
     }
