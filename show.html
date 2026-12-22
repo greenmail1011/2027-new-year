@@ -481,7 +481,7 @@ function playNar(id,wait){narT=setTimeout(function(){
 var CAST={},castBuf={},castOff={};
 try{castOff=JSON.parse(localStorage.getItem('show-castoff')||'{}');}catch(e){}
 function castBtns(){var box=$('castBtns');box.textContent='';
-  Object.keys(CAST).forEach(function(w){var b=document.createElement('button');b.type='button';
+  Object.keys(CAST).filter(function(w){return ACTORS[w];}).forEach(function(w){var b=document.createElement('button');b.type='button';
     function lab(){b.textContent=(castOff[w]?'🔇 ':'🔊 ')+w+(ACTORS[w]?'（'+ACTORS[w]+'）':'');b.setAttribute('aria-pressed',!castOff[w]);}
     b.onclick=function(e){e.stopPropagation();castOff[w]=!castOff[w];lab();this.blur();try{localStorage.setItem('show-castoff',JSON.stringify(castOff));}catch(x){}};
     lab();box.appendChild(b);});
@@ -489,7 +489,9 @@ function castBtns(){var box=$('castBtns');box.textContent='';
 GVP.push(fetch('voice/cast.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).then(function(j){CAST=j;castBtns();
   return Promise.all([].concat.apply([],Object.keys(j).map(function(w){return Object.keys(j[w]).map(function(t){var f=j[w][t];
     return fetch('voice/'+f).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){castBuf[f]=b;});});})));}));
-function playCast(c,wait){var f=CAST[c.who]&&CAST[c.who][c.line],b=f&&castBuf[f];if(!b||castOff[c.who]||!AC)return;
+/* 合聲句（全體、小寶、妞妞）沒有自己的開關：成員裡有人開著就播 */
+function castMute(w){if(ACTORS[w])return !!castOff[w];var m=w==='全體'?Object.keys(CAST).filter(function(x){return ACTORS[x];}):w.split('、');return m.every(function(x){return castOff[x];});}
+function playCast(c,wait){var f=CAST[c.who]&&CAST[c.who][c.line],b=f&&castBuf[f];if(!b||castMute(c.who)||!AC)return;
   var dead=false,src=null,me={pause:function(){dead=true;if(src){src.onended=null;try{src.stop();}catch(e){}}}};narOn=me;
   Promise.resolve(b instanceof AudioBuffer?b:AC.decodeAudioData(b.slice(0))).then(function(d){castBuf[f]=d;
     narT=setTimeout(function(){if(dead)return;src=AC.createBufferSource();src.buffer=d;src.connect(OUT);src.onended=function(){if(narOn===me)stopNar();};src.start();
