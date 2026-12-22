@@ -431,7 +431,8 @@ function noise(t,dur,gain,hp){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuf
 var SFX={
   /* 門神出現：豎琴上行滑音（取代銅鑼），五聲音階 */
   gong:function(){[262,294,330,392,440,523,587,659,784,880,1047,1175,1319,1568].forEach(function(f,i){var t=i*.065;tone(f,t,2.4,.16,'triangle');tone(f*2,t,1.2,.05);});},
-  chime:function(){[880,1760,2640].forEach(function(f,i){tone(f,0,2.6-i*.6,.28/(i+1),'triangle');});},
+  /* 春嬌家的黃框定格（劇本寫「揚琴單音」）：12/22 Harry 改為和第一次定格相同的豎琴 */
+  chime:function(){SFX.gong();},
   /* 木門打開；這 2.6 秒把配樂壓低，才聽得到 */
   door:function(){
     var at=cues[idx],wait=document.querySelector('.gvB')?2000:0;
