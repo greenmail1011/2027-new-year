@@ -98,9 +98,9 @@ body.subTop:has(#bar:not(.hide)) #notes{bottom:max(1cqh,100px)}
 #notes{position:absolute;left:1cqw;top:1cqh;max-width:44cqw;background:rgba(0,0,0,.8);color:#d8f3d0;font-size:2.4cqh;line-height:1.5;padding:1.2cqh 1.2cqw;border-radius:1cqh;display:none;pointer-events:none;white-space:pre-wrap}
 #notes.on{display:block}
 #bar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:max-content;gap:6px;align-items:center;background:rgba(20,20,20,.92);padding:7px 10px;border-radius:12px;color:#ddd;font-size:14px;z-index:9;transition:opacity .4s;white-space:nowrap;max-width:98vw}
-#volRow{flex-basis:100%;display:flex;align-items:center;gap:10px}
-#vol{flex:1;min-width:0;height:28px;accent-color:#ffd36b;touch-action:none;cursor:pointer}
-#volN{width:3.2em;text-align:right}
+#stepRow{flex-basis:100%}#stepRow,#volRow{display:flex;align-items:center;gap:10px}
+#vol,#stp{flex:1;min-width:0;height:28px;accent-color:#ffd36b;touch-action:none;cursor:pointer}
+#volN{width:3.2em;text-align:right}#pos{min-width:5em;text-align:right;font-variant-numeric:tabular-nums}
 #bar.hide{opacity:0;pointer-events:none}
 /* 按鈕列收起時，滑鼠游標也一起隱藏，不留在投影畫面上 */
 body:has(#bar.hide) *{cursor:none!important}
@@ -133,18 +133,15 @@ body:has(#bar.hide) *{cursor:none!important}
 #more{margin-top:calc(var(--u)*2);font-size:calc(var(--u)*1.35)}
 #more summary{color:#ffd98a;list-style:none;text-decoration:underline;text-underline-offset:.3em;width:max-content}
 #more summary::-webkit-details-marker{display:none}
-#panel{position:fixed;right:calc(var(--u)*4);top:calc(50% - 45px);transform:translateY(-50%);width:calc(var(--u)*41);max-height:calc(100vh - 130px);overflow:auto;background:rgba(24,13,9,.95);border-radius:calc(var(--u)*1);padding:calc(var(--u)*2.2);line-height:1.6}
+#panel{position:fixed;right:calc(var(--u)*4);top:50%;transform:translateY(-50%);width:calc(var(--u)*41);max-height:calc(100vh - 40px);overflow:auto;background:rgba(24,13,9,.95);border-radius:calc(var(--u)*1);padding:calc(var(--u)*2.2);line-height:1.6}
 #panel h2{font-size:1.1em;color:#ffd98a;margin:calc(var(--u)*1.7) 0 calc(var(--u)*.6)}#panel h2:first-child{margin-top:0}
 #keys{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:calc(var(--u)*.6) calc(var(--u)*.9);align-items:center}
 #keys kbd{font:inherit;font-size:.9em;text-align:center;padding:.05em .6em;border-radius:.3em;background:#4a342a}
 #keys .w{grid-column:span 3}
 #m6L,#tryL button{display:inline-flex;align-items:center;font-size:1em;padding:.45em 1em;border:1px solid #a88a5c;border-radius:.45em;background:none;color:#fff3dc}
 #m6S{margin-top:.5em;color:#d8c6ae;font-size:.92em}#tryL{display:flex;gap:.7em;flex-wrap:wrap}
-/* 開始頁不顯示按鈕列；打開設定時只留音量與全螢幕 */
-body:has(#start:not([style*="none"])):not(:has(#more[open])) #bar{display:none}
-body:has(#start:not([style*="none"])) #bar>*:not(#volRow):not(#bFull){display:none}
-body:has(#start:not([style*="none"])) #volRow{flex:1}
-body:has(#start:not([style*="none"])) #bar{left:auto;right:calc(min(1vw,1.42vh)*4);bottom:14px;transform:none;flex-wrap:nowrap;width:calc(min(1vw,1.42vh)*41)}
+/* 開始頁不顯示按鈕列 */
+body:has(#start:not([style*="none"])) #bar{display:none}
 #video video{width:100%;height:100%;object-fit:contain}
 /* ---------- 手機 ---------- */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -166,9 +163,9 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #bPrev{grid-column:span 2}
   #bNext{grid-column:span 3;order:-1;min-height:60px!important;font-size:19px!important;font-weight:700;background:#c0392b!important;border-color:#c0392b!important}
   #bPrev{order:-2;min-height:60px!important;font-size:16px!important}
-  #jump{grid-column:span 4;max-width:none!important;width:100%;min-height:42px;order:-1}
-  #pos{order:-1;align-self:center;text-align:center;font-size:13px}
-  #volRow{grid-column:1/-1;order:9}
+  #jump{grid-column:1/-1;max-width:none!important;width:100%;min-height:42px;order:0}
+  #pos{font-size:15px}
+  #stepRow{grid-column:1/-1;order:0}#stp{height:40px}
   #bM6{grid-column:1/-1;order:-1}
   #bFull{display:none}
   #notes{font-size:12px;max-width:100%;left:0;top:0;padding:6px 8px;border-radius:0}
@@ -191,7 +188,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 @media (orientation:portrait) and (max-width:700px){.phoneOnly{display:inline}}
 /* 橫向手機：畫面滿版，按鈕列縮成一排 */
 @media (orientation:landscape) and (max-height:500px){
-  #volRow,#bNotes,#bFull{display:none!important}
+  #stepRow{flex-basis:auto}#stp,#stepT,#bNotes,#bFull{display:none!important}
   #bar{flex-wrap:nowrap;bottom:calc(4px + env(safe-area-inset-bottom));padding:5px 8px;gap:5px;font-size:13px}
   #bar select{max-width:120px}
   body:has(#bar:not(.hide)) #subbox{padding-bottom:62px}
@@ -226,6 +223,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       <h2>怎麼操作</h2>
       <p class="phoneOnly">點畫面或按「下一步」前進。手機橫放，畫面會變滿版。</p>
       <div id="keys" class="deskOnly"><kbd>空白鍵</kbd><span class="w">下一步（→、簡報筆、點畫面也可以）</span><kbd>←</kbd><span>上一步</span><kbd>F</kbd><span>全螢幕</span><kbd>L</kbd><span>大笑</span><kbd>K</kbd><span>輕笑</span><kbd>V</kbd><span>開關旁白</span><kbd>M</kbd><span>開關台詞配樂</span><kbd>P</kbd><span>暫停音樂</span><kbd>B</kbd><span>黑幕</span><kbd>N</kbd><span class="w">操作提示（觀眾也看得到，排練用）</span></div>
+      <h2>音量</h2>
+      <label id="volRow"><input type="range" id="vol" min="0" max="100" value="90" aria-label="音量"><output id="volN">90%</output></label>
       <h2>試播笑聲</h2>
       <div id="tryL"><button type="button" data-k="laugh">大笑（L）</button><button type="button" data-k="chuckle">輕笑（K）</button></div>
       <h2>最後帶動影片</h2>
@@ -235,7 +234,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   </div></div>
 </div></div>
 <div id="bar">
-  <label id="volRow">🔊 音量<input type="range" id="vol" min="0" max="100" value="90"><output id="volN">90%</output></label>
+  <label id="stepRow"><span id="stepT">步</span><input type="range" id="stp" min="1" max="1" value="1" aria-label="拖到第幾步"><output id="pos"></output></label>
   <button id="bPrev">◀&#xFE0E; 上一步</button><button id="bNext">下一步 ▶&#xFE0E;</button>
   <select id="jump" aria-label="跳到段落"></select>
   <button id="bPause">⏸&#xFE0E; 音樂</button>
@@ -245,7 +244,6 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <button id="bBlack" aria-pressed="false">黑幕</button>
   <button id="bM6" hidden>換原曲</button>
   <button id="bFull">全螢幕</button>
-  <span id="pos"></span>
 </div>
 
 <script>
@@ -676,7 +674,7 @@ function render(forward){
   lockUntil=forward&&c.hold?Date.now()+c.hold*1000:0;
   var nx=cues[idx+1];
   $('notes').textContent='【'+c.sec+'】'+(idx+1)+'/'+cues.length+(c.note?'\n'+c.note:'')+(nx&&nx.line?'\n▶ 下一句：'+nx.who+'：'+nx.line:nx&&nx.title?'\n▶ 下一步：'+nx.title:'');
-  $('pos').textContent=(idx+1)+' / '+cues.length;
+  $('stp').max=cues.length;$('stp').value=idx+1;$('pos').textContent=(idx+1)+' / '+cues.length;
   var j=$('jump');for(var k=j.options.length-1;k>=0;k--){if(+j.options[k].value<=idx){j.selectedIndex=k;break;}}
   try{sessionStorage.setItem('show-idx',idx);}catch(e){}
 }
@@ -718,6 +716,10 @@ $('m6F').onchange=function(){var f=this.files[0];if(!f)return;$('m6S').textConte
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   m6DB(function(o){return o.put(f,'m6');}).then(function(){m6Set(f,true);},function(){m6Set(f,false);});};
 m6DB(function(o){return o.get('m6');}).then(function(b){if(!m6)m6Set(b||null,true);},function(){m6Set(null);});
+/* 步數拉桿：拖的時候只換數字與段落名，放開才跳過去，免得一路亂播聲音 */
+$('stp').oninput=function(){var i=+this.value-1,j=$('jump');$('pos').textContent=(i+1)+' / '+cues.length;for(var k=j.options.length-1;k>=0;k--){if(+j.options[k].value<=i){j.selectedIndex=k;break;}}poke();};
+$('stp').onchange=function(){this.blur();if(!running)return;var i=+this.value-1;if(i===idx)return;idx=i;last=Date.now();black(false);render(true);poke();};
+$('stp').addEventListener('touchmove',poke,{passive:true});
 $('jump').onchange=function(){if(!running)return;idx=+this.value;black(false);render(true);this.blur();};
 addEventListener('keydown',function(e){
   if(e.metaKey||e.ctrlKey||e.altKey)return;
