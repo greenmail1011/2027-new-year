@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>老壇主的時光廚房｜演出投影</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);overflow:hidden;container-type:size;background:#14090a;cursor:pointer}
+.layer{position:absolute;inset:0}
+#cam{transform-origin:0 0;transition:transform 1.6s ease}
+#cam svg,#cam img,.layer>svg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 1s}
+.scene.on{opacity:1}
+#stage.freeze .scene{filter:grayscale(.85) brightness(.75)}
+.dim{transition:opacity 1.2s}
+.door{transition:transform 2.6s ease;transform-box:fill-box}
+.doorL{transform-origin:left center}.doorR{transform-origin:right center}
+.open .doorL,.open .doorR{transform:scaleX(.12)}
+.deco{opacity:0;transition:opacity 1.2s}.deco.on{opacity:1}
+#prop{opacity:0;transition:opacity .6s;background:#fbf3e6}
+#prop.on{opacity:1}
+#prop img{width:100%;height:100%;object-fit:contain}
+#title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#ffe7a8;text-shadow:0 .4cqh 2cqh #000;font-family:"Noto Serif TC","Songti TC",serif;pointer-events:none;opacity:0;transition:opacity .8s}
+#title.on{opacity:1}#title{background:radial-gradient(ellipse at center,rgba(10,3,3,.82) 20%,rgba(10,3,3,.35) 70%)}
+#title b{font-size:11cqh;letter-spacing:.08em}
+#title span{font-size:5cqh;margin-top:2cqh}
+#subbox{position:absolute;left:0;right:0;bottom:0;padding:9cqh 5cqw 4.5cqh;background:linear-gradient(transparent,rgba(0,0,0,.82) 55%);text-align:center;color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
+#subbox.on{opacity:1}
+#who{display:inline-block;font-size:3.6cqh;font-weight:700;color:#3a1606;background:#ffd36b;border-radius:2cqh;padding:.2cqh 2cqw;margin-bottom:1.4cqh}
+#line{font-size:6.4cqh;font-weight:700;line-height:1.35;text-shadow:0 .3cqh 1cqh #000;text-wrap:balance}
+#tr{font-size:4cqh;color:#ffe9b8;margin-top:.8cqh;line-height:1.35;text-wrap:balance}
+.rise{animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(2.5cqh)}to{opacity:1;transform:none}}
+#black{background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+#black.on{opacity:1}
+#video{display:none;background:#000}
+#video.on{display:block}
+#video iframe{width:100%;height:100%;border:0}
+#notes{position:absolute;left:1cqw;top:1cqh;max-width:44cqw;background:rgba(0,0,0,.8);color:#d8f3d0;font-size:2.4cqh;line-height:1.5;padding:1.2cqh 1.2cqw;border-radius:1cqh;display:none;pointer-events:none;white-space:pre-wrap}
+#notes.on{display:block}
+#bar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(20,20,20,.92);padding:7px 10px;border-radius:12px;color:#ddd;font-size:14px;z-index:9;transition:opacity .4s;white-space:nowrap;max-width:98vw;overflow-x:auto}
+#bar.hide{opacity:0;pointer-events:none}
+#bar button,#bar select{font:inherit;background:#333;color:#fff;border:1px solid #555;border-radius:8px;padding:6px 10px;cursor:pointer}
+#bar select{max-width:190px}
+#bar button[aria-pressed="true"]{background:#8a5b12}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqh;background:rgba(10,4,4,.93);color:#fff;text-align:center;z-index:5;padding:2cqw}
+#start h1{font-size:8cqh;color:#ffd36b}
+#start p{font-size:3cqh;line-height:1.8;color:#ddd}
+#start button{font:inherit;font-size:4.5cqh;font-weight:700;padding:1.6cqh 5cqw;border:0;border-radius:2cqh;background:#c0392b;color:#fff;cursor:pointer}
+#start button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="layer" id="cam"></div>
+  <div class="layer" id="prop"><img alt=""></div>
+  <div class="layer" id="title"><b></b><span></span></div>
+  <div class="layer" id="video"></div>
+  <div id="subbox"><div id="who"></div><div id="line"></div><div id="tr"></div></div>
+  <div class="layer" id="black"></div>
+  <div id="notes"></div>
+  <div id="start">
+    <h1>老壇主的時光廚房</h1>
+    <p>演出投影頁<br>按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　N 操作提示（觀眾也看得到，排練用）</p>
+    <button id="go" disabled>讀取劇本中…</button>
+    <p id="src"></p>
+  </div>
+</div></div>
+<div id="bar">
+  <button id="bPrev">◀ 上一步</button><button id="bNext">下一步 ▶</button>
+  <select id="jump" aria-label="跳到段落"></select>
+  <button id="bPause">⏸ 音樂</button>
+  <label>音量 <input type="range" id="vol" min="0" max="100" value="90" style="width:80px;vertical-align:middle"></label>
+  <button id="bNotes" aria-pressed="false">提示</button>
+  <button id="bBlack" aria-pressed="false">黑幕</button>
+  <button id="bM6" hidden>換原曲</button>
+  <button id="bFull">全螢幕</button>
+  <span id="pos"></span>
+</div>
+
+<script>
+/* ---------- 背景插畫（可用 bg/gate.jpg、bg/home.jpg、bg/finale.jpg 直接取代） ---------- */
+function R(x,y,w,h,f,extra){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" '+(extra||'')+'/>';}
+function C(x,y,r,f,extra){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+(extra||'')+'/>';}
+function P(d,f,extra){return '<path d="'+d+'" fill="'+f+'" '+(extra||'')+'/>';}
+function T(x,y,s,t,f,extra){return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" fill="'+f+'" text-anchor="middle" font-family="Noto Serif TC,Songti TC,serif" font-weight="700" '+(extra||'')+'>'+t+'</text>';}
+function lantern(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+s+')">'+P('M0 -70V-40','none','stroke="#c9a24a" stroke-width="4"')+'<ellipse rx="42" ry="36" fill="#d8321f"/><ellipse rx="20" ry="36" fill="none" stroke="#f0a04a" stroke-width="3"/>'+R(-18,-44,36,10,'#d9a93c')+R(-18,34,36,10,'#d9a93c')+P('M-8 44v34M0 44v40M8 44v34','none','stroke="#e8b23c" stroke-width="3"')+'</g>';}
+function spring(x,y,s){return '<g transform="translate('+x+' '+y+') rotate(45)">'+R(-s/2,-s/2,s,s,'#c8261b','stroke="#f2c65a" stroke-width="4"')+'<g transform="rotate(-45)">'+T(0,s*.22,s*.62,'春','#ffe08a')+'</g></g>';}
+function svg(inner){return '<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';}
+
+function gateSVG(){
+  function panel(x,side){
+    var s=R(x,130,310,650,'#8e1f17','stroke="#4d0f0a" stroke-width="10"')+R(x+26,156,258,598,'none','stroke="#d9a93c" stroke-width="5"');
+    for(var r=0;r<3;r++)for(var c=0;c<4;c++)s+=C(x+55+c*67,190+r*44,11,'#e0b347');
+    var cx=x+155;
+    s+='<g fill="none" stroke="#f0c45c" stroke-width="7" opacity=".92">'+
+      '<circle cx="'+cx+'" cy="395" r="34"/>'+P('M'+(cx-46)+' 372L'+cx+' 322l46 50','none')+
+      P('M'+(cx-70)+' 450q70 -40 140 0l22 120h-48l-8 -70l-10 180h-92l-10 -180l-8 70h-48z','rgba(240,196,92,.16)')+
+      (side<0?P('M'+(cx-108)+' 340V700','none')+P('M'+(cx-108)+' 340l-14 40h28z','#f0c45c'):P('M'+(cx+108)+' 420V700','none')+P('M'+(cx+108)+' 420q44 -30 30 -76q-12 40 -30 40z','#f0c45c'))+'</g>';
+    s+=C(side<0?x+285:x+25,600,20,'none','stroke="#e8bc55" stroke-width="8"');
+    return '<g class="door '+(side<0?'doorL':'doorR')+'">'+s+'</g>';
+  }
+  return svg(R(0,0,1600,900,'#3a1512')+R(0,780,1600,120,'#5b4a40')+R(450,110,700,690,'#1b0a08')+
+    '<radialGradient id="gl"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#7a3b10"/></radialGradient>'+R(480,130,640,650,'url(#gl)')+
+    panel(480,-1)+panel(810,1)+
+    R(520,30,560,82,'#2a0d0a','stroke="#d9a93c" stroke-width="6" rx="6"')+T(800,92,56,'積 善 之 家','#ffd873')+
+    R(360,150,66,590,'#c8261b')+R(1174,150,66,590,'#c8261b')+
+    '福滿乾坤春常在'.split('').map(function(c,i){return T(1207,218+i*80,44,c,'#ffe08a');}).join('')+
+    '門迎百福喜盈庭'.split('').map(function(c,i){return T(393,218+i*80,44,c,'#ffe08a');}).join('')+
+    lantern(230,190,1.5)+lantern(1370,190,1.5)+P('M300 780h1000l40 30H260z','#7d6b5d'));
+}
+
+/* 兩戶人家：左＝春嬌家門口（客廳），右＝阿嬤灶腳，中間水泥柱、排水管、窄巷 */
+function homeSVG(){
+  var s='<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc3e0"/><stop offset="1" stop-color="#f6dcb0"/></linearGradient>'+R(0,0,1600,900,'url(#sky)')+R(0,760,1600,140,'#9a9188');
+  /* 窄巷：往遠處收 */
+  s+=P('M640 140L760 330V640L640 760Z','#a9764f')+P('M960 140L840 330V640L960 760Z','#8f8a80')+P('M760 330H840V640H760Z','#d9c7a4')+P('M760 640H840L960 760H640Z','#7c746c');
+  s+=P('M780 420h40v220h-40z','#6d5a44')+R(652,300,50,70,'#5b4636','transform="skewY(20) translate(0 -238)"')+P('M660 250L940 205M665 285L945 262','none','stroke="#3b3b3b" stroke-width="3"');
+  s+=P('M700 760l40 -90M900 760l-40 -90','none','stroke="#655d55" stroke-width="4"')+'<g transform="translate(862 640)">'+R(-18,0,36,44,'#b5572f')+C(0,-14,26,'#4f7f3f')+'</g>';
+  /* 左：春嬌家 */
+  s+=R(0,110,620,650,'#e9d6b4')+R(0,620,620,140,'#b5653f');
+  for(var i=0;i<16;i++)s+=P('M'+i*40+' 620V760','none','stroke="#8f4a2c" stroke-width="2"');
+  s+=P('M0 690H620','none','stroke="#8f4a2c" stroke-width="2"')+P('M0 60L660 120L640 160L0 120Z','#8d4b36');
+  s+=R(190,260,250,500,'#3f5f55')+R(205,275,220,485,'#f3dfae')+R(225,420,110,120,'#8a5a36')+R(245,440,70,48,'#5f7f8a')+R(345,470,70,40,'#a8743f')+R(355,510,8,90,'#7a5230')+R(398,510,8,90,'#7a5230')+C(315,330,26,'#fff3c4');
+  s+=R(205,275,54,485,'#4f7568')+R(371,275,54,485,'#4f7568');
+  s+=R(40,330,120,170,'#7ea6ad','stroke="#5a3b28" stroke-width="10"')+P('M70 330V500M100 330V500M130 330V500M40 415H160','none','stroke="#5a3b28" stroke-width="5"');
+  s+=R(160,190,310,52,'#c8261b')+T(315,229,36,'吉 祥 如 意','#ffe08a')+R(152,280,30,300,'#c8261b')+R(448,280,30,300,'#c8261b');
+  s+=R(490,300,92,58,'#f8f2e4','stroke="#5a3b28" stroke-width="5"')+T(536,340,30,'春嬌','#3a2417')+R(530,358,12,402,'#6b4a2e');
+  s+=R(60,690,120,20,'#8a5a36')+R(72,710,12,56,'#6b4a2e')+R(156,710,12,56,'#6b4a2e')+R(50,560,70,50,'#c2572f')+C(85,545,38,'#4f8a45')+R(70,610,30,150,'#7a5230');
+  /* 右：阿嬤灶腳 */
+  s+=R(980,110,620,650,'#d8cbb0')+P('M940 160L960 110L1600 60V120Z','#7f4432')+R(980,460,620,300,'#eee7d8');
+  for(var x=980;x<1600;x+=52)s+=P('M'+x+' 460V760','none','stroke="#c3b9a4" stroke-width="2"');
+  for(var y=512;y<760;y+=52)s+=P('M980 '+y+'H1600','none','stroke="#c3b9a4" stroke-width="2"');
+  s+=R(1040,190,210,190,'#8fb7bd','stroke="#6a4a30" stroke-width="12"')+P('M1145 190V380M1040 285H1250','none','stroke="#6a4a30" stroke-width="8"');
+  s+=R(1300,250,260,16,'#7a5230')+C(1340,225,24,'#a9772f')+R(1385,196,40,54,'#e9e2d2')+R(1445,204,44,46,'#b4472f')+C(1525,226,22,'#5f7f6a');
+  s+=P('M1330 290v60M1390 290v45M1450 290v66','none','stroke="#555" stroke-width="7"')+C(1330,370,22,'#444')+C(1450,378,26,'#444');
+  s+=R(1290,560,280,200,'#b0633f')+R(1280,540,300,28,'#8a4a2e')+R(1350,650,90,90,'#2a1710')+P('M1395 735q-32 -30 0 -68q6 28 24 30q8 26 -24 38z','#f28a1e');
+  for(var k=0;k<3;k++)s+=R(1350,500-k*42,160,38,'#c9a067','rx="8" stroke="#8a6436" stroke-width="4"');
+  s+='<g fill="none" stroke="#fff" stroke-width="9" opacity=".6" stroke-linecap="round">'+P('M1385 390q-30 -35 0 -65t0 -60','none')+P('M1455 395q-30 -35 0 -65t0 -60','none')+'</g>';
+  s+=R(1010,600,250,24,'#8a5a36')+R(1025,624,16,140,'#6b4a2e')+R(1228,624,16,140,'#6b4a2e')+R(1050,570,70,30,'#f4f0e4')+R(1140,566,90,34,'#e8d9b0')+R(1270,200,26,330,'#c8261b');
+  /* 水泥柱與排水管 */
+  s+=R(600,100,54,665,'#a7a29a')+R(946,100,54,665,'#a7a29a')+R(612,100,8,665,'#c4c0b8')+R(966,90,22,680,'#7b8288')+R(960,250,34,14,'#565d63')+R(960,520,34,14,'#565d63')+P('M977 765q0 18 -26 20','none','stroke="#7b8288" stroke-width="22"');
+  /* 過年裝飾（3-3 才出現） */
+  s+='<g class="deco">'+spring(536,440,74)+'<g transform="translate(536 385)">'+C(0,0,22,'#f5c542')+P('M-18 -12q-22 -4 -12 16M18 -12q22 -4 12 16','none','stroke="#c9921f" stroke-width="7"')+C(-7,-2,3,'#4a2c08')+C(7,-2,3,'#4a2c08')+'</g>'+lantern(215,300,.9)+lantern(415,300,.9)+'</g>';
+  /* 打光：焦點以外變暗 */
+  s+='<rect class="dim dimL" x="0" y="0" width="660" height="900" fill="#120a14" opacity="0"/><rect class="dim dimR" x="940" y="0" width="660" height="900" fill="#120a14" opacity="0"/>';
+  return svg(s);
+}
+
+function finaleSVG(){
+  var s='<radialGradient id="fg" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#d8431f"/><stop offset="1" stop-color="#4a0b0b"/></radialGradient>'+R(0,0,1600,900,'url(#fg)');
+  [[260,230,'#ffd35a'],[1330,200,'#ff9ac2'],[1100,110,'#8fe3ff'],[520,120,'#b7ff8a'],[180,560,'#ff9a4a'],[1440,520,'#ffd35a']].forEach(function(f){
+    for(var i=0;i<16;i++){var a=i*Math.PI/8;s+=P('M'+(f[0]+Math.cos(a)*35)+' '+(f[1]+Math.sin(a)*35)+'L'+(f[0]+Math.cos(a)*115)+' '+(f[1]+Math.sin(a)*115),'none','stroke="'+f[2]+'" stroke-width="6" stroke-linecap="round" opacity=".85"');}
+  });
+  s+=spring(800,280,230)+lantern(120,160,1.4)+lantern(1480,160,1.4)+T(800,560,96,'羊年行大運','#ffe08a')+T(800,630,44,'三 羊 開 泰','#ffd36b');
+  return svg(s);
+}
+
+var cam=document.getElementById('cam'), SC={};
+['gate','home','finale'].forEach(function(n){
+  var d=document.createElement('div');d.className='scene';d.innerHTML={gate:gateSVG,home:homeSVG,finale:finaleSVG}[n]();cam.appendChild(d);SC[n]=d;
+  var img=new Image();img.onload=function(){d.innerHTML='';d.appendChild(img);};img.src='bg/'+n+'.jpg';
+});
+
+/* ---------- 劇本 → 投影步驟 ---------- */
+var ROLES=['阿嬤','阿誠','麗玲','小寶','妞妞','春嬌'];
+var ACTORS={'阿嬤':'冠德','阿誠':'瑋德','麗玲':'羽芯','小寶':'冠麟','妞妞':'欣柔','春嬌':'佳慧'};
+var TRACK={M1:{f:'M1_v3-web.mp3'},M2:{f:'M2-v1-web.mp3'},M3:{f:'M3-web.mp3',loop:true,v:.28},M4:{f:'M4-web.mp3'},M5:{f:'M5-web.mp3',loop:true}};
+var MREV='20261215b';
+function parseDlg(ln){
+  var m=ln.match(/^([^：*〔【（]{1,30}(?:（[^）]*）)?)：(.*)$/);if(!m)return null;
+  var spk=m[1],first=spk.split('（')[0].split('、')[0];
+  return (ROLES.indexOf(first)>=0||spk.indexOf('全體')===0)?{spk:spk,text:m[2]}:null;
+}
+function sentences(t){
+  var parts=t.match(/[^。！？]+(?:[。！？]+[」』]?|$)|[。！？]+/g)||[t],out=[''];
+  parts.forEach(function(p){var c=out[out.length-1];if(c&&(c+p).length>26)out.push(p);else out[out.length-1]=c+p;});
+  return out;
+}
+function buildCues(md){
+  var lines=md.split('\n'),cues=[],sec='',scene='gate',focus='full',music=null,deco=false,freeze=false,note=[],phase=0,prop=null,i,started=false,pendingGong=false;
+  function push(o){
+    if(pendingGong){o.sfx=o.sfx||'gong';pendingGong=false;}
+    var c={sec:sec,scene:scene,focus:focus,music:music,deco:deco,freeze:freeze,prop:prop,note:note.join('\n')};
+    for(var k in o)c[k]=o[k];
+    note=[];cues.push(c);return c;
+  }
+  push({sec:'開場',title:'老壇主的時光廚房',sub:'2027 新春團拜｜三羊開泰',note:'開場等待畫面。按下一步：M1 起。'});
+  for(i=0;i<lines.length;i++){
+    var ln=lines[i].trim(),m;
+    if(!ln)continue;
+    if(ln.indexOf('## ')===0){if(started)break;if(ln.indexOf('第一部分')>=0)started=true;continue;}
+    if(ln.indexOf('### ')===0){
+      var h=ln.slice(4);
+      if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';push({note:'M1 起。主門神持兵器亮相、門神持大旗上場。亮相完再按下一步（開門）。'});push({open:true,note:'開門迎客：阿嬤出現在門中間。'});}
+      else if(h.indexOf('第二階段')===0){phase=2;sec='二、歡樂大掃除';}
+      else if(h.indexOf('第三階段')===0){phase=3;sec='三、家庭話劇';}
+      else if(h.indexOf('第四階段')===0){phase=4;sec='四、轉場與帶動';}
+      continue;
+    }
+    if(ln.indexOf('#### ')===0){
+      if(phase!==3)continue;
+      prop=null;
+      if(ln.indexOf('3-1')>=0){sec='3-1 阿嬤家灶腳';scene='home';focus='kitchen';music='M3';push({title:'阿嬤家的灶腳',sub:'過年前幾天的早上'});}
+      else if(ln.indexOf('轉場')>=0){sec='轉場 巷子';scene='home';focus='alley';music='M4';push({note:'全家走過巷子，春嬌從右側上場。'});}
+      else if(ln.indexOf('3-2')>=0){sec='3-2 春嬌家';scene='home';focus='chun';music=null;push({title:'春嬌家',sub:'巷子的另一頭'});}
+      else if(ln.indexOf('3-3')>=0){sec='3-3 過年囉';focus='chun';deco=true;push({note:'阿嬤掛金羊、小寶貼春字。'});}
+      continue;
+    }
+    if(!phase||ln.charAt(0)==='>'||ln.charAt(0)==='|')continue;
+    if(phase===1)continue;
+    var d=parseDlg(ln);
+    if(d){
+      var tr=(d.text.match(/〔譯：([^〕]*)〕/g)||[]).map(function(x){return x.slice(3,-1);}).join('　');
+      var tx=d.text.replace(/〔[^〕]*〕|【[^】]*】|（[^（）]*）/g,'').trim();
+      var act=(d.text.match(/（[^（）]*）|【[^】]*】/g)||[]).join('');
+      var who=d.spk.indexOf('全體')===0?'全體':d.spk.split('（')[0];
+      if(prop==='lid')prop=null;
+      if(tx.indexOf('寫「春嬌」')===0)prop='lid';
+      var ss=tr?[tx]:sentences(tx);
+      ss.forEach(function(s,k){
+        push({who:who,line:s,tr:k===ss.length-1?tr:'',note:[note.join('\n'),ACTORS[who]?who+'＝'+ACTORS[who]:'',k===0?act:''].filter(Boolean).join('\n')});
+      });
+      continue;
+    }
+    /* 以下是舞台指示：觀眾看不到，只有需要換畫面或聲音時才成為一步 */
+    var clean=ln.replace(/^- /,'');
+    if(phase===2){
+      if(/^【M2/.test(ln)){music='M2';scene='home';focus='full';push({title:'歡樂大掃除',sub:'起床囉！年欲到囉',note:'M2 起（前奏雞啼）。'});}
+      else if(/^- 0:05/.test(ln))note.push(clean);
+      else if(/^- 0:20/.test(ln)){push({note:'大掃除舞蹈。跳完（尾奏換景）再按下一步。\n'+clean});}
+      else note.push(clean);
+      continue;
+    }
+    if(phase===3){
+      if(ln.indexOf('暫停鍵')>=0&&ln.indexOf('【鏘')>=0){freeze=true;prop=null;note.push(clean);push({sfx:'gong'});if(ln.indexOf('恢復')>=0){freeze=false;pendingGong=true;}continue;}
+      if(ln.indexOf('【鏘——恢復')>=0){freeze=false;note.push(clean);if(clean.indexOf('定格')<0)push({sfx:'gong'});continue;}
+      if(ln.indexOf('【M4')===0){continue;}
+      if(ln.indexOf('M3')>=0&&ln.indexOf('淡出')>=0){music=null;note.push(clean);continue;}
+      if(ln.indexOf('【鏘鏘')===0){music=null;prop=null;push({sfx:'drums',note:clean});continue;}
+      
+      if(ln.indexOf('敲')>=0&&ln.indexOf('敲門聲')>=0){note.push(clean);push({sfx:'knock'});continue;}
+      if(ln.indexOf('拿起手機')>=0){note.push(clean);prop='phone1';push({});continue;}
+      if(ln.indexOf('手機「叮」')>=0){prop='phone2';note.push(clean);push({sfx:'ding'});continue;}
+      if(ln.indexOf('【留白')===0){prop=null;push({hold:3,note:clean+'（3 秒內按下一步無效）'});continue;}
+      if(prop==='phone2'&&ln.indexOf('阿嬤看著她')>=0)prop=null;
+      note.push(clean);continue;
+    }
+    if(phase===4){
+      if(ln.indexOf('【暫按')===0)continue;
+      if(/^- 0:00/.test(ln)){scene='finale';focus='full';deco=false;music='M5';push({note:'M5 門神轉場（約 30 秒），全體門神到定位。\n'+clean});continue;}
+      if(/^- 2:05|^- 2:30/.test(ln))continue;
+    }
+  }
+  sec='四、轉場與帶動';scene='finale';focus='full';prop=null;freeze=false;deco=false;
+  music=null;push({video:true,note:'M6《福氣要來到》全體帶動（YouTube，需要網路）。畫面中的播放鍵可重播；跳完按下一步。'});
+  push({title:'過年囉！',sub:'',sfx:'crackers',note:'帶動結尾全體高喊，接鞭炮聲。'});
+  music='M5';push({sec:'發放結緣品',title:'恭賀新禧',sub:'3D列印福定吉羊　結緣發放中',note:'M5 循環播放。花絮影片另外播。各區發完再按下一步。'});
+  music=null;push({sec:'發放結緣品',title:'謝謝大家',sub:'羊年行大運',note:'結束。'});
+  return cues;
+}
+
+/* ---------- 聲音 ---------- */
+var AU={},cur=null,paused=false,master=.9,fades={},AC=null;
+Object.keys(TRACK).forEach(function(k){var a=new Audio('music/'+TRACK[k].f+'?v='+MREV);a.preload='auto';a.loop=!!TRACK[k].loop;AU[k]=a;});
+var gongAu=new Audio('sfx/gong.mp3');gongAu.preload='auto';
+function level(k){return master*(TRACK[k].v||1);}
+function fade(k,to,ms,done){
+  var a=AU[k],from=a.volume,t0=Date.now();clearInterval(fades[k]);
+  fades[k]=setInterval(function(){var p=Math.min(1,(Date.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*p));if(p>=1){clearInterval(fades[k]);if(done)done();}},40);
+}
+function setMusic(k){
+  if(k===cur)return;
+  if(cur){(function(old){fade(old,0,1200,function(){AU[old].pause();});})(cur);}
+  cur=k;paused=false;
+  if(k){var a=AU[k];clearInterval(fades[k]);a.currentTime=0;a.volume=level(k);a.play().catch(function(){});}
+  pauseBtn();
+}
+function pauseBtn(){document.getElementById('bPause').textContent=paused?'▶ 音樂':'⏸ 音樂';}
+function togglePause(){if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
+function tone(freq,t,dur,gain,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(gain*master,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+dur);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+dur);}
+function noise(t,dur,gain,hp){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);var s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=gain*master;s.connect(f).connect(g).connect(AC.destination);s.start(AC.currentTime+t);}
+var SFX={
+  gong:function(){gongAu.currentTime=0;gongAu.volume=master;gongAu.play().catch(function(){});},
+  drums:function(){SFX.gong();[0,.22,.44].forEach(function(t){tone(95,t,.3,.8);});},
+  knock:function(){[0,.25,.5].forEach(function(t){tone(160,t,.12,.9,'triangle');noise(t,.05,.5,800);});},
+  ding:function(){tone(1318,0,.5,.35);tone(1760,.13,.9,.35);},
+  crackers:function(){for(var i=0;i<70;i++){noise(i*.045+Math.random()*.04,.09,.35+Math.random()*.5,1200);}}
+};
+
+/* ---------- 畫面 ---------- */
+var $=function(id){return document.getElementById(id);};
+var cues=[],idx=0,running=false,lockUntil=0,last=0,yt='dbG9H06Y15E';
+/* 鏡頭：[放大倍率, 左上角 x, y]（以 1600×900 為準） */
+var CAM={full:[1,0,0,0,0],kitchen:[1.42,474,190,1,0],alley:[1.42,237,120,1,1],chun:[1.42,0,190,0,1]};
+var PROP={lid:'img/lid.png',phone1:'img/phone1.png',phone2:'img/phone2.png'};
+Object.keys(PROP).forEach(function(k){new Image().src=PROP[k];});
+function showVideo(on){
+  var v=$('video');
+  if(on){if(!v.firstChild)v.innerHTML='<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';}
+  else v.innerHTML='';
+  v.classList.toggle('on',on);$('bM6').hidden=!on;
+}
+function render(forward){
+  var c=cues[idx];
+  Object.keys(SC).forEach(function(n){SC[n].classList.toggle('on',n===c.scene);});
+  var f=CAM[c.scene==='home'?c.focus:'full'];
+  cam.style.transform='scale('+f[0]+') translate('+(-f[1]/16)+'%,'+(-f[2]/9)+'%)';
+  SC.gate.classList.toggle('open',!!c.open);
+  var q=function(s){return SC.home.querySelector(s);};
+  if(q('.dimL')){q('.dimL').setAttribute('opacity',c.scene==='home'&&f[3]?.45:0);q('.dimR').setAttribute('opacity',c.scene==='home'&&f[4]?.45:0);q('.deco').classList.toggle('on',c.deco);}
+  $('stage').classList.toggle('freeze',c.freeze);
+  if(c.prop)$('prop').firstChild.src=PROP[c.prop];
+  $('prop').classList.toggle('on',!!c.prop);
+  var t=$('title');t.classList.toggle('on',!!c.title);
+  if(c.title){t.children[0].textContent=c.title;t.children[1].textContent=c.sub||'';}
+  var sb=$('subbox');sb.classList.toggle('on',!!c.line);
+  if(c.line){$('who').textContent=c.who;$('line').textContent=c.line;$('tr').textContent=c.tr||'';['who','line','tr'].forEach(function(id){var e=$(id);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');});}
+  showVideo(!!c.video);
+  setMusic(c.music);
+  if(forward&&c.sfx)SFX[c.sfx]();
+  lockUntil=forward&&c.hold?Date.now()+c.hold*1000:0;
+  var nx=cues[idx+1];
+  $('notes').textContent='【'+c.sec+'】'+(idx+1)+'/'+cues.length+(c.note?'\n'+c.note:'')+(nx&&nx.line?'\n▶ 下一句：'+nx.who+'：'+nx.line:nx&&nx.title?'\n▶ 下一步：'+nx.title:'');
+  $('pos').textContent=(idx+1)+' / '+cues.length;
+  var j=$('jump');for(var k=j.options.length-1;k>=0;k--){if(+j.options[k].value<=idx){j.selectedIndex=k;break;}}
+  try{sessionStorage.setItem('show-idx',idx);}catch(e){}
+}
+function step(d){
+  if(!running)return;
+  var now=Date.now();if(now-last<300)return;
+  if(d>0&&now<lockUntil)return;
+  var n=Math.max(0,Math.min(cues.length-1,idx+d));if(n===idx)return;
+  last=now;idx=n;black(false);render(d>0);
+}
+function black(v){$('black').classList.toggle('on',v);$('bBlack').setAttribute('aria-pressed',v);}
+function notes(){var on=$('notes').classList.toggle('on');$('bNotes').setAttribute('aria-pressed',on);}
+function full(){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{var r=e.requestFullscreen||e.webkitRequestFullscreen;if(r)r.call(e);}}
+var hideT;function poke(){$('bar').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(function(){if(running&&!$('bar').matches(':hover'))$('bar').classList.add('hide');},3000);}
+['mousemove','touchstart'].forEach(function(e){addEventListener(e,poke,{passive:true});});
+$('stage').addEventListener('click',function(e){if(e.target.closest('#start'))return;step(1);});
+$('bPrev').onclick=function(){step(-1);};$('bNext').onclick=function(){step(1);};
+$('bPause').onclick=togglePause;$('bNotes').onclick=notes;$('bFull').onclick=full;
+$('bBlack').onclick=function(){black(!$('black').classList.contains('on'));};
+$('vol').oninput=function(){master=this.value/100;if(cur)AU[cur].volume=level(cur);};
+$('bM6').onclick=function(){yt=yt==='dbG9H06Y15E'?'DhSWgpJzhI8':'dbG9H06Y15E';this.textContent=yt==='dbG9H06Y15E'?'換原曲':'換舞蹈版';$('video').innerHTML='';showVideo(true);};
+$('jump').onchange=function(){if(!running)return;idx=+this.value;black(false);render(true);this.blur();};
+addEventListener('keydown',function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  var k=e.key;
+  if(!running){if(k==='Enter'&&!$('go').disabled)$('go').click();return;}
+  if(k===' '||k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k==='Enter'){e.preventDefault();if(!e.repeat)step(1);}
+  else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();if(!e.repeat)step(-1);}
+  else if(k==='f'||k==='F')full();else if(k==='p'||k==='P')togglePause();else if(k==='n'||k==='N')notes();
+  else if(k==='b'||k==='B'||k==='.')black(!$('black').classList.contains('on'));
+});
+
+/* ---------- 讀劇本（只讀、不寫入資料庫） ---------- */
+var loaded=false,CKEY='kitchen-show-md';
+function ready(md,label){
+  if(running)return;
+  cues=buildCues(md);window.__cues=cues;
+  var j=$('jump'),prev='';j.innerHTML='';
+  cues.forEach(function(c,i){if(c.sec!==prev){prev=c.sec;var o=document.createElement('option');o.value=i;o.textContent=c.sec;j.appendChild(o);}});
+  $('src').textContent=label+'・共 '+cues.length+' 步';
+  $('go').disabled=false;$('go').textContent='開始';loaded=true;
+}
+function fallback(){
+  if(loaded)return;
+  var c=null;try{c=localStorage.getItem(CKEY);}catch(e){}
+  if(c){ready(c,'⚠ 連不上資料庫，使用這台電腦上次讀到的劇本');return;}
+  fetch('index.html').then(function(r){return r.text();}).then(function(h){
+    var m=h.match(/<script type="application\/json" id="src">([\s\S]*?)<\/script>/);
+    if(!loaded)ready(JSON.parse(m[1]).md,'⚠ 連不上資料庫，使用舊版內建劇本（第三版 9/26），請檢查網路後重新整理');
+  });
+}
+$('go').onclick=function(e){
+  e.stopPropagation();this.blur();
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  /* 解鎖各音軌，之後才能程式播放 */
+  Object.keys(AU).map(function(k){return AU[k];}).concat(gongAu).forEach(function(a){a.muted=true;var p=a.play();if(p)p.then(function(){a.pause();a.currentTime=0;a.muted=false;}).catch(function(){a.muted=false;});});
+  setTimeout(function(){
+    $('start').style.display='none';running=true;idx=0;
+    try{var s=+sessionStorage.getItem('show-idx');if(s>0&&s<cues.length&&confirm('要從上次的位置（第 '+(s+1)+' 步）繼續嗎？'))idx=s;}catch(e){}
+    render(false);poke();
+  },250);
+};
+(async function(){
+  setTimeout(fallback,7000);
+  try{
+    var B='https://www.gstatic.com/firebasejs/12.19.0/';
+    var m=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]),A=m[0],F=m[1];
+    var app=A.initializeApp({apiKey:'AIzaSyAKli7_yGRWuB2tPlEcMLcW3tZOg4EpZME',authDomain:'shiguang-script-2027.firebaseapp.com',projectId:'shiguang-script-2027',appId:'1:1073506177449:web:5945cfa8ded24d74e934b8'});
+    var s=await F.getDoc(F.doc(F.getFirestore(app),'scripts','main'));
+    if(!s.exists())throw new Error('empty');
+    var d=s.data();try{localStorage.setItem(CKEY,d.md);}catch(e){}
+    loaded=false;ready(d.md,'劇本：資料庫第 '+(d.rev||0)+' 版');
+  }catch(e){console.warn(e);fallback();}
+})();
+</script>
+</body>
+</html>
