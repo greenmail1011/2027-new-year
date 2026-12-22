@@ -15,7 +15,13 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 #cam svg,#cam img,.layer>svg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .scene{position:absolute;inset:0;opacity:0;transition:opacity 1s}
 .scene.on{opacity:1}
-#stage.freeze .scene{filter:grayscale(.85) brightness(.75)}
+/* 敲鑼定格：畫面維持彩色，雲霧飄進來 */
+#mist{opacity:0;transition:opacity 1.4s;pointer-events:none;overflow:hidden;background:linear-gradient(transparent 55%,rgba(250,246,238,.55))}
+#stage.freeze #mist{opacity:1}
+#mist i{position:absolute;top:0;left:0;width:200%;height:100%;background:url(img/mist.webp) 0 0/50% 100% repeat-x;animation:drift 38s linear infinite}
+#mist i+i{opacity:.6;transform-origin:center;animation:drift2 55s linear infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes drift2{from{transform:translateX(-50%) scaleY(-1)}to{transform:translateX(0) scaleY(-1)}}
 .dim{transition:opacity 1.2s}
 .door{transition:transform 2.6s ease;transform-box:fill-box}
 .doorL{transform-origin:left center}.doorR{transform-origin:right center}
@@ -61,6 +67,7 @@ body:has(#bar:not(.hide)) #subbox{padding-bottom:max(11cqh,72px)}
 <body>
 <div id="wrap"><div id="stage">
   <div class="layer" id="cam"></div>
+  <div class="layer" id="mist"><i></i><i></i></div>
   <div class="layer" id="prop"><img alt=""></div>
   <div class="layer" id="title"><b></b><span></span></div>
   <div class="layer" id="video"></div>
