@@ -69,6 +69,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
     <h1>老壇主的時光廚房</h1>
     <p>演出投影頁<br>按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　N 操作提示（觀眾也看得到，排練用）</p>
     <button id="go" disabled>讀取劇本中…</button>
+    <button id="resume" hidden style="background:#555;font-size:3cqh"></button>
     <p id="src"></p>
   </div>
 </div></div>
@@ -384,6 +385,7 @@ function ready(md,label){
   cues.forEach(function(c,i){if(c.sec!==prev){prev=c.sec;var o=document.createElement('option');o.value=i;o.textContent=c.sec;j.appendChild(o);}});
   $('src').textContent=label+'・共 '+cues.length+' 步';
   $('go').disabled=false;$('go').textContent='開始';loaded=true;
+  try{var s=+sessionStorage.getItem('show-idx');if(s>0&&s<cues.length){var r=$('resume');r.dataset.i=s;r.textContent='從上次的位置繼續（第 '+(s+1)+' 步）';r.hidden=false;}}catch(e){}
 }
 function fallback(){
   if(loaded)return;
@@ -394,6 +396,8 @@ function fallback(){
     if(!loaded)ready(JSON.parse(m[1]).md,'⚠ 連不上資料庫，使用舊版內建劇本（第三版 9/26），請檢查網路後重新整理');
   });
 }
+var resumeAt=0;
+$('resume').onclick=function(e){e.stopPropagation();resumeAt=+this.dataset.i;$('go').click();};
 $('go').onclick=function(e){
   e.stopPropagation();this.blur();
   AC=new (window.AudioContext||window.webkitAudioContext)();
@@ -401,7 +405,7 @@ $('go').onclick=function(e){
   Object.keys(AU).map(function(k){return AU[k];}).concat(gongAu).forEach(function(a){a.muted=true;var p=a.play();if(p)p.then(function(){a.pause();a.currentTime=0;a.muted=false;}).catch(function(){a.muted=false;});});
   setTimeout(function(){
     $('start').style.display='none';running=true;idx=0;
-    try{var s=+sessionStorage.getItem('show-idx');if(s>0&&s<cues.length&&confirm('要從上次的位置（第 '+(s+1)+' 步）繼續嗎？'))idx=s;}catch(e){}
+    if(resumeAt){idx=resumeAt;}
     render(false);poke();
   },250);
 };
