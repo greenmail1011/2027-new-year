@@ -407,6 +407,8 @@ function showVideo(on){
   else v.innerHTML='';
   v.classList.toggle('on',on);$('bM6').hidden=!on;
 }
+/* 角色標籤後面加演員名：阿嬤（冠德）；多人同說時各自標，「全體」不標 */
+function whoLabel(w){return w.split('、').map(function(n){return ACTORS[n]?n+'（'+ACTORS[n]+'）':n;}).join('、');}
 function render(forward){
   var c=cues[idx];
   Object.keys(SC).forEach(function(n){SC[n].classList.toggle('on',n===c.scene);});
@@ -421,7 +423,7 @@ function render(forward){
   var t=$('title');t.classList.toggle('on',!!c.title);
   if(c.title){t.children[0].textContent=c.title;t.children[1].textContent=c.sub||'';}
   var sb=$('subbox');sb.classList.toggle('on',!!c.line);
-  if(c.line){$('who').textContent=c.who;$('line').textContent=c.line;$('tr').textContent=c.tr||'';['who','line','tr'].forEach(function(id){var e=$(id);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');});}
+  if(c.line){$('who').textContent=whoLabel(c.who);$('line').textContent=c.line;$('tr').textContent=c.tr||'';['who','line','tr'].forEach(function(id){var e=$(id);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');});}
   showVideo(!!c.video);
   setMusic(c.music);
   if(forward&&c.sfx)SFX[c.sfx]();
