@@ -80,6 +80,7 @@ body:has(#bar.hide) *{cursor:none!important}
 #bar button,#bar select{font:inherit;background:#333;color:#fff;border:1px solid #555;border-radius:8px;padding:6px 10px;cursor:pointer}
 #bar select{max-width:190px}
 #bar button[aria-pressed="true"]{background:#8a5b12}
+#bar #bLaugh.joke{background:#ffd36b;color:#3a1606}
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqh;background:rgba(10,4,4,.93);color:#fff;text-align:center;z-index:5;padding:2cqw}
 #start h1{font-size:8cqh;color:#ffd36b}
 #start p{font-size:3cqh;line-height:1.8;color:#ddd}
@@ -146,7 +147,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <div id="notes"></div>
   <div id="start">
     <h1>老壇主的時光廚房</h1>
-    <p>演出投影頁<br><span class="phoneOnly">點畫面或按「下一步」前進。手機橫放，畫面會變滿版。</span><span class="deskOnly">按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　M 開關台詞配樂　V 旁白　L 笑聲　N 操作提示（觀眾也看得到，排練用）</span></p>
+    <p>演出投影頁<br><span class="phoneOnly">點畫面或按「下一步」前進。手機橫放，畫面會變滿版。</span><span class="deskOnly">按空白鍵、→、簡報筆或點畫面＝下一步　←＝上一步<br>F 全螢幕　P 暫停音樂　B 黑幕　M 開關台詞配樂　V 旁白　L 大笑　K 輕笑　N 操作提示（觀眾也看得到，排練用）</span></p>
     <button id="go" disabled>讀取劇本中…</button>
     <button id="resume" hidden style="background:#555;font-size:3cqh"></button>
     <label id="m6L">📁 載入最後帶動影片<input type="file" id="m6F" accept="video/*" hidden></label>
@@ -161,7 +162,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <select id="jump" aria-label="跳到段落"></select>
   <button id="bPause">⏸&#xFE0E; 音樂</button>
   <button id="bNar" aria-pressed="true">旁白</button>
-  <button id="bLaugh" aria-pressed="true">笑聲</button>
+  <button id="bLaugh">😄 笑聲</button>
   <button id="bNotes" aria-pressed="false">提示</button>
   <button id="bBlack" aria-pressed="false">黑幕</button>
   <button id="bM6" hidden>換原曲</button>
@@ -339,8 +340,8 @@ function buildCues(md){
     for(var k in o)c[k]=o[k];
     note=[];cues.push(c);return c;
   }
-  /* 罐頭笑聲：獨立一步，演員講完再按才笑；畫面與字幕沿用上一句 */
-  function laugh(v){var p=cues[cues.length-1];push({vo:v,laugh:true,who:p.who,line:p.line,tr:p.tr,note:v==='laugh'?'罐頭笑聲（演員講完、動作做完再按這一步）':'輕笑'});}
+  /* 笑點只做標記：笑聲由操作者按 L（大笑）或 K（輕笑）即時播放，不佔步數 */
+  function laugh(v){var p=cues[cues.length-1];p.joke=v;p.note=(p.note?p.note+'\n':'')+(v==='laugh'?'😄 笑點：演員講完按 L':'🙂 小笑點：講完按 K');}
   push({sec:'開場',title:'老壇主的時光廚房',sub:'2027 新春團拜｜彌勒迎春　吉「羊」如意',note:'開場等待畫面。按下一步：M1 起。'});
   for(i=0;i<lines.length;i++){
     var ln=lines[i].trim(),m;
@@ -450,9 +451,8 @@ Object.keys(TRACK).forEach(function(k){var a=new Audio('music/'+TRACK[k].f+'?v='
 var gongAu=new Audio('sfx/gong.mp3');gongAu.preload='auto';
 var doorAu=new Audio('sfx/door.mp3?v=2');doorAu.preload='auto';
 /* 旁白與罐頭笑聲 */
-var LAUGH_WAIT=1500,laughT=0; /* 按下後等 1.5 秒才笑，讓演員把話講完（12/22 Harry） */
-var VO={},narOn=null,narT=0,ducked=null,noNar=false,noLaugh=false;
-try{noNar=localStorage.getItem('show-nonar')==='1';noLaugh=localStorage.getItem('show-nolaugh')==='1';}catch(e){}
+var VO={},narOn=null,narT=0,ducked=null,noNar=false;
+try{noNar=localStorage.getItem('show-nonar')==='1';}catch(e){}
 ['N1','N2','N3','N5','N6','laugh','chuckle'].forEach(function(k){
   var u='voice/'+k+'.mp3?v=2',a=new Audio(u);a.preload='auto';VO[k]=a;
   GVP.push(fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){if(a.paused)a.src=URL.createObjectURL(b);}));
@@ -564,14 +564,13 @@ function render(forward){
   var t=$('title');t.classList.toggle('on',!!c.title);
   if(c.title){t.children[0].textContent=c.title;t.children[1].textContent=c.sub||'';}
   var sb=$('subbox');sb.classList.toggle('on',!!c.line&&!(c.nar&&noNar));
-  if(c.line){$('who').textContent=whoLabel(c.who);$('line').textContent=c.line;$('tr').textContent=c.tr||'';['who','line','tr'].forEach(function(id){var e=$(id);e.classList.remove('rise');if(c.laugh)return;void e.offsetWidth;e.classList.add('rise');});}
+  if(c.line){$('who').textContent=whoLabel(c.who);$('line').textContent=c.line;$('tr').textContent=c.tr||'';['who','line','tr'].forEach(function(id){var e=$(id);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');});}
   gateVideo(c);
   showVideo(!!c.video);
   stopNar();
   setMusic(c.music);
   if(forward&&c.sfx)SFX[c.sfx]();
-  clearTimeout(laughT);
-  if(forward&&c.vo&&!noLaugh)laughT=setTimeout(function(){if(noLaugh)return;VO[c.vo].currentTime=0;VO[c.vo].play().catch(function(){});},LAUGH_WAIT);
+  $('bLaugh').classList.toggle('joke',!!c.joke);
   if(forward&&c.nar&&!noNar)playNar(c.nar,c.sfx?1800:700);
   lockUntil=forward&&c.hold?Date.now()+c.hold*1000:0;
   var nx=cues[idx+1];
@@ -584,15 +583,15 @@ function step(d){
   if(!running)return;
   var now=Date.now();if(now-last<300)return;
   if(d>0&&now<lockUntil)return;
-  var n=idx+d;while(noLaugh&&cues[n]&&cues[n].laugh)n+=d; /* 笑聲關掉時跳過那一步 */
-  n=Math.max(0,Math.min(cues.length-1,n));if(n===idx)return;
+  var n=Math.max(0,Math.min(cues.length-1,idx+d));if(n===idx)return;
   last=now;idx=n;black(false);render(d>0);
 }
 function black(v){$('black').classList.toggle('on',v);$('bBlack').setAttribute('aria-pressed',v);}
 function notes(){var on=$('notes').classList.toggle('on');$('bNotes').setAttribute('aria-pressed',on);}
 function togNar(){noNar=!noNar;if(noNar)stopNar();$('subbox').classList.toggle('on',!!cues[idx].line&&!(cues[idx].nar&&noNar));tog();}
-function togLaugh(){noLaugh=!noLaugh;if(noLaugh)['laugh','chuckle'].forEach(function(k){VO[k].pause();});tog();}
-function tog(){$('bNar').setAttribute('aria-pressed',!noNar);$('bLaugh').setAttribute('aria-pressed',!noLaugh);try{localStorage.setItem('show-nonar',noNar?1:0);localStorage.setItem('show-nolaugh',noLaugh?1:0);}catch(e){}}
+/* 笑聲：按了立刻播；再按一次重新播 */
+function playLaugh(k){if(!running)return;['laugh','chuckle'].forEach(function(x){VO[x].pause();});VO[k].currentTime=0;VO[k].play().catch(function(){});}
+function tog(){$('bNar').setAttribute('aria-pressed',!noNar);try{localStorage.setItem('show-nonar',noNar?1:0);}catch(e){}}
 function full(){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{var r=e.requestFullscreen||e.webkitRequestFullscreen;if(r)r.call(e);}}
 /* 直向手機：字幕與開始頁搬到投影框外面，才有足夠大的字 */
 var phoneMQ=matchMedia('(orientation:portrait) and (max-width:700px)');
@@ -604,7 +603,7 @@ var hideT;function poke(){$('bar').classList.remove('hide');clearTimeout(hideT);
 ['mousemove','touchstart'].forEach(function(e){addEventListener(e,poke,{passive:true});});
 $('stage').addEventListener('click',function(e){if(e.target.closest('#start'))return;step(1);});
 $('bPrev').onclick=function(){step(-1);};$('bNext').onclick=function(){step(1);};
-tog();$('bNar').onclick=togNar;$('bLaugh').onclick=togLaugh;$('bPause').onclick=togglePause;$('bNotes').onclick=notes;$('bFull').onclick=full;
+tog();$('bNar').onclick=togNar;$('bLaugh').onclick=function(){playLaugh(cues[idx]&&cues[idx].joke||'laugh');};$('bPause').onclick=togglePause;$('bNotes').onclick=notes;$('bFull').onclick=full;
 $('bBlack').onclick=function(){black(!$('black').classList.contains('on'));};
 $('vol').oninput=function(){setVol(this.value/100);wake();poke();};
 $('vol').onchange=function(){this.blur();};
@@ -624,7 +623,7 @@ addEventListener('keydown',function(e){
   if(k===' '||k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k==='Enter'){e.preventDefault();if(!e.repeat)step(1);}
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();if(!e.repeat)step(-1);}
   else if(k==='f'||k==='F')full();else if(k==='p'||k==='P')togglePause();else if(k==='n'||k==='N')notes();
-  else if(k==='v'||k==='V')togNar();else if(k==='l'||k==='L')togLaugh();
+  else if(k==='v'||k==='V')togNar();else if(k==='l'||k==='L'){if(!e.repeat)playLaugh('laugh');}else if(k==='k'||k==='K'){if(!e.repeat)playLaugh('chuckle');}
   else if(k==='m'||k==='M'){noBed=!noBed;setMusic(cues[idx].music);}
   else if(k==='b'||k==='B'||k==='.')black(!$('black').classList.contains('on'));
 });
