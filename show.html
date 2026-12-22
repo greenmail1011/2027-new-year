@@ -411,7 +411,7 @@ function buildCues(md){
       if(ln.indexOf('敲')>=0&&ln.indexOf('敲門聲')>=0){note.push(clean);push({sfx:'knock'});continue;}
       if(ln.indexOf('拿起手機')>=0){note.push(clean);prop='phone1';push({});continue;}
       if(ln.indexOf('手機「叮」')>=0){prop='phone2';note.push(clean);push({sfx:'ding'});continue;}
-      if(ln.indexOf('【留白')===0){prop=null;push({hold:3,note:clean+'（3 秒內按下一步無效）'});continue;}
+      if(ln.indexOf('【留白')===0){prop=null;note.push(clean);continue;}
       if(prop==='phone2'&&ln.indexOf('阿嬤看著她')>=0)prop=null;
       note.push(clean);
       if(/【笑點/.test(ln))laugh('laugh');else if(/【小笑點/.test(ln)&&!freeze)laugh('chuckle');
@@ -440,9 +440,8 @@ function buildCues(md){
     if(has('本來都算好了'))bed='B2';
     if(seen){bed='B3';seen=false;}
     if(has('有人看見啦'))seen=true;
-    if(has('積善之家'))bed='';      /* 金句與 3 秒留白：刻意安靜 */
+    if(has('積善之家'))bed='B4';    /* 金句起就淡入團圓襯底（12/22 Harry：這段不要沒聲音；3 秒留白不另佔一步） */
     if(bed&&!c.music)c.music=bed;
-    if(c.hold&&bed==='')bed='B4';
   });
   /* 旁白掛在原本沒有台詞的步驟上，不增加步數 */
   function nar(id,f){for(var n=0;n<cues.length;n++){var c=cues[n];if(!c.line&&f(c,cues[n-1])){c.nar=id;c.who='旁白';c.line=NAR[id];c.note='🎙 旁白自動播放，念完再按下一步。'+(c.note?'\n'+c.note:'');return;}}}
@@ -511,7 +510,7 @@ function setMusic(k){
   if(k===cur)return;
   if(cur){(function(old){fade(old,0,1200,function(){AU[old].pause();});})(cur);}
   cur=k;paused=false;
-  if(k){var a=AU[k];clearInterval(fades[k]);a.currentTime=0;var soft=k==='B2'||k==='B3';G[k].gain.value=soft?0:level(k);a.play().catch(function(){});if(soft)fade(k,level(k),2500);}
+  if(k){var a=AU[k];clearInterval(fades[k]);a.currentTime=0;var soft=k==='B2'||k==='B3'||k==='B4';G[k].gain.value=soft?0:level(k);a.play().catch(function(){});if(soft)fade(k,level(k),2500);}
   pauseBtn();
 }
 function pauseBtn(){document.getElementById('bPause').textContent=paused?'▶\uFE0E 音樂':'⏸\uFE0E 音樂';}
