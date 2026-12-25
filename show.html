@@ -204,6 +204,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* 橫向手機：畫面滿版，按鈕列縮成一排 */
 @media (orientation:landscape) and (max-height:500px){
   #stepRow{flex-basis:auto}#stp,#stepT,#bNotes,#bFull{display:none!important}
+  #bar{flex-wrap:nowrap;max-width:calc(100vw - 16px);gap:5px}#bar button,#bar select{min-height:42px;padding:4px clamp(5px,1.1vw,10px);white-space:nowrap;flex:0 1 auto}#jump{min-width:0;max-width:19vw!important}#pos{min-width:3.6em}
   #bar{flex-wrap:nowrap;bottom:calc(4px + env(safe-area-inset-bottom));padding:5px 8px;gap:5px;font-size:13px}
   #bar select{max-width:120px}
   body:has(#bar:not(.hide)) #subbox{padding-bottom:62px}
