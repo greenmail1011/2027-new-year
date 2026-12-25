@@ -474,7 +474,7 @@ function buildCues(md){
       if(prop==='lid')prop=null;
       if(tx.indexOf('寫「春嬌」')===0)prop='lid';
       if(ZH[tx]){tx=ZH[tx];tr='';}
-      var ss=tr?[tx]:sentences(tx);
+      var ss=tr?[tx]:sentences(tx).map(function(x){return ZH[x]||x;});
       ss.forEach(function(s,k){
         push({who:who,line:s,sfx:k===0&&d.text.indexOf('敲門聲')>=0?'knock':undefined,tr:k===ss.length-1?tr:'',note:[note.join('\n'),ACTORS[who]?who+'＝'+ACTORS[who]:'',k===0?act:''].filter(Boolean).join('\n')});
       });
