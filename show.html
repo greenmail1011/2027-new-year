@@ -404,6 +404,8 @@ function sentences(t){
   parts.forEach(function(p){var c=out[out.length-1];if(c&&(c+p).length>26)out.push(p);else out[out.length-1]=c+p;});
   return out;
 }
+/* 開頭很短的句子（像「對喔。」「好啊。」）和下一句併成一步，不然唸完來不及按；配音照兩句依序播 */
+function shortJoin(a){return a.length>1&&a[0].replace(/[^\u4e00-\u9fff]/g,'').length<=4?[[a[0],a[1]]].concat(a.slice(2)):a;}
 /* 投影字幕暫時只用國語（12/22）。左邊要和劇本台詞一字不差；刪掉這份對照表就恢復台語＋翻譯 */
 var ZH={
 '起床囉！年欲到囉，大掃除啦！':'起床囉！要過年了，大掃除啦！',
@@ -474,9 +476,10 @@ function buildCues(md){
       if(prop==='lid')prop=null;
       if(tx.indexOf('寫「春嬌」')===0)prop='lid';
       if(ZH[tx]){tx=ZH[tx];tr='';}
-      var ss=tr?[tx]:sentences(tx).map(function(x){return ZH[x]||x;});
-      ss.forEach(function(s,k){
-        push({who:who,line:s,sfx:k===0&&d.text.indexOf('敲門聲')>=0?'knock':undefined,tr:k===ss.length-1?tr:'',note:[note.join('\n'),ACTORS[who]?who+'＝'+ACTORS[who]:'',k===0?act:''].filter(Boolean).join('\n')});
+      var ss=tr?[tx]:shortJoin(sentences(tx).map(function(x){return ZH[x]||x;}));
+      ss.forEach(function(p,k){
+        var s=[].concat(p).join('');
+        push({who:who,line:s,parts:[].concat(p),sfx:k===0&&d.text.indexOf('敲門聲')>=0?'knock':undefined,tr:k===ss.length-1?tr:'',note:[note.join('\n'),ACTORS[who]?who+'＝'+ACTORS[who]:'',k===0?act:''].filter(Boolean).join('\n')});
       });
       if(phase===3&&/【笑點/.test(d.text))laugh('laugh');
       continue;
@@ -574,10 +577,14 @@ GVP.push(fetch('voice/cast.json',{cache:'no-cache'}).then(function(r){return r.o
     return fetch('voice/'+f).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){castBuf[f]=b;});});})));}));
 /* 合聲句（全體、小寶、妞妞）沒有自己的開關：成員裡有人開著就播 */
 function castMute(w){if(ACTORS[w])return !!castOff[w];var m=w==='全體'?Object.keys(CAST).filter(function(x){return ACTORS[x];}):w.split('、');return m.every(function(x){return castOff[x];});}
-function playCast(c,wait){var f=CAST[c.who]&&CAST[c.who][c.line],b=f&&castBuf[f];if(!b||castMute(c.who)||!AC)return;
-  var dead=false,src=null,me={pause:function(){dead=true;if(src){src.onended=null;try{src.stop();}catch(e){}}}};narOn=me;
-  Promise.resolve(b instanceof AudioBuffer?b:AC.decodeAudioData(b.slice(0))).then(function(d){castBuf[f]=d;
-    narT=setTimeout(function(){if(dead)return;src=AC.createBufferSource();src.buffer=d;src.connect(OUT);src.onended=function(){if(narOn===me)stopNar();};src.start();
+function playCast(c,wait){
+  var C=CAST[c.who]||{},fs=(C[c.line]?[c.line]:c.parts||[c.line]).map(function(l){return C[l];}).filter(function(f){return f&&castBuf[f];});
+  if(!fs.length||castMute(c.who)||!AC)return;
+  var dead=false,srcs=[],me={pause:function(){dead=true;srcs.forEach(function(x){x.onended=null;try{x.stop();}catch(e){}});srcs=[];}};narOn=me;
+  Promise.all(fs.map(function(f){var b=castBuf[f];return Promise.resolve(b instanceof AudioBuffer?b:AC.decodeAudioData(b.slice(0))).then(function(d){castBuf[f]=d;return d;});})).then(function(ds){
+    if(dead)return;
+    narT=setTimeout(function(){if(dead)return;var t=AC.currentTime;
+      ds.forEach(function(d,k){var x=AC.createBufferSource();x.buffer=d;x.connect(OUT);x.start(t);t+=d.duration+.35;srcs.push(x);if(k===ds.length-1)x.onended=function(){if(narOn===me)stopNar();};});
       if(cur){ducked=cur;fade(cur,level(cur)*.5,200);}},wait);}).catch(function(){});}
 /* 先把音樂整首下載到裝置再播，避免手機邊下載邊播而斷續 */
 (function(){
