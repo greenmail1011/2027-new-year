@@ -739,7 +739,7 @@ function m2Sync(){
     if(y.st===1||y.st===3){if(now-y.cmd>400){y.cmd=now;m2Cmd('pauseVideo');}}
     else if(Math.abs(y.t-want)>.3&&now-y.seek>1500){y.seek=now;m2Cmd('seekTo',[want,true]);}
     return;}
-  if(y.st!==1){a.playbackRate=1;if(now-y.cmd>1500){y.cmd=y.seek=now;y.fresh=true;m2Cmd('seekTo',[want+m2Lead,true]);m2Cmd('playVideo');}return;}
+  if(y.st!==1){a.playbackRate=1;if(now-Math.max(y.cmd,y.seek)>(y.st===3?7000:1500)){y.cmd=y.seek=now;y.fresh=true;m2Cmd('seekTo',[want+m2Lead,true]);m2Cmd('playVideo');}return;}
   /* 影片在前為正。差很多：影片跳過去；差一點：音樂微調 4% 以內的速度追上，聽不出來 */
   d=y.t+(now-y.at)/1000-want;
   if(now-y.seek<1800)return;
