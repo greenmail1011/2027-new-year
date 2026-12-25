@@ -233,7 +233,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <p class="kick">2027 教定區新春團拜</p>
     <h1 aria-label="門神報喜・阿嬤辦桌迎金羊"><span>門神報喜</span><span>阿嬤辦桌迎金羊</span></h1>
     <div id="acts"><button id="go" disabled>讀取劇本中…</button><button id="gateB" type="button">▶ 門神表演影片</button><button id="resume" hidden></button></div>
-    <div id="segBox"><span>從某一段開始</span><div id="segBtns"><button type="button" data-s="一、" disabled><i>一</i>門神亮相</button><button type="button" data-s="二、" disabled><i>二</i>歡樂大掃除</button><button type="button" data-s="3-1" disabled><i>三</i>家庭話劇</button><button type="button" data-s="四、" disabled><i>四</i>轉場帶動</button></div></div>
+    <div id="segBox"><span>從某一段開始</span><div id="segBtns"><button type="button" data-s="一、" disabled><i>一</i>門神亮相</button><button type="button" data-s="二、" disabled><i>二</i>歡樂大掃除</button><button type="button" data-s="3-1" disabled><i>三</i>家庭話劇</button><button type="button" data-s="四、" disabled><i>四</i>好運樣樣來</button></div></div>
     <div id="stat"><p id="src"></p><p id="dl"></p></div>
     <div id="castBox" hidden><span>角色配音<small>真人上場的角色，點一下關掉</small></span><div id="castBtns"></div></div>
     <div id="optBox"><span>字幕</span><div id="optBtns"><button type="button" data-o="role"><b>角色名</b><i></i></button><button type="button" data-o="actor"><b>演員名</b><i></i></button><button type="button" data-o="top"><b>位置</b><i></i></button></div></div>
@@ -453,7 +453,7 @@ function buildCues(md){
       if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';push({note:'M1 起。主門神持兵器亮相、門神持大旗上場。亮相完再按下一步（開門）。'});push({open:true,sfx:'door',note:'開門迎客：阿嬤出現在門中間。'});}
       else if(h.indexOf('第二階段')===0){phase=2;sec='二、歡樂大掃除';}
       else if(h.indexOf('第三階段')===0){phase=3;sec='三、家庭話劇';}
-      else if(h.indexOf('第四階段')===0){phase=4;sec='四、轉場與帶動';}
+      else if(h.indexOf('第四階段')===0){phase=4;sec='四、好運樣樣來';}
       continue;
     }
     if(ln.indexOf('#### ')===0){
@@ -515,7 +515,7 @@ function buildCues(md){
       if(/^- 2:05|^- 2:30/.test(ln))continue;
     }
   }
-  sec='四、轉場與帶動';scene='finale';focus='full';prop=null;freeze=false;deco=false;
+  sec='四、好運樣樣來';scene='finale';focus='full';prop=null;freeze=false;deco=false;
   music=null;push({video:true,note:'M6《好運樣樣來》全體帶動。P 可暫停；跳完按下一步。'});
   push({title:'過年囉！',sub:'',sfx:'crackers',note:'帶動結尾全體高喊，接鞭炮聲。'});
   music='M5';push({sec:'發放結緣品',title:'恭賀新禧',sub:'3D列印福定吉羊　結緣發放中',note:'M5 循環播放。花絮影片另外播。各區發完再按下一步。'});
