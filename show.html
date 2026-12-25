@@ -100,6 +100,8 @@ body.subTop:has(#bar:not(.hide)) #notes{bottom:max(1cqh,100px)}
 /* 和下方按鈕列一起自動隱藏，觀眾平常看不到 */
 body:has(#bar.hide) #bM2{opacity:0;pointer-events:none}
 #m2v{display:none;background:#000;text-align:center}#m2v.on{display:block}
+/* 播影片時，背後看不到的場景與動畫停掉，手機比較順 */
+#stage:has(#video.on,#m2v.on) #cam,#stage:has(#video.on,#m2v.on) #mist{visibility:hidden}#stage:has(#video.on,#m2v.on) #mist *{animation:none}
 #m2v video,#m2v iframe{width:100%;height:100%;object-fit:contain;border:0;pointer-events:none}
 #video iframe{width:100%;height:100%;border:0}
 #notes{position:absolute;left:1cqw;top:1cqh;max-width:44cqw;background:rgba(0,0,0,.8);color:#d8f3d0;font-size:2.4cqh;line-height:1.5;padding:1.2cqh 1.2cqw;border-radius:1cqh;display:none;pointer-events:none;white-space:pre-wrap}
@@ -691,6 +693,18 @@ addEventListener('message',function(e){
 var YT_CLEAN='PSVEwpoTH08',m2=null,m2y=null,m2Lead=.35;
 /* M2 的秒數 → 影片的秒數（影片中間的接點多錄了 4.11 秒，用音訊比對量出來的） */
 function m2T(t){return t<81.4?t-2.44:t+1.67;}
+/* 手機：影片一路順播、不叫它跳秒（跳秒會重新緩衝而卡頓），改由音樂去對影片。接點在影片 78.4 秒 */
+var PH=matchMedia('(pointer:coarse)').matches||/[?&]phone=1/.test(location.search);
+function m2V(v){return v<78.4?v+2.44:v-1.67;}
+function m2Phone(a,y,now){
+  a.playbackRate=1;
+  if(cur!=='M2'||a.paused||a.ended){if(y.st===1&&now-y.cmd>400){y.cmd=now;m2Cmd('pauseVideo');}y.run=0;return;}
+  if(y.st===3){y.run=0;return;} /* 緩衝中：等它，不催 */
+  if(y.st!==1){y.run=0;if(now-y.cmd>4000){y.cmd=now;m2Cmd('playVideo');}else if(y.st===2&&now-y.cmd>400){y.cmd=now;m2Cmd('playVideo');}return;}
+  if(!y.run)y.run=now;
+  var t=m2V(y.t+(now-y.at)/1000),d=t-a.currentTime;
+  if(Math.abs(d)>.25&&now-y.run>600&&now-(y.fix||0)>2500&&t<a.duration-.3){y.fix=now;a.currentTime=Math.max(0,t);}
+}
 function m2Set(b,saved){if(m2)URL.revokeObjectURL(m2);m2=b?URL.createObjectURL(b):null;m2y=null;$('m2v').innerHTML='';$('m2S').textContent=b?'✓ 播這台電腦的檔案（不需要網路）'+(saved?'':'；這次有效，重新整理後要再選一次'):'目前播 YouTube（需要網路）。場地沒網路，先在這裡選「家裡掃乾淨-橫向歌詞版.mp4」';if(running)m2Show();}
 function m2Cmd(f,args){var e=document.querySelector('#m2v iframe');if(e)e.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:args||[]}),'https://www.youtube.com');}
 function m2Show(){
@@ -720,6 +734,7 @@ function m2Sync(){
   }
   if(!m2y||!m2y.at)return;
   var now=Date.now(),y=m2y;
+  if(PH){m2Phone(a,y,now);return;}
   if(stop){a.playbackRate=1;
     if(y.st===1||y.st===3){if(now-y.cmd>400){y.cmd=now;m2Cmd('pauseVideo');}}
     else if(Math.abs(y.t-want)>.3&&now-y.seek>1500){y.seek=now;m2Cmd('seekTo',[want,true]);}
