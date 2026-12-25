@@ -94,9 +94,9 @@ body.subTop:has(#bar:not(.hide)) #notes{bottom:max(1cqh,100px)}
 #black.on{opacity:1}
 #video{display:none;background:#000}
 #video.on{display:block}
-/* 大掃除動作影片（直式）：放中間，兩邊仍看得到佛堂 */
-#m2v{display:none;background:rgba(0,0,0,.55);text-align:center}#m2v.on{display:block}
-#m2v video{height:100%;max-width:100%;object-fit:contain}
+/* 大掃除動作影片（橫式，滿版） */
+#m2v{display:none;background:#000;text-align:center}#m2v.on{display:block}
+#m2v video,#m2v iframe{width:100%;height:100%;object-fit:contain;border:0;pointer-events:none}
 #video iframe{width:100%;height:100%;border:0}
 #notes{position:absolute;left:1cqw;top:1cqh;max-width:44cqw;background:rgba(0,0,0,.8);color:#d8f3d0;font-size:2.4cqh;line-height:1.5;padding:1.2cqh 1.2cqw;border-radius:1cqh;display:none;pointer-events:none;white-space:pre-wrap}
 #notes.on{display:block}
@@ -672,28 +672,60 @@ addEventListener('message',function(e){
   ytState=st;
 });
 /* 第二段大掃除：佛堂畫面／動作影片切換。影片無聲，跟著 M2 的時間走，切換時音樂不中斷。
-   影片有示範者的臉，不放公開網站；由操作者選檔，存在這台電腦的瀏覽器裡。檔案必須是和 M2 逐秒對齊的版本 */
-var m2=null;
-function m2Set(b,saved){if(m2)URL.revokeObjectURL(m2);m2=b?URL.createObjectURL(b):null;$('m2v').innerHTML='';$('m2S').textContent=b?'✓ 動作影片已就緒（不需要網路）'+(saved?'':'；這次有效，重新整理後要再選一次'):'這台還沒放入動作影片';if(running)m2Show();}
+   預設播 Harry 上傳的 YouTube（不公開）；在這台電腦選過檔（同一支 mp4）就播本機檔，不需要網路 */
+var YT_CLEAN='PSVEwpoTH08',m2=null,m2y=null,m2Lead=.35;
+/* M2 的秒數 → 影片的秒數（影片中間的接點多錄了 4.11 秒，用音訊比對量出來的） */
+function m2T(t){return t<81.4?t-2.44:t+1.67;}
+function m2Set(b,saved){if(m2)URL.revokeObjectURL(m2);m2=b?URL.createObjectURL(b):null;m2y=null;$('m2v').innerHTML='';$('m2S').textContent=b?'✓ 播這台電腦的檔案（不需要網路）'+(saved?'':'；這次有效，重新整理後要再選一次'):'目前播 YouTube（需要網路）。場地沒網路，先在這裡選「家裡掃乾淨-橫向歌詞版.mp4」';if(running)m2Show();}
+function m2Cmd(f,args){var e=document.querySelector('#m2v iframe');if(e)e.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:args||[]}),'https://www.youtube.com');}
 function m2Show(){
-  var c=cues[idx],here=running&&!!c&&c.scene==='living',on=here&&OPT.m2&&!!m2,v=$('m2v'),e=v.querySelector('video');
+  var c=cues[idx],here=running&&!!c&&c.scene==='living',on=here&&OPT.m2,v=$('m2v'),e;
   $('bM2').hidden=!here;$('bM2').textContent=on?'看佛堂':'看動作';
-  if(on&&!e){v.innerHTML='<video muted playsinline preload="auto"></video>';e=v.firstChild;e.muted=true;e.src=m2;}
-  if(!on&&e)e.pause();
+  if(on&&!v.firstChild){
+    if(m2){v.innerHTML='<video muted playsinline preload="auto"></video>';e=v.firstChild;e.muted=true;e.src=m2;}
+    else{
+      m2y={st:-1,t:0,at:0,cmd:Date.now(),seek:0};
+      v.innerHTML='<iframe src="https://www.youtube.com/embed/'+YT_CLEAN+'?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&disablekb=1&enablejsapi=1&start='+Math.max(0,Math.floor(m2T(AU.M2.currentTime)))+'" allow="autoplay; encrypted-media" tabindex="-1"></iframe>';
+      v.firstChild.onload=function(){this.contentWindow.postMessage(JSON.stringify({event:'listening',id:2,channel:'widget'}),'https://www.youtube.com');};
+    }
+  }
+  if(!on&&v.firstChild){e=v.querySelector('video');if(e)e.pause();else{v.innerHTML='';m2y=null;}AU.M2.playbackRate=1;}
   v.classList.toggle('on',on);if(on)m2Sync();
 }
 function m2Sync(){
-  var e=document.querySelector('#m2v.on video'),a=AU.M2;if(!e||!a||e.readyState<1)return;
-  var stop=cur!=='M2'||a.paused||a.ended;
-  /* 差很多就跳過去；差一點點就微調播放速度追上 */
-  var d=a.currentTime-e.currentTime;e.playbackRate=!stop&&Math.abs(d)>.03?1+Math.max(-.12,Math.min(.12,d*.6)):1;
-  if(Math.abs(d)>(stop?.05:.4)&&!e.seeking)e.currentTime=Math.min(a.currentTime,e.duration-.05);
-  if(stop){if(!e.paused)e.pause();}else if(e.paused)e.play().catch(function(){});
+  var a=AU.M2;if(!a||!$('m2v').classList.contains('on'))return;
+  var e=document.querySelector('#m2v video'),want=m2T(a.currentTime),stop=cur!=='M2'||a.paused||a.ended||want<0,d;want=Math.max(0,want);
+  if(e){
+    if(e.readyState<1)return;
+    /* 差很多就跳過去；差一點點就微調播放速度追上 */
+    d=want-e.currentTime;e.playbackRate=!stop&&Math.abs(d)>.03?1+Math.max(-.12,Math.min(.12,d*.6)):1;
+    if(Math.abs(d)>(stop?.05:.4)&&!e.seeking)e.currentTime=Math.min(want,e.duration-.05);
+    if(stop){if(!e.paused)e.pause();}else if(e.paused)e.play().catch(function(){});
+    return;
+  }
+  if(!m2y||!m2y.at)return;
+  var now=Date.now(),y=m2y;
+  if(stop){a.playbackRate=1;
+    if(y.st===1||y.st===3){if(now-y.cmd>400){y.cmd=now;m2Cmd('pauseVideo');}}
+    else if(Math.abs(y.t-want)>.3&&now-y.seek>1500){y.seek=now;m2Cmd('seekTo',[want,true]);}
+    return;}
+  if(y.st!==1){a.playbackRate=1;if(now-y.cmd>1500){y.cmd=y.seek=now;y.fresh=true;m2Cmd('seekTo',[want+m2Lead,true]);m2Cmd('playVideo');}return;}
+  /* 影片在前為正。差很多：影片跳過去；差一點：音樂微調 4% 以內的速度追上，聽不出來 */
+  d=y.t+(now-y.at)/1000-want;
+  if(now-y.seek<1800)return;
+  if(y.fresh){y.fresh=false;m2Lead=Math.max(0,Math.min(1.5,m2Lead-(Math.abs(d)<1.5?d*.7:0)));}
+  if(Math.abs(d)>.6){y.seek=now;y.fresh=true;a.playbackRate=1;m2Cmd('seekTo',[want+m2Lead,true]);return;}
+  a.playbackRate=Math.abs(d)>.04?1+Math.max(-.04,Math.min(.04,d*.2)):1;
 }
 setInterval(m2Sync,250);
+addEventListener('message',function(ev){
+  var f=document.querySelector('#m2v iframe'),d;if(!f||!m2y||ev.origin!=='https://www.youtube.com'||ev.source!==f.contentWindow)return;
+  try{d=JSON.parse(ev.data);}catch(x){return;}
+  if(d.event==='onStateChange'&&typeof d.info==='number')m2y.st=d.info;
+  if(d.info&&typeof d.info==='object'){if(typeof d.info.playerState==='number')m2y.st=d.info.playerState;if(typeof d.info.currentTime==='number'){m2y.t=d.info.currentTime;m2y.at=Date.now();}}
+});
 function m2Tog(){
   if($('bM2').hidden)return;
-  if(!m2){$('m2F').click();return;}
   OPT.m2=!OPT.m2;optSave();m2Show();
 }
 function optSave(){try{localStorage.setItem('show-opt',JSON.stringify(OPT));}catch(e){}}
@@ -770,8 +802,8 @@ setVol(master);
 $('bM2').onclick=function(){this.blur();m2Tog();};
 $('m2F').onchange=function(){var f=this.files[0];this.value='';if(!f)return;$('m2S').textContent='儲存中…';OPT.m2=true;optSave();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-  m6DB(function(o){return o.put(f,'m2');}).then(function(){return m6DB(function(o){return o.get('m2');});}).then(function(b){m2Set(b,true);},function(){m2Set(f,false);});};
-m6DB(function(o){return o.get('m2');}).then(function(b){if(!m2)m2Set(b||null,true);},function(){m2Set(null);});
+  m6DB(function(o){return o.put(f,'m2h');}).then(function(){return m6DB(function(o){return o.get('m2h');});}).then(function(b){m2Set(b,true);},function(){m2Set(f,false);});};
+m6DB(function(o){return o.get('m2h');}).then(function(b){if(!m2)m2Set(b||null,true);},function(){m2Set(null);});
 $('bM6').onclick=function(){if(m6)m6Local=!m6Local;else yt=yt===YT_DANCE?YT_SONG:YT_DANCE;showVideo(false);showVideo(true);};
 $('m6F').onchange=function(){var f=this.files[0];if(!f)return;$('m6S').textContent='儲存中…';
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
