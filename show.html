@@ -13,11 +13,11 @@
 <meta property="og:title" content="門神報喜・阿嬤辦桌迎金羊｜演出投影頁">
 <meta property="og:description" content="打開就能看整齣戲：背景畫面、字幕、音樂與角色配音。">
 <meta property="og:url" content="https://greenmail1011.github.io/2027-new-year/show.html">
-<meta property="og:image" content="https://greenmail1011.github.io/2027-new-year/show-og.jpg?v=3">
+<meta property="og:image" content="https://greenmail1011.github.io/2027-new-year/show-og.jpg?v=4">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="門神報喜・阿嬤辦桌迎金羊：兩位門神站在紅色大門前，中間是一隻金羊">
+<meta property="og:image:alt" content="門神報喜・阿嬤辦桌迎金羊：兩位門神站在紅色大門前，中間是春字與燈籠">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -654,7 +654,7 @@ var SFX={
 
 /* ---------- 畫面 ---------- */
 var $=function(id){return document.getElementById(id);};
-var cues=[],idx=0,running=false,lockUntil=0,last=0,YT_DANCE='N3nne7MFQa4',YT_SONG='DhSWgpJzhI8',yt=YT_DANCE,YT_GATE='ZqiYuShQnvc'; /* YT_GATE：門神表演（Harry 上傳，不公開） */ /* 動作帶動版（Harry 上傳，不公開）／原曲 MV */
+var cues=[],idx=0,running=false,lockUntil=0,last=0,YT_DANCE='R5k05x5HEkQ',YT_SONG='DhSWgpJzhI8',yt=YT_DANCE,YT_GATE='ZqiYuShQnvc'; /* YT_GATE：門神表演（Harry 上傳，不公開） */ /* 動作帶動版（Harry 上傳，不公開）／原曲 MV */
 /* 最後的帶動影片（好運樣樣來＋動作示範）：歌曲有版權、影片有人像，不放公開網站；由操作者選檔，存在這台電腦的瀏覽器裡 */
 var m6=null,m6Local=true;
 function m6DB(fn){return new Promise(function(ok,no){var q=indexedDB.open('kitchen-show',1);q.onupgradeneeded=function(){q.result.createObjectStore('f');};q.onerror=function(){no(q.error);};q.onsuccess=function(){var t=q.result.transaction('f','readwrite'),x=fn(t.objectStore('f'));t.oncomplete=function(){ok(x.result);q.result.close();};t.onerror=t.onabort=function(){no(t.error);};};});}
@@ -820,8 +820,8 @@ m6DB(function(o){return o.get('m2h');}).then(function(b){if(!m2)m2Set(b||null,tr
 $('bM6').onclick=function(){if(m6)m6Local=!m6Local;else yt=yt===YT_DANCE?YT_SONG:YT_DANCE;showVideo(false);showVideo(true);};
 $('m6F').onchange=function(){var f=this.files[0];if(!f)return;$('m6S').textContent='儲存中…';
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-  m6DB(function(o){return o.put(f,'m6');}).then(function(){m6Set(f,true);},function(){m6Set(f,false);});};
-m6DB(function(o){return o.get('m6');}).then(function(b){if(!m6)m6Set(b||null,true);},function(){m6Set(null);});
+  m6DB(function(o){return o.put(f,'m6b');}).then(function(){m6Set(f,true);},function(){m6Set(f,false);});};
+m6DB(function(o){return o.get('m6b');}).then(function(b){if(!m6)m6Set(b||null,true);},function(){m6Set(null);});
 /* 步數拉桿：拖的時候只換數字與段落名，放開才跳過去，免得一路亂播聲音 */
 $('stp').oninput=function(){var i=+this.value-1,j=$('jump');$('pos').textContent=(i+1)+' / '+cues.length;for(var k=j.options.length-1;k>=0;k--){if(+j.options[k].value<=i){j.selectedIndex=k;break;}}poke();};
 $('stp').onchange=function(){this.blur();if(!running)return;var i=+this.value-1;if(i===idx)return;idx=i;last=Date.now();black(false);render(true);poke();};
