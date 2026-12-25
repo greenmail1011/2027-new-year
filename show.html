@@ -641,7 +641,7 @@ var SFX={
 
 /* ---------- 畫面 ---------- */
 var $=function(id){return document.getElementById(id);};
-var cues=[],idx=0,running=false,lockUntil=0,last=0,YT_DANCE='N3nne7MFQa4',YT_SONG='DhSWgpJzhI8',yt=YT_DANCE,YT_GATE='J_Ow7nuKC0g'; /* YT_GATE：門神表演（Harry 上傳，不公開） */ /* 動作帶動版（Harry 上傳，不公開）／原曲 MV */
+var cues=[],idx=0,running=false,lockUntil=0,last=0,YT_DANCE='N3nne7MFQa4',YT_SONG='DhSWgpJzhI8',yt=YT_DANCE,YT_GATE='ZqiYuShQnvc'; /* YT_GATE：門神表演（Harry 上傳，不公開） */ /* 動作帶動版（Harry 上傳，不公開）／原曲 MV */
 /* 最後的帶動影片（好運樣樣來＋動作示範）：歌曲有版權、影片有人像，不放公開網站；由操作者選檔，存在這台電腦的瀏覽器裡 */
 var m6=null,m6Local=true;
 function m6DB(fn){return new Promise(function(ok,no){var q=indexedDB.open('kitchen-show',1);q.onupgradeneeded=function(){q.result.createObjectStore('f');};q.onerror=function(){no(q.error);};q.onsuccess=function(){var t=q.result.transaction('f','readwrite'),x=fn(t.objectStore('f'));t.oncomplete=function(){ok(x.result);q.result.close();};t.onerror=t.onabort=function(){no(t.error);};};});}
