@@ -110,7 +110,7 @@ body:has(#bar.hide) *{cursor:none!important}
 #bar #bLaugh.joke{background:#ffd36b;color:#3a1606}
 /* ---------- 開始頁（封面） ---------- */
 @font-face{font-family:CoverSerif;src:url(img/title.woff2) format("woff2");font-display:swap}
-#start{position:fixed;inset:0;z-index:5;overflow:auto;color:#fff3dc;background:#120a07 url(bg/cover.jpg) 60% 50%/cover no-repeat;display:flex;align-items:center;--u:min(1vw,1.42vh);padding:calc(var(--u)*3) calc(var(--u)*6)}
+#start{position:fixed;inset:0;z-index:5;overflow:auto;color:#fff3dc;background:#120a07 url(bg/cover.jpg) 60% 50%/cover no-repeat;display:flex;align-items:center;--u:min(1vw,1.3vh);padding:calc(var(--u)*3) calc(var(--u)*6)}
 #start::before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(14,8,6,.86) 0,rgba(14,8,6,.7) 32%,rgba(14,8,6,0) 62%);pointer-events:none}
 #cover{position:relative;width:calc(var(--u)*43);margin:auto 0;display:flex;flex-direction:column;align-items:flex-start}
 #start .kick{font-size:calc(var(--u)*1.7);letter-spacing:.14em}
@@ -122,6 +122,11 @@ body:has(#bar.hide) *{cursor:none!important}
 #start #go:hover{background:#e24a34}#start #go:disabled{background:#5b4a42;letter-spacing:.04em;padding-inline:calc(var(--u)*2.4)}
 #start #resume{font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.8) 0;border:0;background:none;color:#ffd98a;text-decoration:underline;text-underline-offset:.3em}
 #start :focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
+#danceB i{font-style:normal;color:#ffd98a}
+#segBox{margin-top:calc(var(--u)*1.8);font-size:calc(var(--u)*1.35)}
+#segBtns{display:flex;gap:calc(var(--u)*.8);margin-top:calc(var(--u)*.8)}
+#segBtns button{display:flex;align-items:center;gap:.5em;font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.7) calc(var(--u)*1);border:1px solid #cf3a26;border-radius:calc(var(--u)*.6);background:rgba(120,28,16,.55);color:#fff3dc;white-space:nowrap;transition:background .2s}
+#segBtns button:hover{background:#cf3a26}#segBtns button:disabled{opacity:.45}#segBtns i{font-style:normal;color:#ffd98a}
 #stat{margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*1.2);line-height:1.7;color:#d8c6ae}
 #castBox:not([hidden]){display:block;margin-top:calc(var(--u)*2.6);font-size:calc(var(--u)*1.35)}
 #optBox{margin-top:calc(var(--u)*1.5);font-size:calc(var(--u)*1.35)}
@@ -138,7 +143,7 @@ body:has(#bar.hide) *{cursor:none!important}
 #keys{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:calc(var(--u)*.6) calc(var(--u)*.9);align-items:center}
 #keys kbd{font:inherit;font-size:.9em;text-align:center;padding:.05em .6em;border-radius:.3em;background:#4a342a}
 #keys .w{grid-column:span 3}
-#m6L,#tryL button{display:inline-flex;align-items:center;font-size:1em;padding:.45em 1em;border:1px solid #a88a5c;border-radius:.45em;background:none;color:#fff3dc}
+#m6L,#danceB,#tryL button{display:inline-flex;align-items:center;font-size:1em;padding:.45em 1em;border:1px solid #a88a5c;border-radius:.45em;background:none;color:#fff3dc}
 #m6S{margin-top:.5em;color:#d8c6ae;font-size:.92em}#tryL{display:flex;gap:.7em;flex-wrap:wrap}
 /* 開始頁不顯示按鈕列 */
 body:has(#start:not([style*="none"])) #bar{display:none}
@@ -174,12 +179,12 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #cover{width:100%;padding-top:58vw}
   #start .kick{font-size:15px}#start h1{font-size:min(15.5vw,68px);margin:6px 0 18px}
   #acts{width:100%;gap:6px;flex-direction:column;align-items:stretch}#start #go,#start #go:disabled{font-size:25px;padding:15px 0;border-radius:10px}#start #resume{font-size:16px;padding:12px 0}
-  #stat{font-size:14px;margin-top:12px}
+  #stat{font-size:14px;margin-top:14px}#segBox{width:100%;font-size:16px;margin-top:16px}#segBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#segBtns button{font-size:16px;min-height:48px;padding:8px 12px;border-radius:9px}
   #castBox:not([hidden]){width:100%;font-size:16px;margin-top:26px}#castBox>span small{display:block;margin:2px 0 0}
   #optBox{width:100%;font-size:16px;margin-top:22px}#castBtns,#optBtns{grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#optBtns [data-o=top]{display:none}#castBtns button,#optBtns button{font-size:16px;min-height:48px;padding:8px 12px;border-radius:9px}
   #more{width:100%;margin-top:18px;font-size:16px}#more summary{padding:12px 0}
   #panel{position:static;transform:none;width:100%;max-height:none;padding:18px;border-radius:12px;background:#22130d}#panel h2{margin:22px 0 8px}
-  #m6L,#tryL button{min-height:44px}
+  #m6L,#danceB,#tryL button{min-height:44px}
   body #notes{position:static;font-size:14px;padding:10px 14px;background:#0d1a10;flex:0 0 auto}
   .deskOnly,#keys{display:none}
   body:has(#start:not([style*="none"])) #bar{display:none!important}
@@ -195,7 +200,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   body:has(#start:not([style*="none"])) #bar{display:none!important}
   #start{--u:2.1vh;padding:14px max(24px,env(safe-area-inset-left))}
   #cover{width:min(56vw,440px)}#start h1{font-size:44px;margin:4px 0 12px}#start .kick{font-size:13px}
-  #start #go{font-size:20px;padding:9px 34px}#start #resume{font-size:14px;padding:8px 0}#stat{font-size:12px;margin-top:8px}
+  #start #go{font-size:20px;padding:9px 34px}#start #resume{font-size:14px;padding:8px 0}#stat{font-size:12px;margin-top:8px}#segBox{width:100%;font-size:14px;margin-top:12px}#segBtns{display:grid;grid-template-columns:1fr 1fr;gap:7px}#segBtns button{font-size:14px;min-height:38px;padding:5px 9px}
   #castBox:not([hidden]),#more{font-size:14px;margin-top:14px}#optBox{width:100%;font-size:14px;margin-top:12px}#castBtns,#optBtns{grid-template-columns:repeat(3,1fr);width:100%;gap:7px}#castBtns button,#optBtns button{font-size:14px;min-height:38px;padding:5px 9px}#castBtns button small{display:none}
   #more{width:100%}#panel{position:static;transform:none;width:100%;max-height:none;margin-top:10px;padding:14px}
 }
@@ -216,6 +221,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <p class="kick">2027 教定區新春團拜</p>
     <h1><span>老壇主的</span><span>時光廚房</span></h1>
     <div id="acts"><button id="go" disabled>讀取劇本中…</button><button id="resume" hidden></button></div>
+    <div id="segBox"><span>從某一段開始</span><div id="segBtns"><button type="button" data-s="一、" disabled><i>一</i>門神亮相</button><button type="button" data-s="二、" disabled><i>二</i>歡樂大掃除</button><button type="button" data-s="3-1" disabled><i>三</i>家庭話劇</button><button type="button" data-s="四、" disabled><i>四</i>轉場帶動</button></div></div>
     <div id="stat"><p id="src"></p><p id="dl"></p></div>
     <div id="castBox" hidden><span>角色配音<small>真人上場的角色，點一下關掉</small></span><div id="castBtns"></div></div>
     <div id="optBox"><span>字幕</span><div id="optBtns"><button type="button" data-o="role"><b>角色名</b><i></i></button><button type="button" data-o="actor"><b>演員名</b><i></i></button><button type="button" data-o="top"><b>位置</b><i></i></button></div></div>
@@ -227,6 +233,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       <label id="volRow"><input type="range" id="vol" min="0" max="100" value="90" aria-label="音量"><output id="volN">90%</output></label>
       <h2>試播笑聲</h2>
       <div id="tryL"><button type="button" data-k="laugh">大笑（L）</button><button type="button" data-k="chuckle">輕笑（K）</button></div>
+      <h2>門神表演影片</h2>
+      <button type="button" id="danceB" data-o="dance">第一段的表演影片：<i></i></button>
       <h2>最後帶動影片</h2>
       <label id="m6L">選擇影片檔<input type="file" id="m6F" accept="video/*" hidden></label>
       <p id="m6S"></p>
@@ -425,7 +433,7 @@ function buildCues(md){
     if(ln.indexOf('## ')===0){if(started)break;if(ln.indexOf('第一部分')>=0)started=true;continue;}
     if(ln.indexOf('### ')===0){
       var h=ln.slice(4);
-      if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';push({note:'M1 起。主門神持兵器亮相、門神持大旗上場。亮相完再按下一步（開門）。'});push({open:true,sfx:'door',note:'開門迎客：阿嬤出現在門中間。'});}
+      if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';push({note:'M1 起。主門神持兵器亮相、門神持大旗上場。亮相完再按下一步。'});push({video:'dance',note:'門神表演影片（2:37，YouTube，需要網路）。播完會自動回到門神停格，再按下一步開門。真人表演時，到首頁設定關掉這支影片。'});push({open:true,sfx:'door',note:'開門迎客：阿嬤出現在門中間。'});}
       else if(h.indexOf('第二階段')===0){phase=2;sec='二、歡樂大掃除';}
       else if(h.indexOf('第三階段')===0){phase=3;sec='三、家庭話劇';}
       else if(h.indexOf('第四階段')===0){phase=4;sec='四、轉場與帶動';}
@@ -494,6 +502,7 @@ function buildCues(md){
   push({title:'過年囉！',sub:'',sfx:'crackers',note:'帶動結尾全體高喊，接鞭炮聲。'});
   music='M5';push({sec:'發放結緣品',title:'恭賀新禧',sub:'3D列印福定吉羊　結緣發放中',note:'M5 循環播放。花絮影片另外播。各區發完再按下一步。'});
   music=null;push({sec:'發放結緣品',title:'謝謝大家',sub:'羊年行大運',note:'結束。'});
+  cues.forEach(function(c){if(c.video==='dance'||c.open)c.music=null;});
   /* 原本沒音樂的台詞段落補襯底，用台詞／場景定位，改劇本步數變了也對得上 */
   /* 轉折靠「先靜、再進」：出發前收掉音樂→鑼鼓；春嬌進門不配樂，訴苦才進；「有人看見啦」說完才轉暖 */
   var bed=null,seen=false;
@@ -599,7 +608,7 @@ function setMusic(k){
   pauseBtn();
 }
 function pauseBtn(){document.getElementById('bPause').textContent=paused?'▶\uFE0E 音樂':'⏸\uFE0E 音樂';}
-function togglePause(){var mv=document.querySelector('#video video');if(mv){mv.paused?mv.play():mv.pause();return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
+function togglePause(){var mv=document.querySelector('#video video');if(mv){mv.paused?mv.play():mv.pause();return;}if(document.querySelector('#video iframe')){ytCmd({event:'command',func:ytState===2?'playVideo':'pauseVideo',args:[]});return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
 function tone(freq,t,dur,gain,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(gain,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+dur);o.connect(g).connect(OUT);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+dur);}
 function noise(t,dur,gain,hp){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);var s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=gain;s.connect(f).connect(g).connect(OUT);s.start(AC.currentTime+t);}
 var SFX={
@@ -624,7 +633,7 @@ var SFX={
 
 /* ---------- 畫面 ---------- */
 var $=function(id){return document.getElementById(id);};
-var cues=[],idx=0,running=false,lockUntil=0,last=0,YT_DANCE='N3nne7MFQa4',YT_SONG='DhSWgpJzhI8',yt=YT_DANCE; /* 動作帶動版（Harry 上傳，不公開）／原曲 MV */
+var cues=[],idx=0,running=false,lockUntil=0,last=0,YT_DANCE='N3nne7MFQa4',YT_SONG='DhSWgpJzhI8',yt=YT_DANCE,YT_GATE='J_Ow7nuKC0g'; /* YT_GATE：門神表演（Harry 上傳，不公開） */ /* 動作帶動版（Harry 上傳，不公開）／原曲 MV */
 /* 最後的帶動影片（好運樣樣來＋動作示範）：歌曲有版權、影片有人像，不放公開網站；由操作者選檔，存在這台電腦的瀏覽器裡 */
 var m6=null,m6Local=true;
 function m6DB(fn){return new Promise(function(ok,no){var q=indexedDB.open('kitchen-show',1);q.onupgradeneeded=function(){q.result.createObjectStore('f');};q.onerror=function(){no(q.error);};q.onsuccess=function(){var t=q.result.transaction('f','readwrite'),x=fn(t.objectStore('f'));t.oncomplete=function(){ok(x.result);q.result.close();};t.onerror=t.onabort=function(){no(t.error);};};});}
@@ -633,20 +642,34 @@ function m6Set(b,saved){if(m6)URL.revokeObjectURL(m6);m6=b?URL.createObjectURL(b
 var CAM={full:[1,0,0,0,0],kitchen:[1.55,568,200,1,0],alley:[1,0,0,0,0],chun:[1.55,0,200,0,1]};
 var PROP={lid:'img/lid.png',phone1:'img/phone1.png',phone2:'img/phone2.png'};
 Object.keys(PROP).forEach(function(k){new Image().src=PROP[k];});
-function showVideo(on){
-  var v=$('video');
-  if(on&&m6&&m6Local){
-    if(!v.querySelector('video')){v.innerHTML='<video playsinline></video>';var e=v.firstChild;e.src=m6;if(AC)AC.createMediaElementSource(e).connect(OUT);e.play().catch(function(){});}
+var vKind=null,ytState=-1;
+function ytFrame(id){return '<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';}
+function ytCmd(o){var f=document.querySelector('#video iframe');if(f)f.contentWindow.postMessage(JSON.stringify(o),'https://www.youtube.com');}
+/* k：false＝不播；'dance'＝門神表演；true＝最後帶動 */
+function showVideo(k){
+  var v=$('video'),on=!!k;
+  if(k!==vKind){var o=v.querySelector('video');if(o){o.pause();o.removeAttribute('src');o.load();}v.innerHTML='';vKind=k;ytState=-1;}
+  if(on&&!v.firstChild){
+    if(k===true&&m6&&m6Local){v.innerHTML='<video playsinline></video>';var e=v.firstChild;e.src=m6;if(AC)AC.createMediaElementSource(e).connect(OUT);e.play().catch(function(){});}
+    else{v.innerHTML=ytFrame(k==='dance'?YT_GATE:yt);v.firstChild.onload=function(){ytCmd({event:'listening',id:1,channel:'widget'});setTimeout(ytVol,800);setTimeout(ytVol,2500);};}
   }
-  else if(on){if(!v.firstChild)v.innerHTML='<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';v.firstChild.onload=function(){setTimeout(ytVol,800);setTimeout(ytVol,2500);};}
-  else{var o=v.querySelector('video');if(o){o.pause();o.removeAttribute('src');o.load();}v.innerHTML='';}
-  v.classList.toggle('on',on);$('bM6').hidden=!on;$('bM6').textContent=m6&&m6Local?'改播 YouTube':m6?'播動作影片':yt===YT_DANCE?'換原曲 MV':'換動作版';
+  v.classList.toggle('on',on);$('bM6').hidden=k!==true;$('bM6').textContent=m6&&m6Local?'改播 YouTube':m6?'播動作影片':yt===YT_DANCE?'換原曲 MV':'換動作版';
 }
+/* 門神表演播完：收起影片，露出後面的門神停格，等操作者按下一步 */
+addEventListener('message',function(e){
+  if(e.origin!=='https://www.youtube.com')return;var f=document.querySelector('#video iframe'),d;if(!f||e.source!==f.contentWindow)return;
+  try{d=JSON.parse(e.data);}catch(x){return;}
+  var st=d.event==='onStateChange'?d.info:d.info&&d.info.playerState;if(typeof st!=='number')return;
+  ytState=st;if(st===0&&vKind==='dance'){$('video').classList.remove('on');$('video').innerHTML='';}
+});
+/* 關掉表演影片時：略過那一步，M1 一路播到開門 */
+function noDance(c){return c.video==='dance'&&!OPT.dance;}
+function musicOf(c){return !OPT.dance&&c.scene==='gate'&&c.sec.indexOf('一、')===0?'M1':c.music;}
 /* 角色標籤後面加演員名：阿嬤（冠德）；多人同說時各自標，「全體」不標 */
 /* 名牌與字幕位置的選項，記在這台裝置 */
-var OPT={top:true,role:true,actor:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('show-opt')||'{}'));}catch(e){}
+var OPT={top:true,role:true,actor:true,dance:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('show-opt')||'{}'));}catch(e){}
 function whoLabel(w){return w.split('、').map(function(n){var a=ACTORS[n];if(!a)return OPT.role?n:'';return OPT.role?(OPT.actor?n+'（'+a+'）':n):OPT.actor?a:'';}).filter(Boolean).join('、');}
-function optShow(){document.body.classList.toggle('subTop',OPT.top);[].forEach.call(document.querySelectorAll('#optBtns button'),function(b){var k=b.dataset.o,on=OPT[k];b.setAttribute('aria-pressed',on||k==='top');b.lastChild.textContent=k==='top'?(on?'上方':'下方'):on?'顯示':'隱藏';});}
+function optShow(){document.body.classList.toggle('subTop',OPT.top);[].forEach.call(document.querySelectorAll('#start [data-o]'),function(b){var k=b.dataset.o,on=OPT[k];b.setAttribute('aria-pressed',on||k==='top');b.lastChild.textContent=k==='top'?(on?'上方':'下方'):k==='dance'?(on?'播放':'不播'):on?'顯示':'隱藏';});}
 function render(forward){
   var c=cues[idx];
   Object.keys(SC).forEach(function(n){SC[n].classList.toggle('on',n===c.scene);});
@@ -663,9 +686,9 @@ function render(forward){
   var sb=$('subbox');sb.classList.toggle('on',!!c.line&&!(c.nar&&noNar));
   if(c.line){$('who').textContent=whoLabel(c.who);$('line').textContent=c.line;$('tr').textContent=c.tr||'';['who','line','tr'].forEach(function(id){var e=$(id);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');});}
   gateVideo(c);
-  showVideo(!!c.video);
+  showVideo(noDance(c)?false:c.video||false);
   stopNar();
-  setMusic(c.music);
+  setMusic(musicOf(c));
   if(forward&&c.sfx)SFX[c.sfx]();
   $('bLaugh').classList.toggle('joke',!!c.joke);
   ['laugh','chuckle'].forEach(function(k){$('who').classList.toggle(k,c.joke===k);});
@@ -683,6 +706,7 @@ function step(d){
   var now=Date.now();if(now-last<300)return;
   if(d>0&&now<lockUntil)return;
   var n=Math.max(0,Math.min(cues.length-1,idx+d));if(n===idx)return;
+  if(noDance(cues[n]))n+=d;
   last=now;idx=n;black(false);render(d>0);
 }
 function black(v){$('black').classList.toggle('on',v);$('bBlack').setAttribute('aria-pressed',v);}
@@ -698,7 +722,7 @@ var phoneMQ=matchMedia('(orientation:portrait) and (max-width:700px)');
 function phoneLayout(){var p=phoneMQ.matches,sb=$('subbox');document.body.appendChild($('start'));
   if(p){document.body.insertBefore(sb,$('bar'));document.body.insertBefore($('notes'),$('bar').nextSibling);}
   else{$('stage').insertBefore(sb,$('black'));$('stage').appendChild($('notes'));}}
-[].forEach.call(document.querySelectorAll('#optBtns button'),function(b){b.onclick=function(){var k=b.dataset.o;OPT[k]=!OPT[k];optShow();b.blur();try{localStorage.setItem('show-opt',JSON.stringify(OPT));}catch(e){}};});optShow();
+[].forEach.call(document.querySelectorAll('#start [data-o]'),function(b){b.onclick=function(){var k=b.dataset.o;OPT[k]=!OPT[k];optShow();b.blur();try{localStorage.setItem('show-opt',JSON.stringify(OPT));}catch(e){}};});optShow();
 phoneLayout();$('more').ontoggle=function(){this.firstElementChild.blur();};phoneMQ.addEventListener?phoneMQ.addEventListener('change',phoneLayout):phoneMQ.addListener(phoneLayout);
 var hideT;function poke(){$('bar').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(function(){if(running&&!$('bar').matches(':hover'))$('bar').classList.add('hide');},3000);}
 ['mousemove','touchstart'].forEach(function(e){addEventListener(e,poke,{passive:true});});
@@ -741,6 +765,7 @@ function ready(md,label){
   var j=$('jump'),prev='';j.innerHTML='';
   cues.forEach(function(c,i){if(c.sec!==prev){prev=c.sec;var o=document.createElement('option');o.value=i;o.textContent=c.sec;j.appendChild(o);}});
   $('src').textContent=label+'・共 '+cues.length+' 步';
+  [].forEach.call(document.querySelectorAll('#segBtns button'),function(b){b.disabled=false;});
   $('go').disabled=false;$('go').textContent='開始';loaded=true;
   try{var s=+sessionStorage.getItem('show-idx');if(s>0&&s<cues.length){var r=$('resume');r.dataset.i=s;r.textContent='從上次的位置繼續（第 '+(s+1)+' 步）';r.hidden=false;}}catch(e){}
 }
@@ -753,7 +778,9 @@ function fallback(){
     if(!loaded)ready(JSON.parse(m[1]).md,'⚠ 連不上資料庫，使用舊版內建劇本（第三版 9/26），請檢查網路後重新整理');
   });
 }
-var resumeAt=0;
+var resumeAt=0,segGo=false;
+/* 從四段的某一段開始：點了就直接進去 */
+[].forEach.call(document.querySelectorAll('#segBtns button'),function(b){b.onclick=function(){var i=cues.findIndex(function(c){return c.sec.indexOf(b.dataset.s)===0;});if(i<0)return;resumeAt=i;segGo=true;$('go').click();};});
 $('resume').onclick=function(e){e.stopPropagation();resumeAt=+this.dataset.i;$('go').click();};
 $('go').onclick=function(e){
   e.stopPropagation();this.blur();
@@ -764,7 +791,7 @@ $('go').onclick=function(e){
   setTimeout(function(){
     $('start').style.display='none';running=true;idx=0;
     if(resumeAt){idx=resumeAt;}
-    render(false);poke();
+    render(segGo);poke();
   },250);
 };
 (async function(){
