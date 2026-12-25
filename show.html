@@ -123,9 +123,11 @@ body:has(#bar.hide) *{cursor:none!important}
 #acts{display:flex;align-items:center;gap:calc(var(--u)*1.6);flex-wrap:wrap}
 #start #go{font:400 calc(var(--u)*2.7)/1.2 CoverSerif,"Songti TC",serif;letter-spacing:.12em;padding:calc(var(--u)*1.1) calc(var(--u)*4.4);border:0;border-radius:calc(var(--u)*.7);background:#cf3a26;color:#fff8ea;transition:background .2s}
 #start #go:hover{background:#e24a34}#start #go:disabled{background:#5b4a42;letter-spacing:.04em;padding-inline:calc(var(--u)*2.4)}
+#start #gateB{font-size:calc(var(--u)*1.5);padding:calc(var(--u)*1.25) calc(var(--u)*1.8);border:1px solid #cdb487;border-radius:calc(var(--u)*.7);background:rgba(20,12,9,.5);color:#fff3dc;transition:background .2s}#start #gateB:hover{background:#4a2a1c}
+#gateBox{display:none;position:fixed;inset:0;z-index:20;background:#000}#gateBox.on{display:block}#gateBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#gateX{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border:1px solid #888;border-radius:9px;background:rgba(0,0,0,.75);color:#fff;cursor:pointer}
 #start #resume{font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.8) 0;border:0;background:none;color:#ffd98a;text-decoration:underline;text-underline-offset:.3em}
 #start :focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
-#danceB i{font-style:normal;color:#ffd98a}
 #segBox{margin-top:calc(var(--u)*1.8);font-size:calc(var(--u)*1.35)}
 #segBtns{display:flex;gap:calc(var(--u)*.8);margin-top:calc(var(--u)*.8)}
 #segBtns button{display:flex;align-items:center;gap:.5em;font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.7) calc(var(--u)*1);border:1px solid #cf3a26;border-radius:calc(var(--u)*.6);background:rgba(120,28,16,.55);color:#fff3dc;white-space:nowrap;transition:background .2s}
@@ -146,7 +148,7 @@ body:has(#bar.hide) *{cursor:none!important}
 #keys{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:calc(var(--u)*.6) calc(var(--u)*.9);align-items:center}
 #keys kbd{font:inherit;font-size:.9em;text-align:center;padding:.05em .6em;border-radius:.3em;background:#4a342a}
 #keys .w{grid-column:span 3}
-#m6L,#m2L,#danceB,#tryL button{display:inline-flex;align-items:center;font-size:1em;padding:.45em 1em;border:1px solid #a88a5c;border-radius:.45em;background:none;color:#fff3dc}
+#m6L,#m2L,#tryL button{display:inline-flex;align-items:center;font-size:1em;padding:.45em 1em;border:1px solid #a88a5c;border-radius:.45em;background:none;color:#fff3dc}
 #m6S,#m2S{margin-top:.5em;color:#d8c6ae;font-size:.92em}#tryL{display:flex;gap:.7em;flex-wrap:wrap}
 /* 開始頁不顯示按鈕列 */
 body:has(#start:not([style*="none"])) #bar{display:none}
@@ -181,13 +183,13 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #start::before{position:absolute;inset:0 0 auto;height:74vw;background:linear-gradient(180deg,rgba(18,10,7,.1) 45%,#120a07 100%),url(bg/cover.jpg) 74% 50%/cover no-repeat}
   #cover{width:100%;padding-top:58vw}
   #start .kick{font-size:15px}#start h1{font-size:min(15.5vw,62px);margin:6px 0 18px}
-  #acts{width:100%;gap:6px;flex-direction:column;align-items:stretch}#start #go,#start #go:disabled{font-size:25px;padding:15px 0;border-radius:10px}#start #resume{font-size:16px;padding:12px 0}
+  #acts{width:100%;gap:6px;flex-direction:column;align-items:stretch}#start #go,#start #go:disabled{font-size:25px;padding:15px 0;border-radius:10px}#start #gateB{font-size:17px;padding:13px 0;border-radius:10px;margin-top:4px}#start #resume{font-size:16px;padding:12px 0}
   #stat{font-size:14px;margin-top:14px}#segBox{width:100%;font-size:16px;margin-top:16px}#segBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#segBtns button{font-size:16px;min-height:48px;padding:8px 12px;border-radius:9px}
   #castBox:not([hidden]){width:100%;font-size:16px;margin-top:26px}#castBox>span small{display:block;margin:2px 0 0}
   #optBox{width:100%;font-size:16px;margin-top:22px}#castBtns,#optBtns{grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#optBtns [data-o=top]{display:none}#castBtns button,#optBtns button{font-size:16px;min-height:48px;padding:8px 12px;border-radius:9px}
   #more{width:100%;margin-top:18px;font-size:16px}#more summary{padding:12px 0}
   #panel{position:static;transform:none;width:100%;max-height:none;padding:18px;border-radius:12px;background:#22130d}#panel h2{margin:22px 0 8px}
-  #m6L,#m2L,#danceB,#tryL button{min-height:44px}
+  #m6L,#m2L,#tryL button{min-height:44px}
   body #notes{position:static;font-size:14px;padding:10px 14px;background:#0d1a10;flex:0 0 auto}
   .deskOnly,#keys{display:none}
   body:has(#start:not([style*="none"])) #bar{display:none!important}
@@ -203,7 +205,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   body:has(#start:not([style*="none"])) #bar{display:none!important}
   #start{--u:2.1vh;padding:14px max(24px,env(safe-area-inset-left))}
   #cover{width:min(56vw,440px)}#start h1{font-size:44px;margin:4px 0 12px}#start .kick{font-size:13px}
-  #start #go{font-size:20px;padding:9px 34px}#start #resume{font-size:14px;padding:8px 0}#stat{font-size:12px;margin-top:8px}#segBox{width:100%;font-size:14px;margin-top:12px}#segBtns{display:grid;grid-template-columns:1fr 1fr;gap:7px}#segBtns button{font-size:14px;min-height:38px;padding:5px 9px}
+  #start #go{font-size:20px;padding:9px 34px}#start #gateB{font-size:15px;padding:9px 16px}#start #resume{font-size:14px;padding:8px 0}#stat{font-size:12px;margin-top:8px}#segBox{width:100%;font-size:14px;margin-top:12px}#segBtns{display:grid;grid-template-columns:1fr 1fr;gap:7px}#segBtns button{font-size:14px;min-height:38px;padding:5px 9px}
   #castBox:not([hidden]),#more{font-size:14px;margin-top:14px}#optBox{width:100%;font-size:14px;margin-top:12px}#castBtns,#optBtns{grid-template-columns:repeat(3,1fr);width:100%;gap:7px}#castBtns button,#optBtns button{font-size:14px;min-height:38px;padding:5px 9px}#castBtns button small{display:none}
   #more{width:100%}#panel{position:static;transform:none;width:100%;max-height:none;margin-top:10px;padding:14px}
 }
@@ -224,7 +226,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <div id="start"><div id="cover">
     <p class="kick">2027 教定區新春團拜</p>
     <h1 aria-label="門神報喜・阿嬤辦桌迎金羊"><span>門神報喜</span><span>阿嬤辦桌迎金羊</span></h1>
-    <div id="acts"><button id="go" disabled>讀取劇本中…</button><button id="resume" hidden></button></div>
+    <div id="acts"><button id="go" disabled>讀取劇本中…</button><button id="gateB" type="button">▶ 門神表演影片</button><button id="resume" hidden></button></div>
     <div id="segBox"><span>從某一段開始</span><div id="segBtns"><button type="button" data-s="一、" disabled><i>一</i>門神亮相</button><button type="button" data-s="二、" disabled><i>二</i>歡樂大掃除</button><button type="button" data-s="3-1" disabled><i>三</i>家庭話劇</button><button type="button" data-s="四、" disabled><i>四</i>轉場帶動</button></div></div>
     <div id="stat"><p id="src"></p><p id="dl"></p></div>
     <div id="castBox" hidden><span>角色配音<small>真人上場的角色，點一下關掉</small></span><div id="castBtns"></div></div>
@@ -237,8 +239,6 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       <label id="volRow"><input type="range" id="vol" min="0" max="100" value="90" aria-label="音量"><output id="volN">90%</output></label>
       <h2>試播笑聲</h2>
       <div id="tryL"><button type="button" data-k="laugh">大笑（L）</button><button type="button" data-k="chuckle">輕笑（K）</button></div>
-      <h2>門神表演影片</h2>
-      <button type="button" id="danceB" data-o="dance">第一段的表演影片：<i></i></button>
       <h2>大掃除動作影片</h2>
       <label id="m2L">選擇影片檔<input type="file" id="m2F" accept="video/*" hidden></label>
       <p id="m2S"></p>
@@ -248,6 +248,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     </div></details>
   </div></div>
 </div></div>
+<div id="gateBox"><div></div><button type="button" id="gateX">✕ 關閉</button></div>
 <div id="bar">
   <label id="stepRow"><span id="stepT">步</span><input type="range" id="stp" min="1" max="1" value="1" aria-label="拖到第幾步"><output id="pos"></output></label>
   <button id="bPrev">◀&#xFE0E; 上一步</button><button id="bNext">下一步 ▶&#xFE0E;</button>
@@ -441,7 +442,7 @@ function buildCues(md){
     if(ln.indexOf('## ')===0){if(started)break;if(ln.indexOf('第一部分')>=0)started=true;continue;}
     if(ln.indexOf('### ')===0){
       var h=ln.slice(4);
-      if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';push({note:'M1 起。主門神持兵器亮相、門神持大旗上場。亮相完再按下一步。'});push({video:'dance',note:'門神表演影片（2:37，YouTube，需要網路）。播完會自動回到門神停格，再按下一步開門。真人表演時，到首頁設定關掉這支影片。'});push({open:true,sfx:'door',note:'開門迎客：阿嬤出現在門中間。'});}
+      if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';push({note:'M1 起。主門神持兵器亮相、門神持大旗上場。亮相完再按下一步（開門）。'});push({open:true,sfx:'door',note:'開門迎客：阿嬤出現在門中間。'});}
       else if(h.indexOf('第二階段')===0){phase=2;sec='二、歡樂大掃除';}
       else if(h.indexOf('第三階段')===0){phase=3;sec='三、家庭話劇';}
       else if(h.indexOf('第四階段')===0){phase=4;sec='四、轉場與帶動';}
@@ -510,7 +511,6 @@ function buildCues(md){
   push({title:'過年囉！',sub:'',sfx:'crackers',note:'帶動結尾全體高喊，接鞭炮聲。'});
   music='M5';push({sec:'發放結緣品',title:'恭賀新禧',sub:'3D列印福定吉羊　結緣發放中',note:'M5 循環播放。花絮影片另外播。各區發完再按下一步。'});
   music=null;push({sec:'發放結緣品',title:'謝謝大家',sub:'羊年行大運',note:'結束。'});
-  cues.forEach(function(c){if(c.video==='dance'||c.open)c.music=null;});
   /* 原本沒音樂的台詞段落補襯底，用台詞／場景定位，改劇本步數變了也對得上 */
   /* 轉折靠「先靜、再進」：出發前收掉音樂→鑼鼓；春嬌進門不配樂，訴苦才進；「有人看見啦」說完才轉暖 */
   var bed=null,seen=false;
@@ -597,7 +597,7 @@ function initAudio(){
   Object.keys(VO).forEach(function(k){AC.createMediaElementSource(VO[k]).connect(OUT);});
 }
 function wake(){if(AC&&AC.state!=='running')AC.resume();}
-function ytVol(){var f=document.querySelector('#video iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[Math.round(master*100)]}),'https://www.youtube.com');}
+function ytVol(){var f=document.querySelector('#video iframe,#gateBox iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[Math.round(master*100)]}),'https://www.youtube.com');}
 function setVol(v){
   master=v;if(OUT)OUT.gain.value=v;ytVol();
   document.getElementById('vol').value=Math.round(v*100);document.getElementById('volN').textContent=Math.round(v*100)+'%';
@@ -616,7 +616,7 @@ function setMusic(k){
   pauseBtn();
 }
 function pauseBtn(){document.getElementById('bPause').textContent=paused?'▶\uFE0E 音樂':'⏸\uFE0E 音樂';}
-function togglePause(){var mv=document.querySelector('#video video');if(mv){mv.paused?mv.play():mv.pause();return;}if(document.querySelector('#video iframe')){ytCmd({event:'command',func:ytState===2?'playVideo':'pauseVideo',args:[]});return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
+function togglePause(){var mv=document.querySelector('#video video');if(mv){mv.paused?mv.play():mv.pause();return;}if(document.querySelector('#video iframe,#gateBox iframe')){ytCmd({event:'command',func:ytState===2?'playVideo':'pauseVideo',args:[]});return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
 function tone(freq,t,dur,gain,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(gain,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+dur);o.connect(g).connect(OUT);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+dur);}
 function noise(t,dur,gain,hp){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);var s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=gain;s.connect(f).connect(g).connect(OUT);s.start(AC.currentTime+t);}
 var SFX={
@@ -652,27 +652,25 @@ var PROP={lid:'img/lid.png',phone1:'img/phone1.png',phone2:'img/phone2.png'};
 Object.keys(PROP).forEach(function(k){new Image().src=PROP[k];});
 var vKind=null,ytState=-1;
 function ytFrame(id){return '<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';}
-function ytCmd(o){var f=document.querySelector('#video iframe');if(f)f.contentWindow.postMessage(JSON.stringify(o),'https://www.youtube.com');}
-/* k：false＝不播；'dance'＝門神表演；true＝最後帶動 */
+function ytCmd(o){var f=document.querySelector('#video iframe,#gateBox iframe');if(f)f.contentWindow.postMessage(JSON.stringify(o),'https://www.youtube.com');}
+/* k：false＝不播；true＝最後帶動 */
 function showVideo(k){
   var v=$('video'),on=!!k;
   if(k!==vKind){var o=v.querySelector('video');if(o){o.pause();o.removeAttribute('src');o.load();}v.innerHTML='';vKind=k;ytState=-1;}
   if(on&&!v.firstChild){
     if(k===true&&m6&&m6Local){v.innerHTML='<video playsinline></video>';var e=v.firstChild;e.src=m6;if(AC)AC.createMediaElementSource(e).connect(OUT);e.play().catch(function(){});}
-    else{v.innerHTML=ytFrame(k==='dance'?YT_GATE:yt);v.firstChild.onload=function(){ytCmd({event:'listening',id:1,channel:'widget'});setTimeout(ytVol,800);setTimeout(ytVol,2500);};}
+    else{v.innerHTML=ytFrame(yt);v.firstChild.onload=function(){ytCmd({event:'listening',id:1,channel:'widget'});setTimeout(ytVol,800);setTimeout(ytVol,2500);};}
   }
   v.classList.toggle('on',on);$('bM6').hidden=k!==true;$('bM6').textContent=m6&&m6Local?'改播 YouTube':m6?'播動作影片':yt===YT_DANCE?'換原曲 MV':'換動作版';
 }
-/* 門神表演播完：收起影片，露出後面的門神停格，等操作者按下一步 */
+/* 接 YouTube 的播放狀態（暫停鍵要用；首頁的門神影片播完自動關閉） */
 addEventListener('message',function(e){
-  if(e.origin!=='https://www.youtube.com')return;var f=document.querySelector('#video iframe'),d;if(!f||e.source!==f.contentWindow)return;
+  if(e.origin!=='https://www.youtube.com')return;var f=document.querySelector('#video iframe,#gateBox iframe'),d;if(!f||e.source!==f.contentWindow)return;
   try{d=JSON.parse(e.data);}catch(x){return;}
   var st=d.event==='onStateChange'?d.info:d.info&&d.info.playerState;if(typeof st!=='number')return;
-  ytState=st;if(st===0&&vKind==='dance'){$('video').classList.remove('on');$('video').innerHTML='';}
+  if(st===0&&$('gateBox').classList.contains('on')){gatePlay(false);return;}
+  ytState=st;
 });
-/* 關掉表演影片時：略過那一步，M1 一路播到開門 */
-function noDance(c){return c.video==='dance'&&!OPT.dance;}
-function musicOf(c){return !OPT.dance&&c.scene==='gate'&&c.sec.indexOf('一、')===0?'M1':c.music;}
 /* 第二段大掃除：佛堂畫面／動作影片切換。影片無聲，跟著 M2 的時間走，切換時音樂不中斷。
    影片有示範者的臉，不放公開網站；由操作者選檔，存在這台電腦的瀏覽器裡。檔案必須是和 M2 逐秒對齊的版本 */
 var m2=null;
@@ -701,9 +699,9 @@ function m2Tog(){
 function optSave(){try{localStorage.setItem('show-opt',JSON.stringify(OPT));}catch(e){}}
 /* 角色標籤後面加演員名：阿嬤（冠德）；多人同說時各自標，「全體」不標 */
 /* 名牌與字幕位置的選項，記在這台裝置 */
-var OPT={top:true,role:true,actor:true,dance:true,m2:false};try{Object.assign(OPT,JSON.parse(localStorage.getItem('show-opt')||'{}'));}catch(e){}
+var OPT={top:true,role:true,actor:true,m2:false};try{Object.assign(OPT,JSON.parse(localStorage.getItem('show-opt')||'{}'));}catch(e){}
 function whoLabel(w){return w.split('、').map(function(n){var a=ACTORS[n];if(!a)return OPT.role?n:'';return OPT.role?(OPT.actor?n+'（'+a+'）':n):OPT.actor?a:'';}).filter(Boolean).join('、');}
-function optShow(){document.body.classList.toggle('subTop',OPT.top);[].forEach.call(document.querySelectorAll('#start [data-o]'),function(b){var k=b.dataset.o,on=OPT[k];b.setAttribute('aria-pressed',on||k==='top');b.lastChild.textContent=k==='top'?(on?'上方':'下方'):k==='dance'?(on?'播放':'不播'):on?'顯示':'隱藏';});}
+function optShow(){document.body.classList.toggle('subTop',OPT.top);[].forEach.call(document.querySelectorAll('#start [data-o]'),function(b){var k=b.dataset.o,on=OPT[k];b.setAttribute('aria-pressed',on||k==='top');b.lastChild.textContent=k==='top'?(on?'上方':'下方'):on?'顯示':'隱藏';});}
 function render(forward){
   var c=cues[idx];
   Object.keys(SC).forEach(function(n){SC[n].classList.toggle('on',n===c.scene);});
@@ -720,9 +718,9 @@ function render(forward){
   var sb=$('subbox');sb.classList.toggle('on',!!c.line&&!(c.nar&&noNar));
   if(c.line){$('who').textContent=whoLabel(c.who);$('line').textContent=c.line;$('tr').textContent=c.tr||'';['who','line','tr'].forEach(function(id){var e=$(id);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');});}
   gateVideo(c);
-  showVideo(noDance(c)?false:c.video||false);
+  showVideo(!!c.video);
   stopNar();
-  setMusic(musicOf(c));
+  setMusic(c.music);
   m2Show();
   if(forward&&c.sfx)SFX[c.sfx]();
   $('bLaugh').classList.toggle('joke',!!c.joke);
@@ -741,7 +739,6 @@ function step(d){
   var now=Date.now();if(now-last<300)return;
   if(d>0&&now<lockUntil)return;
   var n=Math.max(0,Math.min(cues.length-1,idx+d));if(n===idx)return;
-  if(noDance(cues[n]))n+=d;
   last=now;idx=n;black(false);render(d>0);
 }
 function black(v){$('black').classList.toggle('on',v);$('bBlack').setAttribute('aria-pressed',v);}
@@ -788,6 +785,7 @@ $('jump').onchange=function(){if(!running)return;idx=+this.value;black(false);re
 addEventListener('keydown',function(e){
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   var k=e.key;
+  if($('gateBox').classList.contains('on')){if(k==='Escape')gatePlay(false);return;}
   if(!running){if(k==='Enter'&&!$('go').disabled)$('go').click();else if(!e.repeat&&(k==='l'||k==='L'))playLaugh('laugh');else if(!e.repeat&&(k==='k'||k==='K'))playLaugh('chuckle');return;}
   if(k===' '||k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k==='Enter'){e.preventDefault();if(!e.repeat)step(1);}
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();if(!e.repeat)step(-1);}
@@ -821,6 +819,9 @@ function fallback(){
 var resumeAt=0,segGo=false;
 /* 從四段的某一段開始：點了就直接進去 */
 [].forEach.call(document.querySelectorAll('#segBtns button'),function(b){b.onclick=function(){var i=cues.findIndex(function(c){return c.sec.indexOf(b.dataset.s)===0;});if(i<0)return;resumeAt=i;segGo=true;$('go').click();};});
+/* 首頁單獨播門神表演影片；播完或按 Esc、關閉，就回首頁 */
+function gatePlay(on){var b=$('gateBox');b.classList.toggle('on',on);b.firstChild.innerHTML=on?ytFrame(YT_GATE):'';if(on)b.querySelector('iframe').onload=function(){ytCmd({event:'listening',id:1,channel:'widget'});setTimeout(ytVol,800);setTimeout(ytVol,2500);};}
+$('gateB').onclick=function(){this.blur();gatePlay(true);};$('gateX').onclick=function(){gatePlay(false);};
 $('resume').onclick=function(e){e.stopPropagation();resumeAt=+this.dataset.i;$('go').click();};
 $('go').onclick=function(e){
   e.stopPropagation();this.blur();
