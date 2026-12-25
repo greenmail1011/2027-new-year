@@ -95,6 +95,10 @@ body.subTop:has(#bar:not(.hide)) #notes{bottom:max(1cqh,100px)}
 #video{display:none;background:#000}
 #video.on{display:block}
 /* 大掃除動作影片（橫式，滿版） */
+#bM2{position:absolute;z-index:4;top:2.4cqh;right:2cqw;font:inherit;font-weight:700;font-size:max(15px,2.6cqh);min-height:44px;padding:.45em 1.1em;border:1px solid #ffd36b;border-radius:10px;background:rgba(20,12,9,.82);color:#ffe7a8;cursor:pointer;transition:opacity .3s}
+#bM2:hover{background:#8a5b12}#bM2[hidden]{display:none}
+/* 和下方按鈕列一起自動隱藏，觀眾平常看不到 */
+body:has(#bar.hide) #bM2{opacity:0;pointer-events:none}
 #m2v{display:none;background:#000;text-align:center}#m2v.on{display:block}
 #m2v video,#m2v iframe{width:100%;height:100%;object-fit:contain;border:0;pointer-events:none}
 #video iframe{width:100%;height:100%;border:0}
@@ -176,7 +180,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #jump{grid-column:1/-1;max-width:none!important;width:100%;min-height:42px;order:0}
   #pos{font-size:15px}
   #stepRow{grid-column:1/-1;order:0}#stp{height:40px}
-  #bM6,#bM2{grid-column:1/-1;order:-1}
+  #bM6{grid-column:1/-1;order:-1}
+  #bM2{top:8px;right:8px;font-size:14px;padding:6px 12px}
   #bFull{display:none}
   #notes{font-size:12px;max-width:100%;left:0;top:0;padding:6px 8px;border-radius:0}
   #start{display:block;padding:0 20px calc(28px + env(safe-area-inset-bottom));background:#120a07}
@@ -221,6 +226,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <div class="layer" id="m2v"></div>
   <div class="layer" id="video"></div>
   <div id="subbox"><div id="who"></div><div id="line"></div><div id="tr"></div></div>
+  <button id="bM2" type="button" hidden>看動作</button>
   <div class="layer" id="black"></div>
   <div id="notes"></div>
   <div id="start"><div id="cover">
@@ -258,7 +264,6 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <button id="bLaugh">😄 笑聲</button>
   <button id="bNotes" aria-pressed="false">提示</button>
   <button id="bBlack" aria-pressed="false">黑幕</button>
-  <button id="bM2" hidden>看動作</button>
   <button id="bM6" hidden>換原曲</button>
   <button id="bFull">全螢幕</button>
 </div>
@@ -799,7 +804,7 @@ $('vol').onchange=function(){this.blur();};
 $('vol').addEventListener('touchmove',poke,{passive:true});
 setVol(master);
 ['pointerdown','keydown'].forEach(function(e){addEventListener(e,wake,{passive:true});});
-$('bM2').onclick=function(){this.blur();m2Tog();};
+$('bM2').onclick=function(e){e.stopPropagation();this.blur();m2Tog();};
 $('m2F').onchange=function(){var f=this.files[0];this.value='';if(!f)return;$('m2S').textContent='儲存中…';OPT.m2=true;optSave();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   m6DB(function(o){return o.put(f,'m2h');}).then(function(){return m6DB(function(o){return o.get('m2h');});}).then(function(b){m2Set(b,true);},function(){m2Set(f,false);});};
