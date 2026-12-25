@@ -426,7 +426,7 @@ function buildCues(md){
   }
   /* 笑點只做標記：笑聲由操作者按 L（大笑）或 K（輕笑）即時播放，不佔步數 */
   function laugh(v){var p=cues[cues.length-1];p.joke=v;p.note=(p.note?p.note+'\n':'')+(v==='laugh'?'😄 笑點：演員講完按 L':'🙂 小笑點：講完按 K');}
-  push({sec:'開場',title:'門神報喜・阿嬤辦桌迎金羊',sub:'2027 新春團拜｜彌勒迎春　吉「羊」如意',note:'開場等待畫面。按下一步：M1 起。'});
+  push({sec:'開場',title:'門神報喜・阿嬤辦桌迎金羊',sub:'2027 新春團拜｜吉「羊」如意',note:'開場等待畫面。按下一步：M1 起。'});
   for(i=0;i<lines.length;i++){
     var ln=lines[i].trim(),m;
     if(!ln)continue;
