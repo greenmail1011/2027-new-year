@@ -226,7 +226,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 #start{--u:min(1vw,1.72vh)}
 #links{display:flex;align-items:center;gap:calc(var(--u)*2.4);margin-top:calc(var(--u)*2.4);font-size:calc(var(--u)*1.45)}
 #links #more{margin:0;font-size:inherit}
-#musicA,#more summary{color:#ffd98a;text-decoration:underline;text-underline-offset:.3em;padding:.4em 0}
+#start #opB{background:none;border:0;font-size:inherit}@media (pointer:coarse),(orientation:portrait) and (max-width:700px){#start #opB{display:none}}
+#musicA,#opB,#more summary{color:#ffd98a;text-decoration:underline;text-underline-offset:.3em;padding:.4em 0}
 #src:not(.warn){display:none}#src2{margin-top:1.2em;font-size:.86em;color:#b9a48c}
 #panel{font-size:calc(var(--u)*1.3)}
 #panel #castBox:not([hidden]),#panel #optBox{width:100%;margin:0 0 calc(var(--u)*1.7);font-size:1em}
@@ -263,13 +264,13 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <div id="acts"><button id="go" disabled>讀取劇本中…</button><button id="gateB" type="button">▶ 門神表演影片</button><button id="resume" hidden></button></div>
     <div id="segBox"><span>從某一段開始</span><div id="segBtns"><button type="button" data-s="一、" disabled><i>一</i>門神亮相</button><button type="button" data-s="二、" disabled><i>二</i>歡樂大掃除</button><button type="button" data-s="3-1" disabled><i>三</i>家庭話劇</button><button type="button" data-s="四、" disabled><i>四</i>好運樣樣來</button></div></div>
     <div id="stat"><p id="src"></p><p id="dl"></p></div>
-    <div id="links"><a id="musicA" href="https://drive.google.com/drive/folders/1ny9Qh87GyfWPpvQdLQUKv0j_c8HkZUSb" target="_blank" rel="noopener">♪ 音樂下載</a>
+    <div id="links"><a id="musicA" href="https://drive.google.com/drive/folders/1ny9Qh87GyfWPpvQdLQUKv0j_c8HkZUSb" target="_blank" rel="noopener">♪ 音樂下載</a><button type="button" id="opB">提示視窗</button>
     <details id="more"><summary>設定</summary><div id="panel">
       <div id="castBox" hidden><span>角色配音<small>真人上場的角色，點一下關掉</small></span><div id="castBtns"></div></div>
       <div id="optBox"><span>字幕</span><div id="optBtns"><button type="button" data-o="role"><b>角色名</b><i></i></button><button type="button" data-o="actor"><b>演員名</b><i></i></button><button type="button" data-o="top"><b>位置</b><i></i></button></div></div>
       <h2>怎麼操作</h2>
       <p class="phoneOnly">點畫面或按「下一步」前進。手機橫放，畫面會變滿版。</p>
-      <div id="keys" class="deskOnly"><kbd>空白鍵</kbd><span class="w">下一步（→、簡報筆、點畫面也可以）</span><kbd>←</kbd><span>上一步</span><kbd>F</kbd><span>全螢幕</span><kbd>L</kbd><span>大笑</span><kbd>K</kbd><span>輕笑</span><kbd>V</kbd><span>開關旁白</span><kbd>M</kbd><span>開關台詞配樂</span><kbd>P</kbd><span>暫停音樂</span><kbd>B</kbd><span>黑幕</span><kbd>D</kbd><span class="w">大掃除：切換佛堂畫面／動作影片</span><kbd>H</kbd><span class="w">回首頁（可再從剛才的位置繼續）</span><kbd>N</kbd><span class="w">操作提示（觀眾也看得到，排練用）</span></div>
+      <div id="keys" class="deskOnly"><kbd>空白鍵</kbd><span class="w">下一步（→、簡報筆、點畫面也可以）</span><kbd>←</kbd><span>上一步</span><kbd>F</kbd><span>全螢幕</span><kbd>L</kbd><span>大笑</span><kbd>K</kbd><span>輕笑</span><kbd>V</kbd><span>開關旁白</span><kbd>M</kbd><span>開關台詞配樂</span><kbd>P</kbd><span>暫停音樂</span><kbd>B</kbd><span>黑幕</span><kbd>D</kbd><span class="w">大掃除：切換佛堂畫面／動作影片</span><kbd>H</kbd><span class="w">回首頁（可再從剛才的位置繼續）</span><kbd>N</kbd><span class="w">開提示視窗（給操作的人看，觀眾看不到）</span></div>
       <h2>音量</h2>
       <label id="volRow"><input type="range" id="vol" min="0" max="100" value="90" aria-label="音量"><output id="volN">90%</output></label>
       <h2>試播笑聲</h2>
@@ -822,6 +823,7 @@ function render(forward){
   $('stp').max=cues.length;$('stp').value=idx+1;$('pos').textContent=(idx+1)+' / '+cues.length;
   var j=$('jump');for(var k=j.options.length-1;k>=0;k--){if(+j.options[k].value<=idx){j.selectedIndex=k;break;}}
   try{sessionStorage.setItem('show-idx',idx);}catch(e){}
+  opDraw();
 }
 function step(d){
   if(!running)return;
@@ -831,7 +833,51 @@ function step(d){
   last=now;idx=n;black(false);render(d>0);
 }
 function black(v){$('black').classList.toggle('on',v);$('bBlack').setAttribute('aria-pressed',v);}
-function notes(){var on=$('notes').classList.toggle('on');$('bNotes').setAttribute('aria-pressed',on);}
+/* ---------- 提示視窗：給視聽室操作的人看，觀眾的投影畫面不會出現 ----------
+   和投影頁同一台電腦、兩個視窗：投影視窗拖到投影機，提示視窗留在自己的螢幕（電腦要設「延伸」，不能用「鏡像」） */
+var opW=null,opT0=0;
+var OPCSS='*{box-sizing:border-box;margin:0}body{background:#15110f;color:#f6ead6;font:18px/1.5 "PingFang TC","Microsoft JhengHei",sans-serif;height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:18px 24px;gap:14px;overflow:hidden}'
+ +'#top{display:flex;gap:26px;align-items:baseline;font-size:20px;color:#cdbda6}#top b{font-size:34px;color:#fff;font-variant-numeric:tabular-nums}#clock{margin-left:auto;font-variant-numeric:tabular-nums}'
+ +'#mid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;min-height:0}.card{background:#241c18;border-radius:14px;padding:20px 24px;overflow:auto;min-height:0}h2{font-size:17px;font-weight:600;color:#cdbda6;margin-bottom:8px}'
+ +'#who{display:inline-block;background:#ffd36b;color:#3a1a10;font-weight:700;border-radius:8px;padding:2px 14px;font-size:22px}#who:empty{display:none}#line{font-size:clamp(28px,3.6vw,46px);font-weight:700;line-height:1.35;margin:10px 0 14px}#note{white-space:pre-line;color:#dccbb2;font-size:19px}'
+ +'#joke{display:none;margin:0 0 14px;background:#ffd36b;color:#3a1a10;font-size:26px;font-weight:800;border-radius:10px;padding:10px 18px}#joke.on{display:block}#joke.soon{background:none;border:2px solid #ffd36b;color:#ffd36b;font-size:19px;font-weight:600}'
+ +'#next p{padding:10px 0;border-top:1px solid #42352d;font-size:20px;color:#cdbda6}#next p:first-of-type{border:0;font-size:25px;color:#fff;font-weight:600}#next small{display:block;font-size:15px;color:#ffd36b;font-weight:400}'
+ +'#btn{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,select{font:inherit;font-size:19px;color:#fff;background:#3a2e27;border:1px solid #5d4a3e;border-radius:10px;padding:12px 18px;cursor:pointer}button:hover{background:#54423a}#nx{background:#cf3a26;border-color:#cf3a26;font-size:23px;padding:12px 40px;font-weight:700}#nx:hover{background:#e24a34}.on2{background:#ffd36b!important;color:#3a1a10!important}#tip{flex-basis:100%;font-size:15px;color:#a8978a}';
+function opSay(c){return c.line?{w:c.nar?'旁白':whoReal(c.who),t:c.line}:{w:'',t:c.title?'畫面：'+c.title:c.video?'播放《好運樣樣來》帶動影片':(c.note||'').replace(/\*\*/g,'').split('\n')[0]||'換畫面'};}
+function whoReal(w){return (w||'').split('、').map(function(n){return ACTORS[n]?n+'（'+ACTORS[n]+'）':n;}).join('、');}
+function opOpen(){
+  if(opW&&!opW.closed){opW.focus();return;}
+  opW=window.open('','show-op','popup,width=1100,height=720');
+  if(!opW){alert('瀏覽器擋住了提示視窗。請按網址列右邊的彈出視窗圖示，選「一律允許」，再按一次。');return;}
+  var d=opW.document;d.open();d.write('<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>提示視窗（觀眾看不到）</title><style>'+OPCSS+'</style></head><body><div id="top"><b id="n"></b><span id="sec"></span><span id="mus"></span><span id="clock"></span></div><div id="mid"><div class="card"><h2>現在</h2><div id="joke"></div><span id="who"></span><p id="line"></p><p id="note"></p></div><div class="card"><h2>接下來</h2><div id="next"></div></div></div><div id="btn"><button id="pv">◀ 上一步</button><button id="nx">下一步 ▶</button><button id="lg">大笑 L</button><button id="ck">輕笑 K</button><button id="ps">暫停 P</button><button id="bk">黑幕 B</button><select id="jp"></select><span id="tip"></span></div></body></html>');d.close();
+  var B=function(id,f){d.getElementById(id).onclick=function(){this.blur();f();opDraw();};};
+  B('pv',function(){step(-1);});B('nx',function(){if($('gateBox').classList.contains('on'))gatePlay(false);else if(running)step(1);else if(!$('go').disabled)$('go').click();});B('lg',function(){playLaugh('laugh');});B('ck',function(){playLaugh('chuckle');});B('ps',function(){if(running)togglePause();});B('bk',function(){if(running)black(!$('black').classList.contains('on'));});
+  d.getElementById('jp').onchange=function(){if(running){$('jump').value=this.value;$('jump').onchange();}this.blur();opDraw();};
+  /* 在提示視窗按的鍵，和在投影視窗按一樣（全螢幕除外，瀏覽器只准在該視窗按） */
+  d.addEventListener('keydown',function(e){if(e.metaKey||e.ctrlKey||e.altKey||/^(f|F|n|N|Escape|Tab)$/.test(e.key)||e.target.tagName==='SELECT')return;e.preventDefault();dispatchEvent(new KeyboardEvent('keydown',{key:e.key,repeat:e.repeat,cancelable:true}));setTimeout(opDraw,30);});
+  opDraw();
+}
+function opDraw(){
+  if(!opW||opW.closed||!opW.document.getElementById('n'))return;
+  var d=opW.document,g=function(i){return d.getElementById(i);},T=function(i,t){var e=g(i);if(e.textContent!==t)e.textContent=t;},c=cues[idx]||{};
+  var p2=function(n){return ('0'+n).slice(-2);},now=new Date(),el=running&&opT0?Math.floor((Date.now()-opT0)/1000):0;
+  T('clock',p2(now.getHours())+':'+p2(now.getMinutes())+'　已演 '+p2(Math.floor(el/60))+':'+p2(el%60));
+  T('nx',running?'下一步 ▶':'開始 ▶');
+  T('tip',document.fullscreenElement||document.webkitFullscreenElement?'→ 下一步　← 上一步':'投影視窗還沒全螢幕：點它一下，按 F');
+  g('bk').classList.toggle('on2',$('black').classList.contains('on'));g('ps').classList.toggle('on2',paused||ytState===2&&!!document.querySelector('#video iframe'));
+  if(!running){T('n','還沒開始');T('sec','');T('mus','');T('who','');T('line','按「開始」');T('note','先把投影視窗拖到投影機的螢幕，點它一下按 F 全螢幕，再回到這裡操作。');g('joke').className='';g('next').textContent='';return;}
+  T('n',(idx+1)+' / '+cues.length);T('sec',c.sec||'');T('mus',cur?'♪ '+cur+(paused?'（暫停）':''):'');
+  var s=opSay(c);T('who',s.w);T('line',s.t);T('note',(c.note||'').replace(/\*\*/g,''));
+  var nx=cues[idx+1],J={laugh:'按 L 大笑',chuckle:'按 K 輕笑'};
+  g('joke').className=c.joke?'on':nx&&nx.joke?'on soon':'';T('joke',c.joke?'😄 笑點：唸完這句，'+J[c.joke]:nx&&nx.joke?'下一步有笑點，準備'+J[nx.joke]:'');
+  var key=idx+'/'+cues.length;if(g('next').dataset.k!==key){g('next').dataset.k=key;g('next').textContent='';
+    cues.slice(idx+1,idx+5).forEach(function(x){var q=opSay(x),e=d.createElement('p'),m=d.createElement('small');m.textContent=[q.w,x.joke?'笑點':''].filter(Boolean).join('・');if(m.textContent)e.appendChild(m);e.appendChild(d.createTextNode(q.t));g('next').appendChild(e);});
+    if(idx===cues.length-1)g('next').textContent='最後一步了';}
+  var j=g('jp');if(j.options.length!==$('jump').options.length)j.innerHTML=$('jump').innerHTML;if(d.activeElement!==j)j.value=$('jump').value;
+}
+setInterval(opDraw,500);addEventListener('pagehide',function(){if(opW&&!opW.closed)opW.close();});
+/* 電腦：開提示視窗；手機：提示顯示在按鈕下方 */
+function notes(){if(!phoneMQ.matches&&!PH){opOpen();return;}var on=$('notes').classList.toggle('on');$('bNotes').setAttribute('aria-pressed',on);}
 function togNar(){noNar=!noNar;if(noNar)stopNar();$('subbox').classList.toggle('on',!!cues[idx].line&&!(cues[idx].nar&&noNar));tog();}
 /* 笑聲：按了立刻播；再按一次重新播 */
 function playLaugh(k){if(!running)VO[k].volume=master; /* 開始前可試播 */
@@ -915,6 +961,7 @@ var resumeAt=0,segGo=false;
 [].forEach.call(document.querySelectorAll('#segBtns button'),function(b){b.onclick=function(){var i=cues.findIndex(function(c){return c.sec.indexOf(b.dataset.s)===0;});if(i<0)return;resumeAt=i;segGo=true;$('go').click();};});
 /* 首頁單獨播門神表演影片；播完或按 Esc、關閉，就回首頁 */
 function gatePlay(on){var b=$('gateBox');b.classList.toggle('on',on);b.firstChild.innerHTML=on?ytFrame(YT_GATE):'';if(on)b.querySelector('iframe').onload=function(){ytCmd({event:'listening',id:1,channel:'widget'});setTimeout(ytVol,800);setTimeout(ytVol,2500);};}
+$('opB').onclick=function(){this.blur();opOpen();};
 $('gateB').onclick=function(){this.blur();gatePlay(true);};$('gateX').onclick=function(){gatePlay(false);};
 /* 回首頁：停掉音樂、配音與影片；首頁會出現「從上次的位置繼續」 */
 function goHome(){
@@ -935,7 +982,7 @@ $('go').onclick=function(e){
   setTimeout(function(){
     $('start').style.display='none';running=true;idx=0;
     if(resumeAt){idx=resumeAt;}
-    render(segGo);poke();
+    if(!opT0)opT0=Date.now();render(segGo);poke();
   },250);
 };
 (async function(){
