@@ -788,7 +788,7 @@ function m6DB(fn){return new Promise(function(ok,no){var q=indexedDB.open('kitch
 function m6Set(b,saved){if(m6)URL.revokeObjectURL(m6);m6=b?URL.createObjectURL(b):null;$('m6S').textContent=b?'✓ 最後帶動影片已就緒（不需要網路）'+(saved?'':'；這次有效，重新整理後要再選一次'):'最後帶動影片：這台沒有存檔，會播 YouTube 上的同一支影片（需要網路）';}
 /* 鏡頭：[放大倍率, 左上角 x, y]（以 1600×900 為準） */
 var CAM={full:[1,0,0,0,0],kitchen:[1.55,568,200,1,0],alley:[1,0,0,0,0],chun:[1.55,0,200,0,1]};
-var PROP={lid:'img/lid.png',phone1:'img/phone1.png',phone2:'img/phone2.png'};
+var PROP={lid:'img/lid.jpg',phone1:'img/phone1.png',phone2:'img/phone2.png'};
 Object.keys(PROP).forEach(function(k){new Image().src=PROP[k];});
 var vKind=null,ytState=-1;
 function ytFrame(id){return '<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';}
