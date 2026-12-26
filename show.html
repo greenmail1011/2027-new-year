@@ -385,7 +385,7 @@ var cam=document.getElementById('cam'), SC={};
 /* 寫實背景照片（約 1980 年風格）；讀不到照片時保留上面的插畫 */
 /* 第 1 步：門神走出門板（gate1）；下一步：回到門板、開門（gate2）。影片讀不到時保留原本的 CSS 開門 */
 var GV=['video/gate1.mp4','video/gate2.mp4'],gvEl=null,gvIdx=-1;
-function gateVid(c,i){return '<video class="gv '+c+'" muted playsinline preload="auto" src="'+GV[i]+'"></video>';}
+function gateVid(c,i){return '<video class="gv '+c+'" muted playsinline preload="none" src="'+GV[i]+'"></video>';}
 var GVP=GV.map(function(u,i){return PHOTOS.then(function(){return ORIG;}).then(function(){return fetch(u);}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
   GV[i]=URL.createObjectURL(b);var v=document.querySelector(i?'.gvB':'.gvA');if(v&&v!==gvEl)v.src=GV[i];});});
 function gateVideo(c){
@@ -402,7 +402,7 @@ function gateVideo(c){
     if(back){v.onseeked=on;v.currentTime=Math.max(0,v.duration-.05);}
     else{v.onplaying=on;v.currentTime=0;v.play().catch(function(){});}
   };
-  if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
+  if(v.readyState>=1)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.preload='auto';}
 }
 function photoSVG(n){
   /* 寫實門圖切成兩扇門板，開門時往內緩緩轉開 */
