@@ -845,8 +845,13 @@ function phoneLayout(){var p=phoneMQ.matches,sb=$('subbox');document.body.append
   else{$('stage').insertBefore(sb,$('black'));$('stage').appendChild($('notes'));}}
 [].forEach.call(document.querySelectorAll('#start [data-o]'),function(b){b.onclick=function(){var k=b.dataset.o;OPT[k]=!OPT[k];optShow();b.blur();try{localStorage.setItem('show-opt',JSON.stringify(OPT));}catch(e){}};});optShow();
 phoneLayout();$('more').ontoggle=function(){this.firstElementChild.blur();};phoneMQ.addEventListener?phoneMQ.addEventListener('change',phoneLayout):phoneMQ.addListener(phoneLayout);
-var hideT;function poke(){$('bar').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(function(){if(running&&!$('bar').matches(':hover'))$('bar').classList.add('hide');},3000);}
-['mousemove','touchstart'].forEach(function(e){addEventListener(e,poke,{passive:true});});
+var hideT;function poke(){$('bar').classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(function(){if(running)$('bar').classList.add('hide');},3000);}
+/* 滑鼠停在按鈕列上也照收；瀏覽器在滑鼠沒動時補發的 mousemove 不算 */
+var mX=-1,mY=-1;
+addEventListener('mousemove',function(e){if(Math.abs(e.screenX-mX)+Math.abs(e.screenY-mY)<4)return;mX=e.screenX;mY=e.screenY;poke();},{passive:true});
+addEventListener('touchstart',poke,{passive:true});
+/* 用鍵盤或簡報筆換步：按鈕列立刻收起 */
+addEventListener('keydown',function(e){if(running&&/^(ArrowRight|ArrowLeft|ArrowUp|ArrowDown|PageDown|PageUp|Enter| )$/.test(e.key)){clearTimeout(hideT);$('bar').classList.add('hide');}});
 $('stage').addEventListener('click',function(e){if(e.target.closest('#start'))return;step(1);});
 $('bPrev').onclick=function(){step(-1);};$('bNext').onclick=function(){step(1);};
 tog();$('bNar').onclick=togNar;$('bLaugh').onclick=function(){playLaugh(cues[idx]&&cues[idx].joke||'laugh');};$('bPause').onclick=togglePause;$('bNotes').onclick=notes;document.querySelectorAll('#tryL button').forEach(function(b){b.onclick=function(e){e.stopPropagation();playLaugh(this.dataset.k);this.blur();};});$('bFull').onclick=full;
