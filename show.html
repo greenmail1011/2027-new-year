@@ -2,6 +2,8 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<link rel="preload" as="image" href="bg/cover.webp" fetchpriority="high">
+<style>:root{--blur:url(data:image/webp;base64,UklGRoIBAABXRUJQVlA4IHYBAAAwCACdASowABkAPsFQoEwnpCMiMBVaqPAYCWIArDlBVkGaXpdGfVLlReXhaMg1b/pYm1GCNbW5Z4KEDH+caZ0vGbLh4AJXSi7LGAD+/Mi2CG0LQ7Zj2feQP9mRhVm0rnFqFQQUXR56l4V8Q/nXbWtZ6LePmrrnNfqo0Dh01Dsxxhq8XVtO1Ous19S+D4popJ6ndSaGqx/Yf3ZecZMFG65Yrkp5C+3N80bNslKqKE7qaTq9jsNwSowyaoiPQo5lYTyLu/+rtRZKA8f30l1Tmje5R+KNNGgr51wAsqkjHN36g/QZpkciE25olPEuyMCVMB3/jb4GmMsAkp8oq2wHsGCrmpZvJdb6ulS6IL4mxyJc+Jywm6wPG01vmfsIsLi/hbOGg+d9+97hRFdGk80t3+D4TG71WNdzPAwN8W/rOhuadFvBpFA3xy0xjL4W7Kn1c/v46tPO3F5n6avMjBgP9K8dclb2ACiy2nuyOaDjuBeQfUGvDQAAAA==)} /* 首頁封面的模糊縮圖，正圖載到前先顯示 */</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>門神報喜・阿嬤辦桌迎金羊｜演出投影</title>
@@ -122,7 +124,7 @@ body:has(#bar.hide) *{cursor:none!important}
 #bar #bLaugh.joke{background:#ffd36b;color:#3a1606}
 /* ---------- 開始頁（封面） ---------- */
 @font-face{font-family:CoverSerif;src:url(img/title.woff2?v=2) format("woff2");font-display:swap}
-#start{position:fixed;inset:0;z-index:5;overflow:auto;color:#fff3dc;background:#120a07 url(bg/cover.jpg) 60% 50%/cover no-repeat;display:flex;align-items:center;--u:min(1vw,1.3vh);padding:calc(var(--u)*3) calc(var(--u)*6)}
+#start{position:fixed;inset:0;z-index:5;overflow:auto;color:#fff3dc;background:url(bg/cover.webp) 60% 50%/cover no-repeat,var(--blur) 60% 50%/cover no-repeat #120a07;display:flex;align-items:center;--u:min(1vw,1.3vh);padding:calc(var(--u)*3) calc(var(--u)*6)}
 #start::before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(14,8,6,.86) 0,rgba(14,8,6,.7) 32%,rgba(14,8,6,0) 62%);pointer-events:none}
 #cover{position:relative;width:calc(var(--u)*43);margin:auto 0;display:flex;flex-direction:column;align-items:flex-start}
 #start .kick{font-size:calc(var(--u)*1.7);letter-spacing:.14em}
@@ -190,7 +192,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #bFull{display:none}
   #notes{font-size:12px;max-width:100%;left:0;top:0;padding:6px 8px;border-radius:0}
   #start{display:block;padding:0 20px calc(28px + env(safe-area-inset-bottom));background:#120a07}
-  #start::before{position:absolute;inset:0 0 auto;height:74vw;background:linear-gradient(180deg,rgba(18,10,7,.1) 45%,#120a07 100%),url(bg/cover.jpg) 74% 50%/cover no-repeat}
+  #start::before{position:absolute;inset:0 0 auto;height:74vw;background:linear-gradient(180deg,rgba(18,10,7,.1) 45%,#120a07 100%),url(bg/cover.webp) 74% 50%/cover no-repeat,var(--blur) 74% 50%/cover no-repeat}
   #cover{width:100%;padding-top:58vw}
   #start .kick{font-size:15px}#start h1{font-size:min(15.5vw,62px);margin:6px 0 18px}
   #acts{width:100%;gap:6px;flex-direction:column;align-items:stretch}#start #go,#start #go:disabled{font-size:25px;padding:15px 0;border-radius:10px}#start #gateB{font-size:17px;padding:13px 0;border-radius:10px;margin-top:4px}#start #resume{font-size:16px;padding:12px 0}
@@ -297,6 +299,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <button id="bFull">全螢幕</button>
 </div>
 
+<script>/* 首頁封面優先：載好（最多等 4 秒）才開始下載音樂、影片與場景圖 */
+var COVER=new Promise(function(ok){var m=new Image();m.onload=m.onerror=ok;m.src='bg/cover.webp';setTimeout(ok,4000);});</script>
 <script>
 /* ---------- 背景插畫（可用 bg/gate.jpg、bg/home.jpg、bg/finale.jpg 直接取代） ---------- */
 function R(x,y,w,h,f,extra){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" '+(extra||'')+'/>';}
@@ -380,7 +384,7 @@ var cam=document.getElementById('cam'), SC={};
 /* 第 1 步：門神走出門板（gate1）；下一步：回到門板、開門（gate2）。影片讀不到時保留原本的 CSS 開門 */
 var GV=['video/gate1.mp4','video/gate2.mp4'],gvEl=null,gvIdx=-1;
 function gateVid(c,i){return '<video class="gv '+c+'" muted playsinline preload="auto" src="'+GV[i]+'"></video>';}
-var GVP=GV.map(function(u,i){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
+var GVP=GV.map(function(u,i){return COVER.then(function(){return fetch(u);}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
   GV[i]=URL.createObjectURL(b);var v=document.querySelector(i?'.gvB':'.gvA');if(v&&v!==gvEl)v.src=GV[i];});});
 function gateVideo(c){
   var a=document.querySelector('.gvA'),b=document.querySelector('.gvB');if(!a)return;
@@ -413,7 +417,7 @@ function photoSVG(n){
   var d=document.createElement('div');d.className='scene';d.innerHTML={gate:gateSVG,home:homeSVG,living:homeSVG,finale:finaleSVG}[n]();cam.appendChild(d);SC[n]=d;
 });
 ['gate','home','living','finale'].forEach(function(n){
-  var img=new Image();img.onload=function(){SC[n].innerHTML=photoSVG(n);SC[n].classList.add('photo');if(running)render(false);};img.src='bg/'+n+'.jpg';
+  var img=new Image();img.onload=function(){SC[n].innerHTML=photoSVG(n);SC[n].classList.add('photo');if(running)render(false);};COVER.then(function(){img.src='bg/'+n+'.jpg';});
 });
 
 /* ---------- 劇本 → 投影步驟 ---------- */
@@ -577,7 +581,7 @@ function buildCues(md){
 /* ---------- 聲音 ---------- */
 var noBed=false,AU={},cur=null,paused=false,master=.9,fades={},AC=null,G={},OUT=null;
 try{var sv=localStorage.getItem('show-vol');if(sv!==null&&+sv>=0&&+sv<=1)master=+sv;}catch(e){}
-Object.keys(TRACK).forEach(function(k){var a=new Audio('music/'+TRACK[k].f+'?v='+MREV);a.preload='auto';a.loop=!!TRACK[k].loop;AU[k]=a;});
+Object.keys(TRACK).forEach(function(k){var a=new Audio('music/'+TRACK[k].f+'?v='+MREV);a.preload='none';a.loop=!!TRACK[k].loop;AU[k]=a;});
 var gongAu=new Audio('sfx/gong.mp3');gongAu.preload='auto';
 var doorAu=new Audio('sfx/door.mp3?v=2');doorAu.preload='auto';
 /* 旁白與罐頭笑聲 */
@@ -601,7 +605,7 @@ function castBtns(){var box=$('castBtns');box.textContent='';
     b.onclick=function(e){e.stopPropagation();castOff[w]=!castOff[w];lab();this.blur();try{localStorage.setItem('show-castoff',JSON.stringify(castOff));}catch(x){}};
     lab();box.appendChild(b);});
   $('castBox').hidden=!Object.keys(CAST).length;}
-GVP.push(fetch('voice/cast.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).then(function(j){CAST=j;castBtns();
+GVP.push(COVER.then(function(){return fetch('voice/cast.json',{cache:'no-cache'});}).then(function(r){return r.ok?r.json():{};}).then(function(j){CAST=j;castBtns();
   return Promise.all([].concat.apply([],Object.keys(j).map(function(w){return Object.keys(j[w]).map(function(t){var f=j[w][t];
     return fetch('voice/'+f).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){castBuf[f]=b;});});})));}));
 /* 合聲句（全體、小寶、妞妞）沒有自己的開關：成員裡有人開著就播 */
@@ -622,7 +626,7 @@ function playCast(c,wait){
   show();
   GVP.forEach(function(p){p.then(function(){done++;show();}).catch(function(){fail++;show();});});
   ks.forEach(function(k){
-    fetch('music/'+TRACK[k].f+'?v='+MREV).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
+    COVER.then(function(){return fetch('music/'+TRACK[k].f+'?v='+MREV);}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
       if(cur!==k)AU[k].src=URL.createObjectURL(b);done++;show();
     }).catch(function(){fail++;show();});
   });
