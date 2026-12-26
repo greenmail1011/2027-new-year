@@ -269,7 +269,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <div class="layer" id="mist"><i></i><i></i><u></u></div>
   <script>(function(){var u=document.querySelector('#mist u'),s='',r=Math.random;for(var i=0;i<70;i++){var z=(i%9===0?5+r()*3:1.6+r()*2.6).toFixed(1);var x=r()*96,y=r()*93,e=r()*7;if(i%2){x=i%4===1?e:96-e;}else{y=i%4===0?e:93-e;}s+='<b style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;width:'+z+'cqh;height:'+z+'cqh;animation-delay:-'+(r()*1.8).toFixed(2)+'s;animation-duration:'+(1.2+r()*1.4).toFixed(2)+'s"></b>';}u.innerHTML=s;})();</script>
   <div class="layer" id="prop"><img alt=""></div>
-  <div class="layer" id="dark"></div>
+  <div class="layer" id="dark"><video id="droneV" class="gv" muted playsinline preload="none" src="video/drone_hall.mp4"></video></div>
   <div class="layer" id="title"><div class="plq"><b></b><span></span></div></div>
   <div class="layer" id="m2v"></div>
   <div class="layer" id="video"></div>
@@ -408,10 +408,11 @@ function finaleSVG(){
 var cam=document.getElementById('cam'), SC={};
 /* 寫實背景照片（約 1980 年風格）；讀不到照片時保留上面的插畫 */
 /* 門神影片：gvA＝發光、走出門板、走出鏡頭，剩空門（8 秒）；gvB＝M1 跳完後金光一閃、門神瞬間回到門板（2 秒），播完門自動打開（CSS 兩扇門板） */
-var GV=['video/gate_walk.mp4?v=2','video/gate_flash.mp4'],gvEl=null,gvIdx=-1,gvMode=null,gvOpened=false,GVBACK=2000;
+var GVSEL=['.gvA','.gvB','#droneV'],drT=0,drLoop=false; /* droneV＝第 2 步：無人機在龍華廳飛行（62 秒，用 3D 園區場景算圖），結尾推進到舞台螢幕上的原木門 */
+var GV=['video/gate_walk.mp4?v=2','video/gate_flash.mp4','video/drone_hall.mp4'],gvEl=null,gvIdx=-1,gvMode=null,gvOpened=false,GVBACK=2000;
 function gateVid(c,i){return '<video class="gv '+c+'" muted playsinline preload="none" src="'+GV[i]+'"></video>';}
 var GVP=GV.map(function(u,i){return PHOTOS.then(function(){return ORIG;}).then(function(){return fetch(u);}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
-  GV[i]=URL.createObjectURL(b);var v=document.querySelector(i?'.gvB':'.gvA');if(v&&v!==gvEl)v.src=GV[i];});});
+  GV[i]=URL.createObjectURL(b);var v=document.querySelector(GVSEL[i]);if(v&&v!==gvEl)v.src=GV[i];});});
 /* ---------- 影像時間軸：影像和音樂條共用同一個時間 ----------
    walk（第 3 步）：影片跟著 M0-2 的秒數；back（第 5 步）：0～2 秒金光一閃、門神回到門板，之後 5 秒開門 */
 var gvPaused=false,gvAt=0,gvPz=0,gvSnd=false,DOORD=5;
@@ -441,15 +442,17 @@ function gvPause(p){
 function gvClock(){
   if(!running)return null;
   if(gvMode==='back')return {m:'back',t:gvT(),p:gvPaused};
-  if(gvMode!=='walk'||!cur||cur.indexOf('M0-2')!==0)return null;
+  if(!((gvMode==='walk'&&cur&&cur.indexOf('M0-2')===0)||(gvMode==='drone'&&cur&&cur.indexOf('M0-1')===0)))return null;
   var a=AU[cur];if(a.readyState<2||(a.paused&&!paused&&!a.ended))return null;
+  /* 無人機飛太久、音樂循環時，畫面停在最後的木門，不從頭播 */
+  if(gvMode==='drone'){if(a.currentTime<drT-3)drLoop=true;drT=a.currentTime;return {m:'drone',t:drLoop?9999:a.currentTime,p:a.paused};}
   return {m:'walk',t:a.ended?a.duration:a.currentTime,p:a.paused};
 }
 function gvTick(force){
   if(!force&&(skDrag||opDrag))return;
   var k=null;try{k=MAIN?MAIN.gvClock():gvClock();}catch(e){}if(!k||k.m!==gvMode)return;
   if(k.m==='back'){if(MAIN){if(Math.abs(gvT()-k.t)>.35)gvSeek(k.t);gvPause(k.p);}return;}
-  var v=document.querySelector('.gvA');if(!v||v.readyState<1||v.seeking)return;
+  var v=document.querySelector(gvMode==='drone'?'#droneV':'.gvA');if(!v||v.readyState<1||v.seeking)return;
   if(k.t>=v.duration-.05){if(v.currentTime<v.duration-.15)v.currentTime=v.duration-.04;v.pause();v.classList.add('show');return;}
   if(Math.abs(v.currentTime-k.t)>.3)v.currentTime=k.t;
   if(k.p){if(!v.paused)v.pause();}else if(v.paused)v.play().catch(function(){});
@@ -458,17 +461,18 @@ function gvTick(force){
 /* 拖的時候畫面先跟著動（音樂放開才跳） */
 function gvPrev(t){
   if(gvMode==='back'){gvSeek(t,true);return;}
-  var v=document.querySelector('.gvA');if(gvMode==='walk'&&v&&v.readyState>=1){v.pause();v.currentTime=Math.min(t,v.duration-.04);v.classList.add('show');}
+  var v=document.querySelector(gvMode==='drone'?'#droneV':'.gvA');if((gvMode==='walk'||gvMode==='drone')&&v&&v.readyState>=1){v.pause();v.currentTime=Math.min(t,v.duration-.04);v.classList.add('show');}
 }
 function gateVideo(c){
-  var a=document.querySelector('.gvA'),b=document.querySelector('.gvB');if(!a)return;
-  var m=!running||c.scene!=='gate'?null:c.walk?'walk':c.ret?'back':c.empty?'end':null,prev=gvMode;gvIdx=idx;
+  var a=document.querySelector('.gvA'),b=document.querySelector('.gvB'),dv=$('droneV');if(!a)return;
+  var m=!running||c.scene!=='gate'?null:c.dark?'drone':c.walk?'walk':c.ret?'back':c.empty?'end':null,prev=gvMode;gvIdx=idx;
   if(m===prev){if(m==='back'&&gvOpened)gateOpen(gvT()-GVBACK/1000,true);return;}
   gvMode=m;gvOpened=false;gvPaused=false;if(prev==='back'&&!MAIN){gvSnd=false;doorAu.pause();}
   if(m==='end'&&prev==='walk'&&a.classList.contains('show'))return; /* 還沒走完就讓它走完 */
-  [a,b].forEach(function(x){x.pause();if(!(m==='back'&&x===a))x.classList.remove('show');});
-  gvEl=null;if(m!=='walk'&&m!=='back'){return;}
-  var v=m==='walk'?a:b;gvEl=v;
+  /* 無人機影片最後一格就是門神在木門上，換到第 3 步時讓它和黑底一起淡出 */
+  [a,b,dv].forEach(function(x){x.pause();if(!(m==='back'&&x===a)&&!(m==='walk'&&x===dv))x.classList.remove('show');});
+  gvEl=null;drT=0;drLoop=false;if(m!=='walk'&&m!=='back'&&m!=='drone'){return;}
+  var v=m==='walk'?a:m==='drone'?dv:b;gvEl=v;
   var go=function(){if(gvMode!==m||gvEl!==v)return;
     v.onplaying=function(){if(gvEl===v&&!gvOpened){v.classList.add('show');a.classList.toggle('show',v===a);}};
     v.onended=function(){if(v===b&&gvMode==='back'&&!gvOpened)gateOpen();};
@@ -567,7 +571,7 @@ function buildCues(md){
   }
   /* 笑點只做標記：笑聲由操作者按 L（大笑）或 K（輕笑）即時播放，不佔步數 */
   function laugh(v){var p=cues[cues.length-1];p.joke=v;p.note=(p.note?p.note+'\n':'')+(v==='laugh'?'😄 笑點：演員講完按 L':'🙂 小笑點：講完按 K');}
-  push({sec:'開場',fest:true,title:'門神報喜・阿嬤辦桌迎金羊',sub:'2027 新春團拜｜吉「羊」如意',note:'開場等待畫面。按下一步：畫面全黑，無人機進場。'});
+  push({sec:'開場',fest:true,title:'門神報喜・阿嬤辦桌迎金羊',sub:'2027 新春團拜｜吉「羊」如意',note:'開場等待畫面。按下一步：無人機進場。'});
   for(i=0;i<lines.length;i++){
     var ln=lines[i].trim(),m;
     if(!ln)continue;
@@ -575,7 +579,7 @@ function buildCues(md){
     if(ln.indexOf('### ')===0){
       var h=ln.slice(4);
       if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';
-        push({dark:true,music:'M0-1',note:'M0-1 起。全場熄燈，無人機從門口飛到舞台（約 1 分鐘）。飛到了再按下一步。\n換音樂：鍵盤 1＝A 版、2＝B 版。'});
+        push({dark:true,music:'M0-1',note:'M0-1 起。全場熄燈，兩台無人機各牽 5 顆氣球，從大門一左一右繞過觀眾席上方，飛到舞台兩側（約 1 分鐘）。畫面同步播龍華廳虛擬飛行，最後停在木門。飛到了再按下一步。\n現場要全黑就按 B。\n換音樂：鍵盤 1＝A 版、2＝B 版。'});
         push({walk:true,music:'M0-2',note:'M0-2 起。畫面門神走出鏡頭（8 秒），接著真人門神走上台。就定位後按下一步。\n換音樂：鍵盤 1＝A 版、2＝B 版。'});
         push({empty:true,note:'M1 起（前面加 8 拍）。主門神持兵器亮相、門神持大旗上場。整首跳完再按下一步（門神回門板、開門）。'});push({ret:true,empty:true,sfx:'door',note:'M1 跳完再按到這一步：金光一閃，門神瞬間回到門板上，門自動打開。\n開門迎客：阿嬤出現在門中間。'});}
       else if(h.indexOf('第二階段')===0){phase=2;sec='二、歡樂大掃除';}
@@ -991,7 +995,7 @@ function skNow(){
   if(gvMode==='back')return {n:'門神回門板、開門',t:gvT(),d:GVBACK/1000+DOORD,go:function(t){gvSnd=true;gvSeek(t);}};
   if(!cur||cur.charAt(0)!=='M'||m2own)return null;
   var a=AU[cur];if(!isFinite(a.duration)||!a.duration)return null;
-  return {n:SKN[cur]||cur,t:a.currentTime,d:a.duration,go:function(t){a.currentTime=Math.min(t,a.duration-.2);if(!paused&&a.paused)a.play().catch(function(){});a.addEventListener('seeked',function(){gvTick(true);},{once:true});}};
+  return {n:SKN[cur]||cur,t:a.currentTime,d:a.duration,go:function(t){drT=0;drLoop=false;a.currentTime=Math.min(t,a.duration-.2);if(!paused&&a.paused)a.play().catch(function(){});a.addEventListener('seeked',function(){gvTick(true);},{once:true});}};
 }
 setInterval(gvTick,150);
 function mmss(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
@@ -1122,7 +1126,7 @@ if(MAIN)(function(){
   setInterval(function(){
     var M=MAIN;try{if(!M||M.closed||!M.cues.length||photoN<5)return;}catch(e){return;}
     var o=JSON.stringify(M.OPT)+M.noNar,k=M.running+'/'+M.idx+'/'+M.cues.length;
-    M.GV.forEach(function(u,i){var v=document.querySelector(i?'.gvB':'.gvA');if(u!==GV[i]&&v&&v!==gvEl){GV[i]=u;v.src=u;}});
+    M.GV.forEach(function(u,i){var v=document.querySelector(GVSEL[i]);if(u!==GV[i]&&v&&v!==gvEl){GV[i]=u;v.src=u;}});
     if(M.abN!==abN){abN=M.abN;gvMode=null;key='';}
     if(o!==opt){opt=o;OPT=JSON.parse(JSON.stringify(M.OPT));noNar=M.noNar;cues=M.cues;running=M.running;idx=M.idx;optShow();key='';}
     if(k!==key){key=k;cues=M.cues;idx=M.idx;running=M.running;$('start').style.display=running?'none':'';if(running)render(false);else{gateVideo(cues[idx]);gvIdx=-1;}}
