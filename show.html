@@ -220,6 +220,26 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #castBox:not([hidden]),#more{font-size:14px;margin-top:14px}#optBox{width:100%;font-size:14px;margin-top:12px}#castBtns,#optBtns{grid-template-columns:repeat(3,1fr);width:100%;gap:7px}#castBtns button,#optBtns button{font-size:14px;min-height:38px;padding:5px 9px}#castBtns button small{display:none}
   #more{width:100%}#panel{position:static;transform:none;width:100%;max-height:none;margin-top:10px;padding:14px}
 }
+/* ---------- 首頁精簡：開關全收進「設定」 ---------- */
+#start{--u:min(1vw,1.72vh)}
+#links{display:flex;align-items:center;gap:calc(var(--u)*2.4);margin-top:calc(var(--u)*2.4);font-size:calc(var(--u)*1.45)}
+#links #more{margin:0;font-size:inherit}
+#musicA,#more summary{color:#ffd98a;text-decoration:underline;text-underline-offset:.3em;padding:.4em 0}
+#src:not(.warn){display:none}#src2{margin-top:1.2em;font-size:.86em;color:#b9a48c}
+#panel{font-size:calc(var(--u)*1.3)}
+#panel #castBox:not([hidden]),#panel #optBox{width:100%;margin:0 0 calc(var(--u)*1.7);font-size:1em}
+#panel #castBox>span,#panel #optBox>span{color:#ffd98a;font-size:1.1em}
+#panel #castBtns,#panel #optBtns{grid-template-columns:repeat(3,1fr)}
+@media (orientation:portrait) and (max-width:700px){
+  #cover{padding-top:48vw}
+  #links{width:100%;flex-direction:column;align-items:stretch;gap:4px;margin-top:16px;font-size:17px}
+  #musicA{display:block;text-align:center;text-decoration:none;color:#fff3dc;border:1px solid #cdb487;border-radius:10px;padding:13px 0}
+  #links #more{width:100%}#links summary{width:100%;text-align:center;padding:14px 0}
+  #panel{font-size:16px}#panel #castBtns,#panel #optBtns{grid-template-columns:1fr 1fr}#panel #castBox:not([hidden]),#panel #optBox{margin:0 0 22px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  #start{--u:2.1vh}#links{font-size:15px;gap:22px;margin-top:10px;flex-wrap:wrap}#links #more{width:auto}#links #more[open]{width:100%}#panel{font-size:14px}#panel #castBox:not([hidden]),#panel #optBox{margin:0 0 14px}
+}
 </style>
 </head>
 <body>
@@ -241,9 +261,10 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <div id="acts"><button id="go" disabled>讀取劇本中…</button><button id="gateB" type="button">▶ 門神表演影片</button><button id="resume" hidden></button></div>
     <div id="segBox"><span>從某一段開始</span><div id="segBtns"><button type="button" data-s="一、" disabled><i>一</i>門神亮相</button><button type="button" data-s="二、" disabled><i>二</i>歡樂大掃除</button><button type="button" data-s="3-1" disabled><i>三</i>家庭話劇</button><button type="button" data-s="四、" disabled><i>四</i>好運樣樣來</button></div></div>
     <div id="stat"><p id="src"></p><p id="dl"></p></div>
-    <div id="castBox" hidden><span>角色配音<small>真人上場的角色，點一下關掉</small></span><div id="castBtns"></div></div>
-    <div id="optBox"><span>字幕</span><div id="optBtns"><button type="button" data-o="role"><b>角色名</b><i></i></button><button type="button" data-o="actor"><b>演員名</b><i></i></button><button type="button" data-o="top"><b>位置</b><i></i></button></div></div>
-    <details id="more"><summary>設定與操作說明</summary><div id="panel">
+    <div id="links"><a id="musicA" href="https://drive.google.com/drive/folders/1ny9Qh87GyfWPpvQdLQUKv0j_c8HkZUSb" target="_blank" rel="noopener">♪ 音樂下載</a>
+    <details id="more"><summary>設定</summary><div id="panel">
+      <div id="castBox" hidden><span>角色配音<small>真人上場的角色，點一下關掉</small></span><div id="castBtns"></div></div>
+      <div id="optBox"><span>字幕</span><div id="optBtns"><button type="button" data-o="role"><b>角色名</b><i></i></button><button type="button" data-o="actor"><b>演員名</b><i></i></button><button type="button" data-o="top"><b>位置</b><i></i></button></div></div>
       <h2>怎麼操作</h2>
       <p class="phoneOnly">點畫面或按「下一步」前進。手機橫放，畫面會變滿版。</p>
       <div id="keys" class="deskOnly"><kbd>空白鍵</kbd><span class="w">下一步（→、簡報筆、點畫面也可以）</span><kbd>←</kbd><span>上一步</span><kbd>F</kbd><span>全螢幕</span><kbd>L</kbd><span>大笑</span><kbd>K</kbd><span>輕笑</span><kbd>V</kbd><span>開關旁白</span><kbd>M</kbd><span>開關台詞配樂</span><kbd>P</kbd><span>暫停音樂</span><kbd>B</kbd><span>黑幕</span><kbd>D</kbd><span class="w">大掃除：切換佛堂畫面／動作影片</span><kbd>H</kbd><span class="w">回首頁（可再從剛才的位置繼續）</span><kbd>N</kbd><span class="w">操作提示（觀眾也看得到，排練用）</span></div>
@@ -257,7 +278,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       <h2>最後帶動影片</h2>
       <label id="m6L">選擇影片檔<input type="file" id="m6F" accept="video/*" hidden></label>
       <p id="m6S"></p>
-    </div></details>
+      <p id="src2"></p>
+    </div></details></div>
   </div></div>
 </div></div>
 <div id="gateBox"><div></div><button type="button" id="gateX">✕ 關閉</button></div>
@@ -849,7 +871,7 @@ addEventListener('keydown',function(e){
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   var k=e.key;
   if($('gateBox').classList.contains('on')){if(k==='Escape')gatePlay(false);return;}
-  if(!running){if(k==='Enter'&&!$('go').disabled)$('go').click();else if(!e.repeat&&(k==='l'||k==='L'))playLaugh('laugh');else if(!e.repeat&&(k==='k'||k==='K'))playLaugh('chuckle');return;}
+  if(!running){if(k==='Enter'&&/^(A|SUMMARY|BUTTON)$/.test(document.activeElement.tagName))return;if(k==='Enter'&&!$('go').disabled)$('go').click();else if(!e.repeat&&(k==='l'||k==='L'))playLaugh('laugh');else if(!e.repeat&&(k==='k'||k==='K'))playLaugh('chuckle');return;}
   if(k===' '||k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k==='Enter'){e.preventDefault();if(!e.repeat)step(1);}
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();if(!e.repeat)step(-1);}
   else if(k==='f'||k==='F')full();else if(k==='p'||k==='P')togglePause();else if(k==='n'||k==='N')notes();else if(k==='d'||k==='D')m2Tog();else if(k==='h'||k==='H')goHome();
@@ -865,7 +887,7 @@ function ready(md,label){
   cues=buildCues(md);window.__cues=cues;
   var j=$('jump'),prev='';j.innerHTML='';
   cues.forEach(function(c,i){if(c.sec!==prev){prev=c.sec;var o=document.createElement('option');o.value=i;o.textContent=c.sec;j.appendChild(o);}});
-  $('src').textContent=label+'・共 '+cues.length+' 步';
+  $('src').textContent=label+'・共 '+cues.length+' 步';$('src2').textContent=$('src').textContent;$('src').classList.toggle('warn',label.indexOf('⚠')>=0);
   [].forEach.call(document.querySelectorAll('#segBtns button'),function(b){b.disabled=false;});
   $('go').disabled=false;$('go').textContent='開始';loaded=true;
   try{var s=+sessionStorage.getItem('show-idx');if(s>0&&s<cues.length){var r=$('resume');r.dataset.i=s;r.textContent='從上次的位置繼續（第 '+(s+1)+' 步）';r.hidden=false;}}catch(e){}
