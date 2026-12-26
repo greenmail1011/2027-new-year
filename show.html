@@ -72,6 +72,13 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 /* 標題和旁白字幕同時出現時，標題往上讓 */
 #title{box-sizing:border-box}#stage:has(#subbox.on) #title{padding-bottom:36cqh}
 #title b{font-size:11cqh;letter-spacing:.08em}
+/* 開場標題：畫面保持明亮，標題放在紅底金框的門匾上（過年不用黑色襯底） */
+#title .plq{display:contents}
+#title.fest{background:none;justify-content:flex-end;padding-bottom:7cqh;text-shadow:none}
+#title.fest .plq{position:relative;display:flex;flex-direction:column;align-items:center;padding:3cqh 5cqw 2.8cqh;border-radius:1.6cqh;background:radial-gradient(ellipse at 50% 30%,#d3271b,#b01710 60%,#8f0f0b);border:.7cqh solid #f3c65a;box-shadow:inset 0 0 0 .9cqh #a5140e,inset 0 0 0 1.2cqh #f3c65a,0 1.6cqh 4cqh rgba(70,20,0,.55)}
+#title.fest b{font-size:9.4cqh;line-height:1.2;color:#ffe9a6;text-shadow:0 .35cqh 0 #7a0d08,0 0 2.4cqh rgba(255,214,110,.45)}
+#title.fest span{font-size:4.1cqh;margin-top:.8cqh;color:#ffdf94}
+body.festBg{background:#8f0f0b}
 #title span{font-size:5cqh;margin-top:2cqh}
 #subbox{position:absolute;left:0;right:0;bottom:0;padding:9cqh 5cqw 11cqh;background:linear-gradient(transparent,rgba(0,0,0,.82) 55%);text-align:center;color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
 #subbox.on{opacity:1}
@@ -263,7 +270,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <script>(function(){var u=document.querySelector('#mist u'),s='',r=Math.random;for(var i=0;i<70;i++){var z=(i%9===0?5+r()*3:1.6+r()*2.6).toFixed(1);var x=r()*96,y=r()*93,e=r()*7;if(i%2){x=i%4===1?e:96-e;}else{y=i%4===0?e:93-e;}s+='<b style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;width:'+z+'cqh;height:'+z+'cqh;animation-delay:-'+(r()*1.8).toFixed(2)+'s;animation-duration:'+(1.2+r()*1.4).toFixed(2)+'s"></b>';}u.innerHTML=s;})();</script>
   <div class="layer" id="prop"><img alt=""></div>
   <div class="layer" id="dark"></div>
-  <div class="layer" id="title"><b></b><span></span></div>
+  <div class="layer" id="title"><div class="plq"><b></b><span></span></div></div>
   <div class="layer" id="m2v"></div>
   <div class="layer" id="video"></div>
   <div id="subbox"><div id="who"></div><div id="line"></div><div id="tr"></div></div>
@@ -400,13 +407,13 @@ function finaleSVG(){
 
 var cam=document.getElementById('cam'), SC={};
 /* 寫實背景照片（約 1980 年風格）；讀不到照片時保留上面的插畫 */
-/* 門神影片：gvA＝發光、走出門板、走出鏡頭，剩空門（8 秒）；gvB＝M1 跳完後走回門板（5 秒，gvA 倒著播），播完門自動打開（CSS 兩扇門板） */
-var GV=['video/gate_walk.mp4?v=2','video/gate_back.mp4?v=2'],gvEl=null,gvIdx=-1,gvMode=null,gvOpened=false,GVBACK=5080;
+/* 門神影片：gvA＝發光、走出門板、走出鏡頭，剩空門（8 秒）；gvB＝M1 跳完後金光一閃、門神瞬間回到門板（2 秒），播完門自動打開（CSS 兩扇門板） */
+var GV=['video/gate_walk.mp4?v=2','video/gate_flash.mp4'],gvEl=null,gvIdx=-1,gvMode=null,gvOpened=false,GVBACK=2000;
 function gateVid(c,i){return '<video class="gv '+c+'" muted playsinline preload="none" src="'+GV[i]+'"></video>';}
 var GVP=GV.map(function(u,i){return PHOTOS.then(function(){return ORIG;}).then(function(){return fetch(u);}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
   GV[i]=URL.createObjectURL(b);var v=document.querySelector(i?'.gvB':'.gvA');if(v&&v!==gvEl)v.src=GV[i];});});
 /* ---------- 影像時間軸：影像和音樂條共用同一個時間 ----------
-   walk（第 3 步）：影片跟著 M0-2 的秒數；back（第 5 步）：0～5.08 秒門神走回門板，之後 5 秒開門 */
+   walk（第 3 步）：影片跟著 M0-2 的秒數；back（第 5 步）：0～2 秒金光一閃、門神回到門板，之後 5 秒開門 */
 var gvPaused=false,gvAt=0,gvPz=0,gvSnd=false,DOORD=5;
 function gateOpen(at,quiet){
   var g=SC.gate,b=document.querySelector('.gvB');at=Math.max(0,at||0);
@@ -560,7 +567,7 @@ function buildCues(md){
   }
   /* 笑點只做標記：笑聲由操作者按 L（大笑）或 K（輕笑）即時播放，不佔步數 */
   function laugh(v){var p=cues[cues.length-1];p.joke=v;p.note=(p.note?p.note+'\n':'')+(v==='laugh'?'😄 笑點：演員講完按 L':'🙂 小笑點：講完按 K');}
-  push({sec:'開場',title:'門神報喜・阿嬤辦桌迎金羊',sub:'2027 新春團拜｜吉「羊」如意',note:'開場等待畫面。按下一步：畫面全黑，無人機進場。'});
+  push({sec:'開場',fest:true,title:'門神報喜・阿嬤辦桌迎金羊',sub:'2027 新春團拜｜吉「羊」如意',note:'開場等待畫面。按下一步：畫面全黑，無人機進場。'});
   for(i=0;i<lines.length;i++){
     var ln=lines[i].trim(),m;
     if(!ln)continue;
@@ -570,7 +577,7 @@ function buildCues(md){
       if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';
         push({dark:true,music:'M0-1',note:'M0-1 起。全場熄燈，無人機從門口飛到舞台（約 1 分鐘）。飛到了再按下一步。\n換音樂：鍵盤 1＝A 版、2＝B 版。'});
         push({walk:true,music:'M0-2',note:'M0-2 起。畫面門神走出鏡頭（8 秒），接著真人門神走上台。就定位後按下一步。\n換音樂：鍵盤 1＝A 版、2＝B 版。'});
-        push({empty:true,note:'M1 起（前面加 8 拍）。主門神持兵器亮相、門神持大旗上場。整首跳完再按下一步（門神回門板、開門）。'});push({ret:true,empty:true,sfx:'door',note:'M1 跳完再按到這一步：門神走回門板上（5 秒），門自動打開。\n開門迎客：阿嬤出現在門中間。'});}
+        push({empty:true,note:'M1 起（前面加 8 拍）。主門神持兵器亮相、門神持大旗上場。整首跳完再按下一步（門神回門板、開門）。'});push({ret:true,empty:true,sfx:'door',note:'M1 跳完再按到這一步：金光一閃，門神瞬間回到門板上，門自動打開。\n開門迎客：阿嬤出現在門中間。'});}
       else if(h.indexOf('第二階段')===0){phase=2;sec='二、歡樂大掃除';}
       else if(h.indexOf('第三階段')===0){phase=3;sec='三、家庭話劇';}
       else if(h.indexOf('第四階段')===0){phase=4;sec='門神轉場';}
@@ -890,8 +897,8 @@ function render(forward){
   $('stage').classList.toggle('freeze',c.freeze);
   if(c.prop)$('prop').firstChild.src=PROP[c.prop];
   $('prop').classList.toggle('on',!!c.prop);
-  var t=$('title');t.classList.toggle('on',!!c.title);
-  if(c.title){t.children[0].textContent=c.title;t.children[1].textContent=c.sub||'';}
+  var t=$('title');t.classList.toggle('on',!!c.title);if(c.title)t.classList.toggle('fest',!!c.fest);document.body.classList.toggle('festBg',!!c.fest);
+  if(c.title){t.querySelector('b').textContent=c.title;t.querySelector('span').textContent=c.sub||'';}
   var sb=$('subbox');sb.classList.toggle('on',!!c.line&&!(c.nar&&noNar));
   if(c.line){$('who').textContent=whoLabel(c.who);$('line').textContent=c.line;$('tr').textContent=c.tr||'';['who','line','tr'].forEach(function(id){var e=$(id);e.classList.remove('rise');void e.offsetWidth;e.classList.add('rise');});}
   gateVideo(c);
@@ -1088,7 +1095,7 @@ $('gateB').onclick=function(){this.blur();gatePlay(true);};$('gateX').onclick=fu
 function goHome(){
   if(!running)return;
   var i=idx;stopNar();['laugh','chuckle'].forEach(function(k){VO[k].pause();});setMusic(null);showVideo(false);black(false);
-  running=false;gateVideo(cues[idx]);gvIdx=-1;m2Show();resumeAt=0;segGo=false;lockUntil=0;
+  running=false;gateVideo(cues[idx]);gvIdx=-1;m2Show();document.body.classList.remove('festBg');resumeAt=0;segGo=false;lockUntil=0;
   var b=$('resume');b.hidden=i<1;b.dataset.i=i;b.textContent='從剛才的位置繼續（第 '+(i+1)+' 步）';
   $('bar').classList.remove('hide');$('start').style.display='';$('start').scrollTop=0;
 }
