@@ -222,6 +222,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   #castBox:not([hidden]),#more{font-size:14px;margin-top:14px}#optBox{width:100%;font-size:14px;margin-top:12px}#castBtns,#optBtns{grid-template-columns:repeat(3,1fr);width:100%;gap:7px}#castBtns button,#optBtns button{font-size:14px;min-height:38px;padding:5px 9px}#castBtns button small{display:none}
   #more{width:100%}#panel{position:static;transform:none;width:100%;max-height:none;margin-top:10px;padding:14px}
 }
+.mir #bar,.mir #links,.mir #stat,.mir #bM2,.mir #resume{display:none!important}.mir #segBtns button{opacity:1!important}
+.mirV{position:absolute;inset:0;background:#000 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center}.mirV b{background:rgba(0,0,0,.82);color:#fff;font-size:4cqh;padding:1.2cqh 3cqw;border-radius:1.5cqh;margin-bottom:5cqh}
 /* ---------- 首頁精簡：開關全收進「設定」 ---------- */
 #start{--u:min(1vw,1.72vh)}
 #links{display:flex;align-items:center;gap:calc(var(--u)*2.4);margin-top:calc(var(--u)*2.4);font-size:calc(var(--u)*1.45)}
@@ -300,6 +302,9 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <button id="bFull">全螢幕</button>
 </div>
 
+<script>/* 鏡像模式（show.html?mirror=1）：放在提示視窗裡的觀眾畫面。跟著投影視窗走，沒有聲音、不下載音樂、不讀資料庫 */
+var MAIN=null;try{if(/[?&]mirror=1/.test(location.search)&&parent!==window&&parent.opener&&parent.opener.cues)MAIN=parent.opener;}catch(e){}
+if(MAIN){document.documentElement.classList.add('mir');window.fetch=function(){return new Promise(function(){});};}</script>
 <script>/* 首頁封面優先：載好（最多等 4 秒）才開始下載音樂、影片與場景圖 */
 var COVER=new Promise(function(ok){var m=new Image();m.onload=m.onerror=ok;m.src='bg/cover.webp';setTimeout(ok,4000);});
 var photoN=0,photoGo,PHOTOS=new Promise(function(ok){photoGo=ok;setTimeout(ok,20000);});function photoOk(){if(++photoN===4)photoGo();}</script>
@@ -399,7 +404,7 @@ function gateVideo(c){
   var go=function(){
     if(gvEl!==v)return;
     var on=function(){if(gvEl===v){v.classList.add('show');if(v===b)a.classList.remove('show');}};
-    if(back){v.onseeked=on;v.currentTime=Math.max(0,v.duration-.05);}
+    if(back&&v===a){v.onseeked=on;v.currentTime=Math.max(0,v.duration-.05);}
     else{v.onplaying=on;v.currentTime=0;v.play().catch(function(){});}
   };
   if(v.readyState>=1)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.preload='auto';}
@@ -849,20 +854,21 @@ function black(v){$('black').classList.toggle('on',v);$('bBlack').setAttribute('
 /* ---------- 提示視窗：給視聽室操作的人看，觀眾的投影畫面不會出現 ----------
    和投影頁同一台電腦、兩個視窗：投影視窗拖到投影機，提示視窗留在自己的螢幕（電腦要設「延伸」，不能用「鏡像」） */
 var opW=null,opT0=0;
-var OPCSS='*{box-sizing:border-box;margin:0}body{background:#15110f;color:#f6ead6;font:18px/1.5 "PingFang TC","Microsoft JhengHei",sans-serif;height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:18px 24px;gap:14px;overflow:hidden}'
- +'#top{display:flex;gap:26px;align-items:baseline;font-size:20px;color:#cdbda6}#top b{font-size:34px;color:#fff;font-variant-numeric:tabular-nums}#clock{margin-left:auto;font-variant-numeric:tabular-nums}'
- +'#mid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;min-height:0}.card{background:#241c18;border-radius:14px;padding:20px 24px;overflow:auto;min-height:0}h2{font-size:17px;font-weight:600;color:#cdbda6;margin-bottom:8px}'
- +'#who{display:inline-block;background:#ffd36b;color:#3a1a10;font-weight:700;border-radius:8px;padding:2px 14px;font-size:22px}#who:empty{display:none}#line{font-size:clamp(28px,3.6vw,46px);font-weight:700;line-height:1.35;margin:10px 0 14px}#note{white-space:pre-line;color:#dccbb2;font-size:19px}'
- +'#joke{display:none;margin:0 0 14px;background:#ffd36b;color:#3a1a10;font-size:26px;font-weight:800;border-radius:10px;padding:10px 18px}#joke.on{display:block}#joke.soon{background:none;border:2px solid #ffd36b;color:#ffd36b;font-size:19px;font-weight:600}'
- +'#next p{padding:10px 0;border-top:1px solid #42352d;font-size:20px;color:#cdbda6}#next p:first-of-type{border:0;font-size:25px;color:#fff;font-weight:600}#next small{display:block;font-size:15px;color:#ffd36b;font-weight:400}'
- +'#btn{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,select{font:inherit;font-size:19px;color:#fff;background:#3a2e27;border:1px solid #5d4a3e;border-radius:10px;padding:12px 18px;cursor:pointer}button:hover{background:#54423a}#nx{background:#cf3a26;border-color:#cf3a26;font-size:23px;padding:12px 40px;font-weight:700}#nx:hover{background:#e24a34}.on2{background:#ffd36b!important;color:#3a1a10!important}#tip{flex-basis:100%;font-size:15px;color:#a8978a}';
+var OPCSS='*{box-sizing:border-box;margin:0}body{background:#15110f;color:#f6ead6;font:18px/1.5 "PingFang TC","Microsoft JhengHei",sans-serif;height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px;gap:12px;overflow:hidden}'
+ +'#top{display:flex;gap:24px;align-items:baseline;font-size:19px;color:#cdbda6}#top b{font-size:30px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}#clock{margin-left:auto;font-variant-numeric:tabular-nums}'
+ +'#mid{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,27vw,420px);gap:16px;min-height:0}#scr{container-type:size;display:flex;align-items:center;justify-content:center;min-height:0}#mir{width:min(100cqw,177.78cqh);aspect-ratio:16/9;border:0;background:#000;pointer-events:none}'
+ +'#side{overflow:auto;min-height:0}h2{font-size:16px;font-weight:600;color:#ffd36b;margin:0 0 4px}#note{white-space:pre-line;color:#f6ead6;font-size:18px;margin-bottom:16px}'
+ +'#joke{display:none;margin:0 0 14px;background:#ffd36b;color:#3a1a10;font-size:23px;line-height:1.35;font-weight:800;border-radius:10px;padding:10px 14px}#joke.on{display:block}#joke.soon{background:none;border:2px solid #ffd36b;color:#ffd36b;font-size:18px;font-weight:600}'
+ +'#next p{padding:8px 0;border-top:1px solid #42352d;font-size:17px;color:#cdbda6}#next p:first-of-type{border:0;padding-top:0;font-size:21px;line-height:1.4;color:#fff;font-weight:600}#next small{display:block;font-size:14px;color:#ffd36b;font-weight:400}'
+ +'#btn{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,select{font:inherit;color:#fff;background:#3a2e27;border:1px solid #5d4a3e;border-radius:10px;padding:10px 16px;cursor:pointer}button:hover{background:#54423a}#nx{background:#cf3a26;border-color:#cf3a26;font-size:21px;padding:10px 36px;font-weight:700}#nx:hover{background:#e24a34}.on2{background:#ffd36b!important;color:#3a1a10!important}#tip{font-size:15px;color:#a8978a}';
 function opSay(c){return c.line?{w:c.nar?'旁白':whoReal(c.who),t:c.line}:{w:'',t:c.title?'畫面：'+c.title:c.video?'播放《好運樣樣來》帶動影片':(c.note||'').replace(/\*\*/g,'').split('\n')[0]||'換畫面'};}
 function whoReal(w){return (w||'').split('、').map(function(n){return ACTORS[n]?n+'（'+ACTORS[n]+'）':n;}).join('、');}
 function opOpen(){
   if(opW&&!opW.closed){opW.focus();return;}
-  opW=window.open('','show-op','popup,width=1100,height=720');
+  opW=window.open('','show-op','popup,width=1280,height=760');
   if(!opW){alert('瀏覽器擋住了提示視窗。請按網址列右邊的彈出視窗圖示，選「一律允許」，再按一次。');return;}
-  var d=opW.document;d.open();d.write('<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>提示視窗（觀眾看不到）</title><style>'+OPCSS+'</style></head><body><div id="top"><b id="n"></b><span id="sec"></span><span id="mus"></span><span id="clock"></span></div><div id="mid"><div class="card"><h2>現在</h2><div id="joke"></div><span id="who"></span><p id="line"></p><p id="note"></p></div><div class="card"><h2>接下來</h2><div id="next"></div></div></div><div id="btn"><button id="pv">◀ 上一步</button><button id="nx">下一步 ▶</button><button id="lg">大笑 L</button><button id="ck">輕笑 K</button><button id="ps">暫停 P</button><button id="bk">黑幕 B</button><select id="jp"></select><span id="tip"></span></div></body></html>');d.close();
+  var d=opW.document;d.open();d.write('<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>提示視窗（觀眾看不到）</title><style>'+OPCSS+'</style></head><body><div id="top"><b id="n"></b><span id="sec"></span><span id="mus"></span><span id="clock"></span></div><div id="mid"><div id="scr"><iframe id="mir" tabindex="-1" title="觀眾畫面"></iframe></div><div id="side"><div id="joke"></div><h2 id="nh">現在要注意</h2><p id="note"></p><h2 id="xh">接下來</h2><div id="next"></div></div></div><div id="btn"><button id="pv">◀ 上一步</button><button id="nx">下一步 ▶</button><button id="lg">大笑 L</button><button id="ck">輕笑 K</button><button id="ps">暫停 P</button><button id="bk">黑幕 B</button><select id="jp"></select><span id="tip"></span></div></body></html>');d.close();
+  d.getElementById('mir').src=new URL('show.html?mirror=1',location.href).href;
   var B=function(id,f){d.getElementById(id).onclick=function(){this.blur();f();opDraw();};};
   B('pv',function(){step(-1);});B('nx',function(){if($('gateBox').classList.contains('on'))gatePlay(false);else if(running)step(1);else if(!$('go').disabled)$('go').click();});B('lg',function(){playLaugh('laugh');});B('ck',function(){playLaugh('chuckle');});B('ps',function(){if(running)togglePause();});B('bk',function(){if(running)black(!$('black').classList.contains('on'));});
   d.getElementById('jp').onchange=function(){if(running){$('jump').value=this.value;$('jump').onchange();}this.blur();opDraw();};
@@ -878,9 +884,9 @@ function opDraw(){
   T('nx',running?'下一步 ▶':'開始 ▶');
   T('tip',document.fullscreenElement||document.webkitFullscreenElement?'→ 下一步　← 上一步':'投影視窗還沒全螢幕：點它一下，按 F');
   g('bk').classList.toggle('on2',$('black').classList.contains('on'));g('ps').classList.toggle('on2',paused||ytState===2&&!!document.querySelector('#video iframe'));
-  if(!running){T('n','還沒開始');T('sec','');T('mus','');T('who','');T('line','按「開始」');T('note','先把投影視窗拖到投影機的螢幕，點它一下按 F 全螢幕，再回到這裡操作。');g('joke').className='';g('next').textContent='';return;}
+  if(!running){T('n','還沒開始');T('sec','');T('mus','');T('note','先把投影視窗拖到投影機的螢幕，點它一下按 F 全螢幕，再回到這裡操作。');g('joke').className='';g('nh').hidden=false;g('xh').hidden=true;g('next').textContent='';g('next').dataset.k='';return;}
   T('n',(idx+1)+' / '+cues.length);T('sec',c.sec||'');T('mus',cur?'♪ '+cur+(paused?'（暫停）':''):'');
-  var s=opSay(c);T('who',s.w);T('line',s.t);T('note',(c.note||'').replace(/\*\*/g,''));
+  var nt=(c.note||'').replace(/\*\*/g,'').split('\n').filter(function(x){return x.indexOf('笑點：')<0;}).join('\n');T('note',nt);g('nh').hidden=!nt;g('xh').hidden=false;
   var nx=cues[idx+1],J={laugh:'按 L 大笑',chuckle:'按 K 輕笑'};
   g('joke').className=c.joke?'on':nx&&nx.joke?'on soon':'';T('joke',c.joke?'😄 笑點：唸完這句，'+J[c.joke]:nx&&nx.joke?'下一步有笑點，準備'+J[nx.joke]:'');
   var key=idx+'/'+cues.length;if(g('next').dataset.k!==key){g('next').dataset.k=key;g('next').textContent='';
@@ -1000,7 +1006,24 @@ $('go').onclick=function(e){
     if(!opT0)opT0=Date.now();render(segGo);poke();
   },250);
 };
-(async function(){
+if(MAIN)(function(){
+  setMusic=playNar=playCast=stopNar=function(){};
+  var pic=function(v,id,t){if(v.dataset.id===id)return;v.dataset.id=id;v.innerHTML=id?'<div class="mirV" style="background-image:url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)"><b></b></div>':'';if(id)v.querySelector('b').textContent=t;v.classList.toggle('on',!!id);};
+  showVideo=function(k){pic($('video'),k?YT_DANCE:'','觀眾正在看：好運樣樣來 影片');};
+  m2Show=function(){pic($('m2v'),running&&cues[idx].scene==='living'&&OPT.m2?YT_CLEAN:'','觀眾正在看：大掃除 動作影片');};
+  var key='',opt='';
+  setInterval(function(){
+    var M=MAIN;try{if(!M||M.closed||!M.cues.length||photoN<4)return;}catch(e){return;}
+    var o=JSON.stringify(M.OPT)+M.noNar,k=M.running+'/'+M.idx+'/'+M.cues.length;
+    M.GV.forEach(function(u,i){var v=document.querySelector(i?'.gvB':'.gvA');if(u!==GV[i]&&v&&v!==gvEl){GV[i]=u;v.src=u;}});
+    if(o!==opt){opt=o;OPT=JSON.parse(JSON.stringify(M.OPT));noNar=M.noNar;cues=M.cues;running=M.running;idx=M.idx;optShow();key='';}
+    if(k!==key){key=k;cues=M.cues;idx=M.idx;running=M.running;$('start').style.display=running?'none':'';if(running)render(false);else{gateVideo(cues[idx]);gvIdx=-1;}}
+    $('go').textContent=M.$('go').textContent;$('go').disabled=false;
+    $('black').classList.toggle('on',M.$('black').classList.contains('on'));
+    var gb=M.$('gateBox').classList.contains('on');if(!running)pic($('video'),gb?YT_GATE:'','觀眾正在看：門神表演影片');$('start').style.visibility=gb?'hidden':'';
+  },80);
+})();
+else (async function(){
   setTimeout(fallback,7000);
   try{
     var B='https://www.gstatic.com/firebasejs/12.19.0/';
