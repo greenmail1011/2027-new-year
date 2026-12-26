@@ -58,6 +58,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 .open .leafL{transform:rotateY(80deg);filter:brightness(.6)}
 .open .leafR{transform:rotateY(-80deg);filter:brightness(.6)}
 .empty .gatebox,.empty .leaf{background-image:var(--gateE)}
+.scene.nt,.scene.nt *{transition:none!important}
 #dark{background:#000;opacity:0;transition:opacity .9s;pointer-events:none}#dark.on{opacity:1}
 .open .gatebox{transform:translate(-50%,-50%) scale(1.05)}
 .gv{position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);object-fit:cover;opacity:0;pointer-events:none}
@@ -400,16 +401,63 @@ function finaleSVG(){
 var cam=document.getElementById('cam'), SC={};
 /* 寫實背景照片（約 1980 年風格）；讀不到照片時保留上面的插畫 */
 /* 門神影片：gvA＝發光、走出門板、走出鏡頭，剩空門（8 秒）；gvB＝M1 跳完後走回門板（5 秒，gvA 倒著播），播完門自動打開（CSS 兩扇門板） */
-var GV=['video/gate_walk.mp4','video/gate_back.mp4'],gvEl=null,gvIdx=-1,gvMode=null,gvOpened=false,GVBACK=5080;
+var GV=['video/gate_walk.mp4?v=2','video/gate_back.mp4?v=2'],gvEl=null,gvIdx=-1,gvMode=null,gvOpened=false,GVBACK=5080;
 function gateVid(c,i){return '<video class="gv '+c+'" muted playsinline preload="none" src="'+GV[i]+'"></video>';}
 var GVP=GV.map(function(u,i){return PHOTOS.then(function(){return ORIG;}).then(function(){return fetch(u);}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
   GV[i]=URL.createObjectURL(b);var v=document.querySelector(i?'.gvB':'.gvA');if(v&&v!==gvEl)v.src=GV[i];});});
-function gateOpen(){var b=document.querySelector('.gvB');gvOpened=true;SC.gate.classList.remove('empty');if(b)b.classList.remove('show');void SC.gate.offsetWidth;SC.gate.classList.add('open');}
+/* ---------- 影像時間軸：影像和音樂條共用同一個時間 ----------
+   walk（第 3 步）：影片跟著 M0-2 的秒數；back（第 5 步）：0～5.08 秒門神走回門板，之後 5 秒開門 */
+var gvPaused=false,gvAt=0,gvPz=0,gvSnd=false,DOORD=5;
+function gateOpen(at,quiet){
+  var g=SC.gate,b=document.querySelector('.gvB');at=Math.max(0,at||0);
+  g.classList.add('nt');g.classList.remove('open','empty');void g.offsetWidth;g.classList.remove('nt');void g.offsetWidth;
+  if(b){b.pause();b.classList.remove('show');}
+  g.classList.add('open');gvOpened=true;gvAt=Date.now()-at*1000;gvPz=at;
+  g.getAnimations({subtree:true}).forEach(function(x){try{if(at>=DOORD)x.finish();else{x.currentTime=at*1000;if(gvPaused)x.pause();}}catch(e){}});
+  if(!MAIN&&gvSnd&&!quiet&&at<DOORD){try{doorAu.currentTime=at;}catch(e){}if(!gvPaused)doorAu.play().catch(function(){});
+    var k=cur;if(k){fade(k,level(k)*.3,200);setTimeout(function(){if(cur===k)fade(k,level(k),800);},(DOORD-at)*1000+400);}}
+}
+function gvT(){var b=document.querySelector('.gvB');return gvOpened?GVBACK/1000+Math.min(DOORD,gvPaused?gvPz:(Date.now()-gvAt)/1000):b?b.currentTime:0;}
+function gvSeek(t,quiet){
+  var g=SC.gate,b=document.querySelector('.gvB'),L=GVBACK/1000;if(gvMode!=='back'||!b||b.readyState<1)return;
+  if(t>=L-.03){gateOpen(t-L,quiet);return;}
+  if(!MAIN)doorAu.pause();
+  g.classList.add('nt');g.classList.remove('open');g.classList.add('empty');void g.offsetWidth;g.classList.remove('nt');
+  gvOpened=false;gvEl=b;b.classList.add('show');b.currentTime=t;if(gvPaused)b.pause();else b.play().catch(function(){});
+}
+function gvPause(p){
+  if(p===gvPaused)return;var b=document.querySelector('.gvB');if(p)gvPz=(Date.now()-gvAt)/1000;else gvAt=Date.now()-gvPz*1000;gvPaused=p;
+  if(gvOpened){SC.gate.getAnimations({subtree:true}).forEach(function(x){p?x.pause():x.play();});if(!MAIN&&gvSnd){if(p)doorAu.pause();else if(gvPz<DOORD)doorAu.play().catch(function(){});}}
+  else if(b){p?b.pause():b.play().catch(function(){});}
+}
+/* 目前影像該在第幾秒；音樂還沒真的開始播就回 null，讓影片自己走 */
+function gvClock(){
+  if(!running)return null;
+  if(gvMode==='back')return {m:'back',t:gvT(),p:gvPaused};
+  if(gvMode!=='walk'||!cur||cur.indexOf('M0-2')!==0)return null;
+  var a=AU[cur];if(a.readyState<2||(a.paused&&!paused&&!a.ended))return null;
+  return {m:'walk',t:a.ended?a.duration:a.currentTime,p:a.paused};
+}
+function gvTick(force){
+  if(!force&&(skDrag||opDrag))return;
+  var k=null;try{k=MAIN?MAIN.gvClock():gvClock();}catch(e){}if(!k||k.m!==gvMode)return;
+  if(k.m==='back'){if(MAIN){if(Math.abs(gvT()-k.t)>.35)gvSeek(k.t);gvPause(k.p);}return;}
+  var v=document.querySelector('.gvA');if(!v||v.readyState<1||v.seeking)return;
+  if(k.t>=v.duration-.05){if(v.currentTime<v.duration-.15)v.currentTime=v.duration-.04;v.pause();v.classList.add('show');return;}
+  if(Math.abs(v.currentTime-k.t)>.3)v.currentTime=k.t;
+  if(k.p){if(!v.paused)v.pause();}else if(v.paused)v.play().catch(function(){});
+  if(v.readyState>=2&&v.currentTime>0)v.classList.add('show');
+}
+/* 拖的時候畫面先跟著動（音樂放開才跳） */
+function gvPrev(t){
+  if(gvMode==='back'){gvSeek(t,true);return;}
+  var v=document.querySelector('.gvA');if(gvMode==='walk'&&v&&v.readyState>=1){v.pause();v.currentTime=Math.min(t,v.duration-.04);v.classList.add('show');}
+}
 function gateVideo(c){
   var a=document.querySelector('.gvA'),b=document.querySelector('.gvB');if(!a)return;
   var m=!running||c.scene!=='gate'?null:c.walk?'walk':c.ret?'back':c.empty?'end':null,prev=gvMode;gvIdx=idx;
-  if(m===prev){if(m==='back'&&gvOpened)gateOpen();return;}
-  gvMode=m;gvOpened=false;
+  if(m===prev){if(m==='back'&&gvOpened)gateOpen(gvT()-GVBACK/1000,true);return;}
+  gvMode=m;gvOpened=false;gvPaused=false;if(prev==='back'&&!MAIN){gvSnd=false;doorAu.pause();}
   if(m==='end'&&prev==='walk'&&a.classList.contains('show'))return; /* 還沒走完就讓它走完 */
   [a,b].forEach(function(x){x.pause();if(!(m==='back'&&x===a))x.classList.remove('show');});
   gvEl=null;if(m!=='walk'&&m!=='back'){return;}
@@ -700,8 +748,8 @@ function setMusic(k){
   if(k){var a=AU[k];clearInterval(fades[k]);a.currentTime=0;var soft=k==='B2'||k==='B3'||k==='B4';G[k].gain.value=soft?0:level(k);a.play().catch(function(){});if(soft)fade(k,level(k),2500);}
   pauseBtn();
 }
-function pauseBtn(){document.getElementById('bPause').textContent=paused?'▶\uFE0E 音樂':'⏸\uFE0E 音樂';}
-function togglePause(){if(m2own){m2Cmd(m2y&&m2y.st===2?'playVideo':'pauseVideo');return;}var mv=document.querySelector('#video video');if(mv){mv.paused?mv.play():mv.pause();return;}if(document.querySelector('#video iframe,#gateBox iframe')){ytCmd({event:'command',func:ytState===2?'playVideo':'pauseVideo',args:[]});return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
+function pauseBtn(){document.getElementById('bPause').textContent=paused||gvPaused&&gvMode==='back'?'▶\uFE0E 音樂':'⏸\uFE0E 音樂';}
+function togglePause(){if(gvMode==='back'){gvPause(!gvPaused);if(cur&&!AU[cur].ended){paused=gvPaused;paused?AU[cur].pause():AU[cur].play().catch(function(){});}pauseBtn();return;}if(m2own){m2Cmd(m2y&&m2y.st===2?'playVideo':'pauseVideo');return;}var mv=document.querySelector('#video video');if(mv){mv.paused?mv.play():mv.pause();return;}if(document.querySelector('#video iframe,#gateBox iframe')){ytCmd({event:'command',func:ytState===2?'playVideo':'pauseVideo',args:[]});return;}if(!cur)return;paused=!paused;paused?AU[cur].pause():AU[cur].play();pauseBtn();}
 function tone(freq,t,dur,gain,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(gain,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+dur);o.connect(g).connect(OUT);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+dur);}
 function noise(t,dur,gain,hp){var n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);var s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=gain;s.connect(f).connect(g).connect(OUT);s.start(AC.currentTime+t);}
 var SFX={
@@ -711,7 +759,7 @@ var SFX={
   chime:function(){SFX.gong();},
   /* 木門打開；這 2.6 秒把配樂壓低，才聽得到 */
   door:function(){
-    var at=cues[idx],wait=at.ret?GVBACK:0;
+    var at=cues[idx],wait=0;if(at.ret){gvSnd=true;return;} /* 門神回門板那步：開門聲跟著影像時間軸，見 gateOpen */
     setTimeout(function(){if(cues[idx]===at){doorAu.currentTime=0;doorAu.play().catch(function(){});}},wait);
     var k=cur;if(!k)return;setTimeout(function(){if(cur===k&&cues[idx]===at)fade(k,level(k)*.3,200);},wait);
     setTimeout(function(){if(cur===k)fade(k,level(k),800);},wait+5400);
@@ -913,7 +961,7 @@ function opDraw(){
   skDraw(g('sk'),g('skn'),g('skr'),g('skt'),opDrag);
   T('nx',running?'下一步 ▶':'開始 ▶');
   T('tip',document.fullscreenElement||document.webkitFullscreenElement?'→ 下一步　← 上一步':'投影視窗還沒全螢幕：點它一下，按 F');
-  g('bk').classList.toggle('on2',$('black').classList.contains('on'));g('ps').classList.toggle('on2',paused||ytState===2&&!!document.querySelector('#video iframe'));
+  g('bk').classList.toggle('on2',$('black').classList.contains('on'));g('ps').classList.toggle('on2',paused||gvPaused&&gvMode==='back'||ytState===2&&!!document.querySelector('#video iframe'));
   var ak=abKey();['A','B'].forEach(function(v){var e=g(v==='A'?'opA':'opBv');e.style.display=ak?'':'none';e.classList.toggle('on2',!!ak&&AB[ak]===v);});
   if(!running){T('n','還沒開始');T('sec','');T('mus','');T('note','先把投影視窗拖到投影機的螢幕，點它一下按 F 全螢幕，再回到這裡操作。');g('joke').className='';g('nh').hidden=false;g('xh').hidden=true;g('next').textContent='';g('next').dataset.k='';return;}
   T('n',(idx+1)+' / '+cues.length);T('sec',c.sec||'');T('mus',cur?'♪ '+cur+(paused?'（暫停）':''):'');
@@ -933,14 +981,16 @@ function skNow(){
   var mv=document.querySelector('#video video'),y=document.querySelector('#video iframe');
   if(mv)return mv.duration?{n:'M6 好運樣樣來',t:mv.currentTime,d:mv.duration,go:function(t){mv.currentTime=t;if(mv.ended)mv.play();}}:null;
   if(y)return ytD?{n:'M6 好運樣樣來',t:Math.min(ytD,ytT+(ytState===1?(Date.now()-ytA)/1000:0)),d:ytD,go:function(t){ytT=t;ytA=Date.now();ytCmd({event:'command',func:'seekTo',args:[t,true]});}}:null;
+  if(gvMode==='back')return {n:'門神回門板、開門',t:gvT(),d:GVBACK/1000+DOORD,go:function(t){gvSnd=true;gvSeek(t);}};
   if(!cur||cur.charAt(0)!=='M'||m2own)return null;
   var a=AU[cur];if(!isFinite(a.duration)||!a.duration)return null;
-  return {n:SKN[cur]||cur,t:a.currentTime,d:a.duration,go:function(t){a.currentTime=Math.min(t,a.duration-.2);if(!paused&&a.paused)a.play().catch(function(){});}};
+  return {n:SKN[cur]||cur,t:a.currentTime,d:a.duration,go:function(t){a.currentTime=Math.min(t,a.duration-.2);if(!paused&&a.paused)a.play().catch(function(){});a.addEventListener('seeked',function(){gvTick(true);},{once:true});}};
 }
+setInterval(gvTick,150);
 function mmss(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
 function skDraw(row,name,bar,out,drag){var k=skNow();row.hidden=!k;if(!k||drag)return;if(name.textContent!==k.n)name.textContent=k.n;bar.value=Math.round(k.t/k.d*1000);out.textContent=mmss(k.t)+' / '+mmss(k.d);}
 /* 拖的時候只換時間數字，放開才跳過去 */
-function skBind(bar,out,set){bar.oninput=function(){set(true);var k=skNow();if(k)out.textContent=mmss(bar.value/1000*k.d)+' / '+mmss(k.d);};bar.onchange=function(){var k=skNow();if(k)k.go(bar.value/1000*k.d);set(false);bar.blur();};}
+function skBind(bar,out,set){bar.oninput=function(){set(true);var k=skNow();if(k){out.textContent=mmss(bar.value/1000*k.d)+' / '+mmss(k.d);gvPrev(bar.value/1000*k.d);}};bar.onchange=function(){var k=skNow();if(k)k.go(bar.value/1000*k.d);set(false);bar.blur();};}
 skBind($('skR'),$('skT'),function(v){skDrag=v;if(v)poke();});
 if(!MAIN)setInterval(function(){skDraw($('seekRow'),$('skN'),$('skR'),$('skT'),skDrag);},250);
 /* 電腦：開提示視窗；手機：提示顯示在按鈕下方 */
