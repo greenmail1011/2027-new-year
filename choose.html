@@ -4,22 +4,62 @@
 <meta name="robots" content="noindex">
 <title>音樂請你選｜無人機進場・門神出場</title>
 <meta property="og:title" content="音樂請你選：無人機進場・門神出場">
-<meta property="og:description" content="各有 A、B 兩版，聽完回覆你喜歡的版本">
+<meta property="og:description" content="各有 A、B 兩版，聽完直接在網頁投票">
 <style>
 body{margin:0;background:#8e1212;color:#fff6dd;font-family:system-ui,"Noto Sans TC",sans-serif;padding:20px 14px 40px}
 main{max-width:520px;margin:auto}h1{color:#ffd873;font-size:26px;text-align:center;margin:6px 0}
 p{text-align:center;margin:6px 0 18px;line-height:1.6}h2{color:#ffd873;font-size:21px;margin:26px 0 8px}
 div.c{background:#fff6dd;color:#5a0d0d;border-radius:14px;padding:12px 14px;margin-bottom:12px}
 b{display:block;font-size:20px;margin-bottom:8px}audio{width:100%}
+.v{display:flex;gap:10px;margin-top:2px}.v button{flex:1;font:700 19px inherit;font-family:inherit;padding:12px 0;border-radius:12px;border:2px solid #ffd873;background:transparent;color:#fff6dd}
+.v button.on{background:#ffd873;color:#5a0d0d}.v button.on::before{content:"✓ "}
+input{box-sizing:border-box;width:100%;font-size:19px;padding:12px;border-radius:12px;border:0;margin:0 0 10px}
+#send{width:100%;font-size:21px;font-weight:700;padding:14px;border-radius:12px;border:0;background:#ffd873;color:#5a0d0d}
+#send:disabled{opacity:.5}#msg{min-height:1.6em;margin:10px 0 0}
+#res .c b{margin-bottom:4px}#res ul{list-style:none;margin:8px 0 0;padding:0}#res li{padding:6px 0;border-top:1px solid #e5cf9a}
 </style></head><body><main>
 <h1>音樂請你選</h1>
-<p>2027 新春團拜開場<br>兩段音樂各有 A、B，聽完在 LINE 回覆，例如「無人機 A、門神 B」</p>
+<p>2027 新春團拜開場<br>兩段音樂各有 A、B，聽完在下面投票</p>
 <h2>① 無人機進場（約 1 分鐘）</h2>
 <div class="c"><b>A 版</b><audio controls preload="metadata" src="listen/M0-1_A.m4a"></audio></div>
 <div class="c"><b>B 版</b><audio controls preload="metadata" src="listen/M0-1_B.m4a"></audio></div>
+<div class="v" data-k="drone"><button type="button" data-v="A">投 A 版</button><button type="button" data-v="B">投 B 版</button></div>
 <h2>② 門神出場（約 30 秒）</h2>
 <div class="c"><b>A 版</b><audio controls preload="metadata" src="listen/M0-2_A.m4a"></audio></div>
 <div class="c"><b>B 版</b><audio controls preload="metadata" src="listen/M0-2_B.m4a"></audio></div>
+<div class="v" data-k="door"><button type="button" data-v="A">投 A 版</button><button type="button" data-v="B">投 B 版</button></div>
+<h2>③ 送出投票</h2>
+<input id="nm" maxlength="12" placeholder="請填你的姓名" autocomplete="name">
+<button id="send" type="button" disabled>送出</button>
+<p id="msg">連線中…</p>
+<div id="res"><h2>目前票數</h2><div class="c"><b id="t1">—</b><b id="t2">—</b><ul id="list"></ul></div></div>
 </main><script>
 document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(a=>a!==e.target&&a.pause()),true);
+</script><script type="module">
+const $=id=>document.getElementById(id),pick={},HIDE='系統測試';
+const say=t=>$('msg').textContent=t;
+document.querySelectorAll('.v button').forEach(b=>b.onclick=()=>{const g=b.parentNode;pick[g.dataset.k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});
+try{
+  const B='https://www.gstatic.com/firebasejs/12.19.0/';
+  const [A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
+  const db=F.getFirestore(A.initializeApp({apiKey:'AIzaSyC92LrFKqAp8nRAmNmH6uWNE1nWUNUkBBs',authDomain:'rehearsal-2027.firebaseapp.com',projectId:'rehearsal-2027',appId:'1:835466650574:web:71aaa7357ef97829fc419f'}));
+  const col=F.collection(db,'musicVote');
+  F.onSnapshot(col,s=>{
+    const rows=s.docs.map(d=>d.data()).filter(x=>x.name!==HIDE),n=(k,v)=>rows.filter(x=>x[k]===v).length;
+    $('t1').textContent=`無人機　A ${n('drone','A')} 票・B ${n('drone','B')} 票`;
+    $('t2').textContent=`門神　　A ${n('door','A')} 票・B ${n('door','B')} 票`;
+    $('list').replaceChildren(...rows.map(x=>{const li=document.createElement('li');li.textContent=`${x.name}：無人機 ${x.drone}、門神 ${x.door}`;return li;}));
+  },()=>say('票數讀取失敗，請重新整理'));
+  $('send').disabled=false;say('同一個姓名再投一次，會改成新的選擇');
+  $('send').onclick=async()=>{
+    const name=$('nm').value.trim();
+    if(!pick.drone||!pick.door)return say('無人機和門神都要選 A 或 B');
+    if(!name)return say('請填姓名');
+    const id='p'+[...new TextEncoder().encode(name)].map(x=>x.toString(16).padStart(2,'0')).join('');
+    $('send').disabled=true;say('送出中…');
+    try{await F.setDoc(F.doc(col,id),{name,drone:pick.drone,door:pick.door,updatedAt:F.serverTimestamp()});say('✅ 已收到，謝謝！');}
+    catch(e){say('送出失敗，請稍後再試');}
+    $('send').disabled=false;
+  };
+}catch(e){say('投票功能載入失敗，請重新整理，或在 LINE 回覆你的選擇');}
 </script></body></html>
