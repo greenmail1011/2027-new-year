@@ -74,8 +74,9 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 #title b{font-size:11cqh;letter-spacing:.08em}
 /* 開場標題：畫面保持明亮，標題放在紅底金框的門匾上（過年不用黑色襯底） */
 #title .plq{display:contents}
-#title.fest{background:radial-gradient(ellipse 72% 27% at center,rgba(160,16,8,.92) 40%,rgba(160,16,8,.6) 70%,rgba(160,16,8,0) 100%);text-shadow:0 .4cqh 1.6cqh #6e0a05}
-#title.fest b{color:#ffe9a6}#title.fest span{color:#ffdf94}
+#title.fest{background:none;text-shadow:0 .5cqh .9cqh rgba(40,5,0,.55)}
+#title.fest b,#title.fest span{paint-order:stroke fill;-webkit-text-stroke:1.5cqh #7d0b06;color:#ffe9a6}
+#title.fest span{-webkit-text-stroke-width:1.3cqh;color:#fff3c9;font-weight:700}
 body.festBg{background:#8f0f0b}
 #title span{font-size:5cqh;margin-top:2cqh}
 #subbox{position:absolute;left:0;right:0;bottom:0;padding:9cqh 5cqw 11cqh;background:linear-gradient(transparent,rgba(0,0,0,.82) 55%);text-align:center;color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
