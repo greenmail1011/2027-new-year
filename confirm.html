@@ -261,7 +261,7 @@ function render(){
   // 預定排練日確認進度
   (function(){var rs=$('rehstat');rs.textContent='';var ks=Object.keys(REH).sort();
     var ok=[],part=[],zero=[];
-    core.forEach(function(p){var a=ans(p),miss=ks.filter(function(k){return !a[k];});
+    core.forEach(function(p){var a=ans(p),miss=ks.filter(function(k){return a[k]!=='y'&&a[k]!=='n';});
       if(!miss.length)ok.push(p);else if(miss.length===ks.length)zero.push({p:p,miss:miss});else part.push({p:p,miss:miss});});
     var md=function(k){return (+k.slice(5,7))+'/'+(+k.slice(8));};
     rs.appendChild(el('h3',null,'預定排練日確認進度（'+ks.map(md).join('、')+'，共 '+ks.length+' 天）'));

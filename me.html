@@ -20,7 +20,7 @@ h1{margin:4px 0 6px;font-size:24px}
 .d small{font-weight:500;color:var(--mut);font-size:14px;margin-left:4px}
 .t{color:var(--g);font-weight:600;margin:2px 0 2px}
 .s{color:var(--mut);font-size:14px;margin-bottom:8px}
-.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 .opts button{font:inherit;font-weight:700;padding:14px 4px;border-radius:12px;border:2px solid #d9ddd9;background:#fff;color:#444}
 .opts button[aria-pressed=true].y{background:var(--yes);border-color:var(--yes);color:#fff}
 .opts button[aria-pressed=true].m{background:var(--m);border-color:var(--m);color:#fff}
@@ -38,7 +38,7 @@ input.nt{width:100%;margin-top:8px;font:inherit;font-size:16px;padding:10px;bord
   <div class="eyebrow">2027 教定區新春團拜｜門神報喜・阿嬤辦桌迎金羊</div>
   <h1>排練時間確認</h1>
   <div id="app">連線中…</div>
-  <div class="foot">點一下就自動儲存，不用按送出。選錯了可以再點別的。<br>想看全部人的狀況：<a href="confirm.html">完整出席表</a></div>
+  <div class="foot">只要點一下就自動儲存，不用按送出。選錯了可以再點別的。<br>想看全部人的狀況：<a href="confirm.html">完整出席表</a></div>
 </div>
 <script>
 (function(){
@@ -70,18 +70,19 @@ var CFG={apiKey:'AIzaSyC92LrFKqAp8nRAmNmH6uWNE1nWUNUkBBs',authDomain:'rehearsal-
 var imp=new Function('u','return import(u)');
 var ans={},note='',exists=false,F,col,ready=false,timers={};
 var id=idOf(name);
-function pending(){return DAYS.filter(function(d){return !ans[d[0]];}).length;}
+function ok(k){return ans[k]==='y'||ans[k]==='n';}
+function pending(){return DAYS.filter(function(d){return !ok(d[0]);}).length;}
 function draw(){
   app.textContent='';
   app.appendChild(el('div','hi',name+' 您好 🙂'));
   var n=pending();
   app.appendChild(el('div','banner'+(n?'':' ok'),n?'還有 '+n+' 天還沒確認，請協助確認':'全部確認完成，謝謝！之後要改隨時可以再點'));
   DAYS.forEach(function(d){
-    var k=d[0],p=k.split('-'),c=el('div','card'+(ans[k]?'':' todo'));
+    var k=d[0],p=k.split('-'),c=el('div','card'+(ok(k)?'':' todo'));
     var h=el('div','d',(+p[1])+'/'+(+p[2]));h.appendChild(el('small',null,'（'+d[1]+'）'));c.appendChild(h);
     c.appendChild(el('div','t',d[2]));if(d[3])c.appendChild(el('div','s',d[3]));
     var o=el('div','opts');
-    [['y','可以'],['m','不確定'],['n','不行']].forEach(function(x){
+    [['y','可以'],['n','不行']].forEach(function(x){
       var b=el('button',x[0],x[1]);b.setAttribute('aria-pressed',ans[k]===x[0]);
       b.onclick=function(){if(!ready)return;var v=ans[k]===x[0]?null:x[0];put(k,v,s);};o.appendChild(b);});
     c.appendChild(o);
