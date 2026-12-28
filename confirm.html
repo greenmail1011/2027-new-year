@@ -115,18 +115,20 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 /* 編輯視窗 */
 .ov{position:fixed;inset:0;background:rgba(20,25,22,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px}
-.sclose{display:none}
+.sclose{display:none}.cal .rt{display:none}
 @media(max-width:700px){
 .wrap{padding:10px 8px 40px}
-.cal{grid-auto-rows:minmax(62px,auto);gap:2px}
+.cal{grid-auto-rows:minmax(62px,auto);gap:3px;background:#9aa8a0;padding:3px;border-radius:10px}.cal .ch{background:#fff;border-radius:6px}.cal .cd{border:1px solid #6f8579!important}.cal .cd.blank{border:0!important}.cal .cd.x{background:#e4e8e5}.cal .cd.cand{background:#fff;border-color:#3f6b57!important;border-width:2px!important}.cal .cd.orig{border-color:#C4362B!important;border-width:3px!important;background:#FFD2CB!important}.cal .cd .rt{display:block}
 .cal .cd{min-height:62px!important;padding:3px 3px;font-size:10px;overflow:hidden}
 .cal .cd small,.cal .cd .ev,.cal .cd .nt,.cal .cd .miss,.cal .cd .ct,.cal .cd .rm{display:none}
 .cal .cd b{font-size:13px}
 .cal .cnt{gap:3px;font-size:11px;flex-wrap:wrap;line-height:1.2}
-.cal .badge{font-size:10px;padding:0 3px}
+.cal .badge{font-size:10px;padding:0 3px;white-space:nowrap;letter-spacing:-.5px}.cal .rt{font-size:11px;font-weight:700;color:#8f2218;line-height:1.2}
 .cal .cd.orig{border-width:2px}
 #side{display:none}
-body.sideopen #side{display:block;position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;overflow:auto;z-index:60;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.28);padding:10px 10px 18px}
+body.sideopen #side{display:block;position:fixed;left:0;right:0;bottom:0;top:auto;max-height:calc(100vh - 170px);max-height:calc(100dvh - 150px);overflow:auto;-webkit-overflow-scrolling:touch;z-index:60;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.28);padding:0 10px calc(70px + env(safe-area-inset-bottom))}
+.splitR .sbar .chip.cl{display:none}
+.sclose{position:sticky;top:0;z-index:2;float:none!important;display:block;width:100%;margin:0 0 6px;background:#fff!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 4px!important;text-align:right}
 .sclose{display:block;float:right;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;font-weight:700}
 .sgrid{grid-template-columns:1fr}
 .sc .qb{width:36px;height:34px;flex:0 0 36px}
@@ -192,6 +194,7 @@ var WD='日一二三四五六';
 var DATES=[];
 var BASE=['2027-01-02','2027-01-05','2027-01-09','2027-01-10','2027-01-12','2027-01-16','2027-01-17','2027-01-19','2027-01-23','2027-01-24','2027-01-26','2027-01-30','2027-01-31','2027-02-02','2027-02-03','2027-02-04','2027-02-06'];
 // 12/28 會議定案的預定排練日與時間
+var REHS={'2027-01-10':'晚18:30','2027-01-17':'晚18:30','2027-01-24':'13:00','2027-01-30':'晚18:30','2027-01-31':'13:00','2027-02-03':'晚18:30','2027-02-04':'13:00'};
 var REH={'2027-01-10':'晚上 18:30～21:30','2027-01-17':'晚上 18:30～21:30（懺悔班後留下）','2027-01-24':'下午 13:00～15:30','2027-01-30':'晚上 18:30～21:30','2027-01-31':'下午 13:00～15:30','2027-02-03':'晚上 18:30～21:30｜總彩排＋試裝試妝','2027-02-04':'下午 13:00～16:00（暫定）'};
 var extra=[];
 function loadExtra(){var a=[];try{a=JSON.parse(localStorage.getItem('confirmExtra')||'[]');}catch(e){}
@@ -408,7 +411,7 @@ function renderSide(){
   var bar=el('div','sbar'),pk=el('button','chip',picks[k]?'✔ 預定排練（點一下取消）':'標記為預定排練');pk.setAttribute('aria-pressed',!!picks[k]);pk.onclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};bar.appendChild(pk);
   var ub=el('button','chip','↶ 復原');ub.disabled=!UNDO.length;ub.title=UNDO.length?'復原：'+UNDO[UNDO.length-1].p.n+' '+lblOf(UNDO[UNDO.length-1].k,UNDO[UNDO.length-1].nv)+'（Ctrl/⌘+Z）':'沒有可以復原的操作';ub.onclick=undo;
   var rb=el('button','chip','↷ 重做');rb.disabled=!REDO.length;rb.title=REDO.length?'重做：'+REDO[REDO.length-1].p.n+' '+lblOf(REDO[REDO.length-1].k,REDO[REDO.length-1].nv)+'（Ctrl/⌘+Shift+Z）':'沒有可以重做的操作';rb.onclick=redo;bar.appendChild(ub);bar.appendChild(rb);
-  var cl=el('button','chip','關閉');cl.onclick=function(){active=null;render();};bar.appendChild(cl);sd.appendChild(bar);
+  var cl=el('button','chip cl','關閉');cl.onclick=function(){active=null;render();};bar.appendChild(cl);sd.appendChild(bar);
   var y=0,m=0,n=0,e=0;people.forEach(function(p){if(p.g==='gift')return;var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')n++;else e++;});
   sd.appendChild(el('div','hint','✓ '+y+'　△ '+m+'　✗ '+n+'　未填 '+e));
   var notes=people.filter(function(p){return ans(p)[k+'#'];});
@@ -457,7 +460,7 @@ function renderCal(core2){
       var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;var anyd=core2.some(function(p){return ans(p)[k];});c.classList.add(!anyd?'g0':bad===0?'g1':bad<=2?'g2':'g3');
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
       tt.push(bad?'戲劇＋門神 沒確定可以：'+badl.map(function(p){return p.n;}).join('、'):'戲劇與門神都可以');tt.push('可以 '+y+'、不確定 '+m+'、不行 '+nn);
-      if(picks[k]||REH[k]){c.classList.add('orig');var rt=el('span','ct',(REH[k]||'').replace(/（.*$/,'').replace('｜',' '));if(REH[k])c.insertBefore(rt,c.children[1]||null);c.insertBefore(el('span','badge','預定排練'),c.children[1]||null);}c.ondblclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};if(k===active)c.classList.add('sel');c.onclick=function(){active=k;document.body.classList.add('sideopen');render();};
+      if(picks[k]||REH[k]){c.classList.add('orig');c.insertBefore(el('span','rt',REHS[k]||''),c.children[1]||null);var rt=el('span','ct',(REH[k]||'').replace(/（.*$/,'').replace('｜',' '));if(REH[k])c.insertBefore(rt,c.children[1]||null);c.insertBefore(el('span','badge','預定排練'),c.children[1]||null);}c.ondblclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};if(k===active)c.classList.add('sel');c.onclick=function(){active=k;document.body.classList.add('sideopen');render();};
       if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
     }else{tt.push('點一下加入這天當候選日');
       c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;document.body.classList.add('sideopen');saveExtra();savePicks();render();};}
