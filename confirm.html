@@ -502,12 +502,13 @@ loadExtra();render();
 Promise.all([imp(B+'firebase-app.js'),imp(B+'firebase-firestore.js')]).then(function(m){
   var A=m[0],F=m[1],db=F.getFirestore(A.initializeApp(CFG,'confirm')),col=F.collection(db,'rehearsal');
   F.onSnapshot(col,function(s){onRows(s.docs.map(function(d){return d.data();}));status('已連線：大家更新的資料會即時同步','ok');},function(e){status('資料庫讀取失敗（'+(e.code||'錯誤')+'），請重新整理','warn');});
+  function NOTE0(id){var n=rows[id]&&rows[id].note;return typeof n==='string'?n.slice(0,300):'';} // 資料庫規則要求一定要有 note（排練調查頁的備註），沒有就送空字串，有就原樣保留
   store={set:function(id,p,k,v,exists){
     var a={};a[k]=v===null?F.deleteField():v;
-    var data={name:p.n,answers:a,updatedAt:F.serverTimestamp()};if(!exists)data.group=GKEY[p.g]||'crew';
+    var data={name:p.n,answers:a,note:NOTE0(id),updatedAt:F.serverTimestamp()};if(!exists)data.group=GKEY[p.g]||'crew';
     return F.setDoc(F.doc(col,id),data,{merge:true}).then(function(){});
   },save:function(id,p,out,del,exists){
-    var data={name:p.n,answers:out,updatedAt:F.serverTimestamp()};
+    var data={name:p.n,answers:out,note:NOTE0(id),updatedAt:F.serverTimestamp()};
     if(!exists)data.group=GKEY[p.g]||'crew';
     // answers 以整包取代前先合併：保留不在本頁日期內的舊答案（例如 11、12 月）
     var cur=(rows[id]&&rows[id].answers)||{},merged={};Object.keys(cur).forEach(function(k){merged[k]=cur[k];});
