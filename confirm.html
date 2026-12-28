@@ -74,7 +74,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .plan .ok{color:var(--yes);font-weight:700}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 14px}
 .cal .ch{text-align:center;font-size:13px;color:var(--muted);padding:2px}.cal .ch.s{color:var(--accent)}
-.cal{grid-template-rows:auto;grid-auto-rows:132px}.cal .cd{height:132px;min-height:0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:3px 5px;font-size:12px;cursor:pointer;position:relative;overflow:hidden}
+.cal{grid-template-rows:auto;grid-auto-rows:minmax(132px,auto)}.cal .cd{height:auto;min-height:132px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:3px 5px;font-size:12px;cursor:pointer;position:relative;overflow:hidden}
 .cal .cd.x{background:#f3f5f2;color:#b5bbb7;cursor:default}.cal .cd.o{background:var(--off);cursor:default;color:#8a8f8c}
 .cal .cd.blank{border:0;background:none;cursor:default}
 .cal .cd b{font-family:var(--serif);font-size:15px}.cal .cd.sun b,.cal .cd.sat b{color:var(--accent)}
@@ -111,7 +111,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .cal .cnt{display:flex;gap:9px;font-size:18px;font-weight:700;line-height:1.35;margin-top:2px}.cal .cnt .y{color:var(--yes)}.cal .cnt .m{color:#C58A12}.cal .cnt .n{color:#B5453B}
 .cal .cd .miss{font-size:14px}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
-@media(max-width:600px){.cal{grid-template-rows:auto;grid-auto-rows:116px}.cal .cd{height:116px;font-size:11px}}
+@media(max-width:600px){.cal{grid-template-rows:auto;grid-auto-rows:minmax(116px,auto)}.cal .cd{height:auto;min-height:116px;font-size:11px}}
 /* 編輯視窗 */
 .ov{position:fixed;inset:0;background:rgba(20,25,22,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px}
