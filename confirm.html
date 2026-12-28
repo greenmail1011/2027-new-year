@@ -96,7 +96,9 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .qb.y.on{background:var(--yes);border-color:var(--yes);color:#fff}.qb.m.on{background:#D9942A;border-color:#D9942A;color:#fff}.qb.n.on{background:#B5645D;border-color:#B5645D;color:#fff}
 .cal .cd.sel{box-shadow:0 0 0 3px #3b6fb0}
 .sbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.cal .cd.orig{background:#FFD7CF;border:3px solid #C4362B}.cal .cd.orig b{color:#C4362B}.cal .cd.orig.pk{background:#FFD7CF}.cal .badge{display:inline-block;background:#C4362B;color:#fff;font-weight:700;font-size:12px;border-radius:5px;padding:0 6px;margin:2px 0}
+.cal .cd.g1{background:#CBEBDB}.cal .cd.g2{background:#FDF0C9}.cal .cd.g3{background:#F9D9D4}.cal .cd.g0{background:#fff}
+.cal .nt{display:block;font-size:11px;color:#7a5a12;background:#FFF3D0;border-radius:3px;padding:0 4px;margin:2px 0;overflow-wrap:anywhere}
+.cal .cd.orig{border:3px solid #C4362B}.cal .cd.orig b{color:#C4362B}.cal .badge{display:inline-block;background:#C4362B;color:#fff;font-weight:700;font-size:12px;border-radius:5px;padding:0 6px;margin:2px 0}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
 @media(max-width:600px){.cal .cd{min-height:62px;font-size:11px}}
 /* 編輯視窗 */
@@ -345,20 +347,24 @@ function renderSide(){
   var cl=el('button','chip','關閉');cl.onclick=function(){active=null;render();};bar.appendChild(cl);sd.appendChild(bar);
   var y=0,m=0,n=0,e=0;people.forEach(function(p){if(p.g==='gift')return;var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')n++;else e++;});
   sd.appendChild(el('div','hint','可以 '+y+'　不確定 '+m+'　不行 '+n+'　還沒填 '+e+'（不含發放禮物組）'));
-  ['drama','door','crew','other','gift'].forEach(function(g){
-    var list=people.filter(function(p){return p.g===g;});if(!list.length)return;
-    sd.appendChild(el('div','sg',GN[g]));
-    list.forEach(function(p){
-      var cur=ans(p)[k],r=el('div','sr'),nm=el('div','sn',p.n);if(p.r.length)nm.appendChild(el('small',null,p.r.join('、')));r.appendChild(nm);
-      [['y','✓'],['m','？'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
-        b.onclick=function(){if(!store){alert('資料庫還沒連上，請稍等再試');return;}var nv=(cur===o[0])?null:o[0];b.disabled=true;store.set(idOf(p.n),p,k,nv,!!rows[idOf(p.n)]).catch(function(){alert('儲存失敗，請稍後再試');b.disabled=false;});};
-        r.appendChild(b);});
-      var ni=el('input',(ans(p)[k+'#']?'has':''));ni.placeholder='備註（例如幾點後可以）';ni.value=ans(p)[k+'#']||'';
-      var commit=function(){var nv=ni.value.trim();if((ans(p)[k+'#']||'')===nv)return;if(!store){alert('資料庫還沒連上');return;}store.set(idOf(p.n),p,k+'#',nv||null,!!rows[idOf(p.n)]).catch(function(){alert('備註儲存失敗');});};
-      ni.onblur=commit;ni.onkeydown=function(e){if(e.key==='Enter'){ni.blur();}};
-      r.appendChild(ni);
-      sd.appendChild(r);});
-  });
+  var notes=people.filter(function(p){return ans(p)[k+'#'];});
+  if(notes.length){var nb=el('div','sg','備註');sd.appendChild(nb);notes.forEach(function(p){var l=el('div','hint',p.n+'（'+(ans(p)[k]==='y'?'可以':ans(p)[k]==='m'?'不確定':ans(p)[k]==='n'?'不行':'未填')+'）：'+ans(p)[k+'#']);l.style.cssText='padding:2px 0;color:#7a5a12';sd.appendChild(l);});}
+  function row(p){
+    var cur=ans(p)[k],r=el('div','sr'),nm=el('div','sn',p.n);var sm=[GN[p.g].replace('（暫不用填）','')].concat(p.r).filter(Boolean).join('・');nm.appendChild(el('small',null,sm));r.appendChild(nm);
+    [['y','✓'],['m','？'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
+      b.onclick=function(){if(!store){alert('資料庫還沒連上，請稍等再試');return;}var nv=(cur===o[0])?null:o[0];b.disabled=true;store.set(idOf(p.n),p,k,nv,!!rows[idOf(p.n)]).catch(function(){alert('儲存失敗，請稍後再試');b.disabled=false;});};
+      r.appendChild(b);});
+    var ni=el('input',(ans(p)[k+'#']?'has':''));ni.placeholder='備註（例如幾點後可以）';ni.value=ans(p)[k+'#']||'';
+    var commit=function(){var nv=ni.value.trim();if((ans(p)[k+'#']||'')===nv)return;if(!store){alert('資料庫還沒連上');return;}store.set(idOf(p.n),p,k+'#',nv||null,!!rows[idOf(p.n)]).catch(function(){alert('備註儲存失敗');});};
+    ni.onblur=commit;ni.onkeydown=function(e){if(e.key==='Enter'){ni.blur();}};
+    r.appendChild(ni);sd.appendChild(r);
+  }
+  var core=people.filter(function(p){return p.g!=='gift';}),todo=core.filter(function(p){return !ans(p)[k];}),done=core.filter(function(p){return ans(p)[k];}),gift=people.filter(function(p){return p.g==='gift';});
+  sd.appendChild(el('div','sg','還沒確認（'+todo.length+'）'));
+  if(!todo.length){var okd=el('div','hint','全部都確認了 🎉');okd.style.padding='6px 0';sd.appendChild(okd);}
+  todo.forEach(row);
+  if(done.length){sd.appendChild(el('div','sg','已確認（'+done.length+'）'));done.forEach(row);}
+  if(gift.length){sd.appendChild(el('div','sg','發放禮物組（不必填）'));gift.forEach(row);}
   var nt=el('div','hint','再按一次同一個按鈕會取消。每個人下面的格子可以寫那天的備註，寫完按 Enter 或點別處就會存起來。');nt.style.marginTop='8px';sd.appendChild(nt);
 }
 function renderCal(core2){
@@ -378,8 +384,8 @@ function renderCal(core2){
     if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
       var y=0,m=0,nn=0;req.forEach(function(p){var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')nn++;});
       if(dt.show)c.appendChild(el('span','ct','★初一演出'));
-      c.appendChild(el('span','ct','✓'+y+' ？'+m+' ✗'+nn));var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc)c.appendChild(el('span','ct','📝備註 '+nc));
-      var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;
+      c.appendChild(el('span','ct','✓'+y+' ？'+m+' ✗'+nn));var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc){var shown=0;people.forEach(function(p){var q=ans(p)[k+'#'];if(q&&shown<3){shown++;c.appendChild(el('span','nt',p.n+'：'+q));}});if(nc>3)c.appendChild(el('span','ct','…還有 '+(nc-3)+' 則備註'));}
+      var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;var anyd=core2.some(function(p){return ans(p)[k];});c.classList.add(!anyd?'g0':bad===0?'g1':bad<=2?'g2':'g3');
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
       c.title=bad?badl.map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以';
       if(ORIG.indexOf(k)>=0){c.classList.add('orig');c.insertBefore(el('span','badge','原定排練'),c.children[1]||null);}if(k===active)c.classList.add('sel');c.onclick=function(){active=k;render();};
@@ -388,7 +394,7 @@ function renderCal(core2){
       c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;saveExtra();savePicks();render();};}
     g.appendChild(c);})(t);}
   w.appendChild(g);
-  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。彩色小條是道務活動（橘＝班務會議、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意），紅底粗框是原定的排練日。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下選那天，右邊（手機在下面）會列出所有人，一個個按 ✓？✗ 確認；要預排請按右邊的「預排這天」。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
+  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。格子底色代表戲劇＋門神到齊的程度（綠＝全員可以、黃＝缺 1～2 人、紅＝缺 3 人以上、白＝還沒人填）。彩色小條是道務活動（橘＝班務會議、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意），紅色粗框是原定的排練日。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下選那天，右邊（手機在下面）會列出所有人，一個個按 ✓？✗ 確認；要預排請按右邊的「預排這天」。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
 }
 
 // ── 編輯 ──
