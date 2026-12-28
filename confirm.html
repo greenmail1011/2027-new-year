@@ -206,7 +206,7 @@ var rows={},store=null,filter='all',people=[],picks={},active=null;
 try{picks=JSON.parse(localStorage.getItem('confirmPicks')||'{}');}catch(e){}
 function savePicks(){try{localStorage.setItem('confirmPicks',JSON.stringify(picks));}catch(e){}}
 var ORIG=['2027-01-09','2027-01-19','2027-01-23','2027-01-30'];
-var ST={y:'✓',m:'？',n:'✗'};
+var ST={y:'✓',m:'△',n:'✗'};
 
 function buildPeople(){
   ROSTER.forEach(function(p){if(GIFT.indexOf(p.n)>=0)p.g='gift';});
@@ -359,7 +359,7 @@ document.addEventListener('keydown',function(e){
 function renderSide(){
   var sd=$('side');sd.textContent='';
   var d=DATES.filter(function(x){return x.k===active&&!x.off;})[0];
-  if(!d){sd.appendChild(el('h3',null,'逐一確認'));sd.appendChild(el('div','hint','點日曆上的任何一天（沒框的日子點一下會先加入），這裡就會列出所有人，一個個按 ✓（可以）、？（不確定）、✗（不行），按下去馬上存起來。'));return;}
+  if(!d){sd.appendChild(el('h3',null,'逐一確認'));sd.appendChild(el('div','hint','點日曆上的任何一天（沒框的日子點一下會先加入），這裡就會列出所有人，一個個按 ✓（可以）、△（不確定）、✗（不行），按下去馬上存起來。'));return;}
   var k=d.k;
   sd.appendChild(el('h3',null,d.m+'/'+d.day+'（'+WD[d.w]+'）'+(d.show?' 初一演出':'')));
   var ev=(EV[k]||[]);if(ev.length){var ed=el('div','hint',ev.map(function(e){return e[0];}).join('；'));ed.style.marginBottom='4px';sd.appendChild(ed);}
@@ -373,7 +373,7 @@ function renderSide(){
   if(notes.length){var nb=el('div','sg','備註');sd.appendChild(nb);notes.forEach(function(p){var l=el('div','hint',p.n+'（'+(ans(p)[k]==='y'?'可以':ans(p)[k]==='m'?'不確定':ans(p)[k]==='n'?'不行':'未填')+'）：'+ans(p)[k+'#']);l.style.cssText='padding:2px 0;color:#7a5a12';sd.appendChild(l);});}
   function row(p){
     var cur=ans(p)[k],r=el('div','sr'),nm=el('div','sn',p.n);var sm=[GN[p.g].replace('（暫不用填）','')].concat(p.r).filter(Boolean).join('・');nm.appendChild(el('small',null,sm));r.appendChild(nm);
-    [['y','✓'],['m','？'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
+    [['y','✓'],['m','△'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
       b.onclick=function(){if(!store){alert('資料庫還沒連上，請稍等再試');return;}var nv=(cur===o[0])?null:o[0];b.disabled=true;doSet(p,k,nv).catch(function(){b.disabled=false;});};
       r.appendChild(b);});
     var ni=el('input',(ans(p)[k+'#']?'has':''));ni.placeholder='備註（例如幾點後可以）';ni.value=ans(p)[k+'#']||'';
@@ -406,7 +406,7 @@ function renderCal(core2){
     if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
       var y=0,m=0,nn=0;req.forEach(function(p){var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')nn++;});
       if(dt.show)c.appendChild(el('span','ct','★初一演出'));
-      c.appendChild(el('span','ct','✓'+y+' ？'+m+' ✗'+nn));var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc){var shown=0;people.forEach(function(p){var q=ans(p)[k+'#'];if(q&&shown<3){shown++;c.appendChild(el('span','nt',p.n+'：'+q));}});if(nc>3)c.appendChild(el('span','ct','…還有 '+(nc-3)+' 則備註'));}
+      c.appendChild(el('span','ct','✓'+y+' △'+m+' ✗'+nn));var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc){var shown=0;people.forEach(function(p){var q=ans(p)[k+'#'];if(q&&shown<3){shown++;c.appendChild(el('span','nt',p.n+'：'+q));}});if(nc>3)c.appendChild(el('span','ct','…還有 '+(nc-3)+' 則備註'));}
       var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;var anyd=core2.some(function(p){return ans(p)[k];});c.classList.add(!anyd?'g0':bad===0?'g1':bad<=2?'g2':'g3');
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
       c.title=bad?badl.map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以';
@@ -416,7 +416,7 @@ function renderCal(core2){
       c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;saveExtra();savePicks();render();};}
     g.appendChild(c);})(t);}
   w.appendChild(g);
-  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。格子底色代表戲劇＋門神到齊的程度（綠＝全員可以、黃＝缺 1～2 人、紅＝缺 3 人以上、白＝還沒人填）。彩色小條是道務活動（橘＝班務會議、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意），紅色粗框是原定的排練日。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下選那天，右邊（手機在下面）會列出所有人，一個個按 ✓？✗ 確認；要預排請按右邊的「預排這天」。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
+  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。格子底色代表戲劇＋門神到齊的程度（綠＝全員可以、黃＝缺 1～2 人、紅＝缺 3 人以上、白＝還沒人填）。彩色小條是道務活動（橘＝班務會議、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意），紅色粗框是原定的排練日。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下選那天，右邊（手機在下面）會列出所有人，一個個按 ✓△✗ 確認；要預排請按右邊的「預排這天」。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
 }
 
 // ── 編輯 ──
