@@ -317,6 +317,10 @@ function renderPlan(core2){
   if(!f1.length)few.appendChild(el('span','ok','沒有'));else f1.forEach(function(p){few.appendChild(el('span','tag m',p.n));});
   pl.appendChild(few);
 }
+var LN='初一,初二,初三,初四,初五,初六,初七,初八,初九,初十,十一,十二,十三,十四,十五,十六,十七,十八,十九,二十,廿一,廿二,廿三,廿四,廿五,廿六,廿七,廿八,廿九,三十'.split(',');
+var TERM={'2027-01-05':'小寒','2027-01-20':'大寒','2027-02-04':'立春'};
+function lunar(t){var n=Math.round((t-Date.UTC(2027,0,8))/86400000);if(n<0){var d=30+n;return LN[d-1];}
+  if(n<=28){return n===0?'十二月':LN[n];}var m=n-29;return m===0?'正月':LN[m];}
 function renderCal(core2){
   var w=$('calw');w.textContent='';
   var req=people.filter(function(p){return p.g!=='gift';});
@@ -327,7 +331,7 @@ function renderCal(core2){
     var D=new Date(t),yy=D.getUTCFullYear(),mm=D.getUTCMonth()+1,day=D.getUTCDate(),wd=D.getUTCDay();
     var k=yy+'-'+('0'+mm).slice(-2)+'-'+('0'+day).slice(-2),dt=byK[k];
     var c=el('div','cd'+(wd===0?' sun':'')+(wd===6?' sat':'')+(day===1?' m1':''));
-    c.appendChild(el('b',null,(day===1||t===t0)?mm+'/'+day:String(day)));
+    var nb=el('b',null,(day===1||t===t0)?mm+'/'+day:String(day));c.appendChild(nb);var lu=el('small',null,'（'+(TERM[k]||lunar(t))+'）');lu.style.cssText='color:#8a8f8c;font-size:11px;margin-left:3px';c.appendChild(lu);
     (EV[k]||[]).forEach(function(e){c.appendChild(el('span','ev '+e[1],e[0]));});
     if(yy===2026){g.appendChild(c);return;}
     if(dt&&dt.off){c.classList.add('o');c.insertBefore(el('span','ct','不排：'+dt.off),c.children[1]||null);g.appendChild(c);return;}
