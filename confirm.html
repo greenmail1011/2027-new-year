@@ -92,7 +92,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .sr .sn{flex:1;min-width:0;font-weight:700;font-size:14px}.sr .sn small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1.2}
 .qb{width:40px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;color:#8a8f8c}
 .qb.y.on{background:var(--yes);border-color:var(--yes);color:#fff}.qb.m.on{background:#D9942A;border-color:#D9942A;color:#fff}.qb.n.on{background:#B5645D;border-color:#B5645D;color:#fff}
-.cal .cd.act{box-shadow:0 0 0 3px #3b6fb0}
+.cal .cd.sel{box-shadow:0 0 0 3px #3b6fb0}
 .sbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .cal .cd.orig{background:#FFD7CF;border:3px solid #C4362B}.cal .cd.orig b{color:#C4362B}.cal .cd.orig.pk{background:#FFD7CF}.cal .badge{display:inline-block;background:#C4362B;color:#fff;font-weight:700;font-size:12px;border-radius:5px;padding:0 6px;margin:2px 0}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
@@ -376,7 +376,7 @@ function renderCal(core2){
       var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
       c.title=bad?badl.map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以';
-      if(ORIG.indexOf(k)>=0){c.classList.add('orig');c.insertBefore(el('span','badge','原定排練'),c.children[1]||null);}if(k===active)c.classList.add('act');c.onclick=function(){active=k;render();};
+      if(ORIG.indexOf(k)>=0){c.classList.add('orig');c.insertBefore(el('span','badge','原定排練'),c.children[1]||null);}if(k===active)c.classList.add('sel');c.onclick=function(){active=k;render();};
       if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
     }else{c.title='點一下加入這天當候選日';
       c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;saveExtra();savePicks();render();};}
