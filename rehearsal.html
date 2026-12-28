@@ -953,7 +953,7 @@ function renderResults(){
 
 // ── 資料庫：GitHub Pages 用 Firebase；在 Claude 裡用 Artifact 資料庫 ──
 function onRows(list){
-  rows={};list.forEach(function(r){if(r&&r.name)rows[idOf(r.name)]=r;});
+  rows={};list.forEach(function(r){if(r&&r.name&&!/^測試/.test(r.name))rows[idOf(r.name)]=r;});
   renderNames();updateProgress();
   if(!$('view-result').hidden)renderResults();
 }
