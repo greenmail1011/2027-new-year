@@ -225,13 +225,11 @@ function render(){
   card(core.length+' 人','需要填的人（另有發放禮物組 '+(people.length-core.length)+' 人）');
   card(filled+' 人','已經填過');
   card(none.length+' 人','完全還沒填',none.length>0);
-  card(partial.length+' 人','有填但還有空格',partial.length>0);
   // 待辦
   var td=$('todo');td.textContent='';
-  if(none.length||partial.length){
+  if(none.length){
     td.hidden=false;
     if(none.length){var d1=el('div');d1.appendChild(el('b',null,'還沒填：'));none.forEach(function(p){var b=el('button','nm',p.n);b.onclick=function(){openEdit(p);};d1.appendChild(b);});td.appendChild(d1);}
-    if(partial.length){var d2=el('div');d2.style.marginTop='4px';d2.appendChild(el('b',null,'還有日期沒選（'+'點名字補上）：'));partial.forEach(function(x){var b=el('button','nm',x.p.n+'（缺 '+x.miss.length+' 天）');b.onclick=function(){openEdit(x.p);};d2.appendChild(b);});td.appendChild(d2);}
   }else td.hidden=true;
   // 群組篩選
   var gf=$('gf');gf.textContent='';
