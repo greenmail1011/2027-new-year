@@ -537,6 +537,8 @@ function sentences(t){
 /* 開頭很短的句子（像「對喔。」「好啊。」）和下一句併成一步，不然唸完來不及按；配音照兩句依序播 */
 function shortJoin(a){return a.length>1&&a[0].replace(/[^\u4e00-\u9fff]/g,'').length<=4?[[a[0],a[1]]].concat(a.slice(2)):a;}
 /* 投影字幕暫時只用國語（12/22）。左邊要和劇本台詞一字不差；刪掉這份對照表就恢復台語＋翻譯 */
+/* 劇本沒標、但要提醒操作者的笑點：原句 → laugh（按 L）或 chuckle（按 K） */
+var JOKE_LOCAL={'蘿蔔腿又要出勤了。':'chuckle'};
 var ZH={
 '起床囉！年欲到囉，大掃除啦！':'起床囉！要過年了，大掃除啦！',
 '乖孫，咱咧炊粿的時陣，毋通黑白講話喔！':'乖孫，我們在炊粿的時候，不可以亂講話喔！',
@@ -605,6 +607,7 @@ function buildCues(md){
     if(d){
       var tr=(d.text.match(/〔譯：([^〕]*)〕/g)||[]).map(function(x){return x.slice(3,-1);}).join('　');
       var tx=d.text.replace(/〔[^〕]*〕|【[^】]*】|（[^（）]*）/g,'').trim();
+      var jk=JOKE_LOCAL[tx];
       var act=(d.text.match(/（[^（）]*）|【[^】]*】/g)||[]).join('');
       var who=d.spk.indexOf('全體')===0?'全體':d.spk.split('（')[0];
       if(prop==='lid')prop=null;
@@ -615,7 +618,7 @@ function buildCues(md){
         var s=[].concat(p).join('');
         push({who:who,line:s,parts:[].concat(p),sfx:k===0&&d.text.indexOf('敲門聲')>=0?'knock':undefined,tr:k===ss.length-1?tr:'',note:[note.join('\n'),ACTORS[who]?who+'＝'+ACTORS[who]:'',k===0?act:''].filter(Boolean).join('\n')});
       });
-      if(phase===3&&/【笑點/.test(d.text))laugh('laugh');
+      if(phase===3&&/【笑點/.test(d.text))laugh('laugh');else if(jk)laugh(jk);
       continue;
     }
     /* 以下是舞台指示：觀眾看不到，只有需要換畫面或聲音時才成為一步 */
