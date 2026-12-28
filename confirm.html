@@ -108,6 +108,8 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .cal .cd.g1{background:#CBEBDB}.cal .cd.g2{background:#FDF0C9}.cal .cd.g3{background:#F9D9D4}.cal .cd.g0{background:#fff}
 .cal .nt{display:block;font-size:11px;color:#7a5a12;background:#FFF3D0;border-radius:3px;padding:0 4px;margin:2px 0;overflow-wrap:anywhere}
 .cal .cd.orig{border:3px solid #C4362B}.cal .cd.orig b{color:#C4362B}.cal .badge{display:inline-block;background:#C4362B;color:#fff;font-weight:700;font-size:12px;border-radius:5px;padding:0 6px;margin:2px 0}
+.cal .cnt{display:flex;gap:9px;font-size:18px;font-weight:700;line-height:1.35;margin-top:2px}.cal .cnt .y{color:var(--yes)}.cal .cnt .m{color:#C58A12}.cal .cnt .n{color:#B5453B}
+.cal .cd .miss{font-size:14px}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
 @media(max-width:600px){.cal{grid-auto-rows:116px}.cal .cd{height:116px;font-size:11px}}
 /* 編輯視窗 */
@@ -416,7 +418,7 @@ function renderCal(core2){
     if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
       var y=0,m=0,nn=0;req.forEach(function(p){var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')nn++;});
       if(dt.show)c.appendChild(el('span','ct','★初一演出'));
-      c.appendChild(el('span','ct','✓'+y+' △'+m+' ✗'+nn));var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc){var shown=0;people.forEach(function(p){var q=ans(p)[k+'#'];if(q&&shown<3){shown++;var nn_=el('span','nt',p.n+'：'+q);nn_.title=p.n+'：'+q;c.appendChild(nn_);}if(q)tt.push('備註 '+p.n+'：'+q);});if(nc>3)c.appendChild(el('span','ct','…還有 '+(nc-3)+' 則備註'));}
+      var cn=el('div','cnt');[['y','✓'+y],['m','△'+m],['n','✗'+nn]].forEach(function(x){cn.appendChild(el('span',x[0],x[1]));});c.appendChild(cn);var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc){var shown=0;people.forEach(function(p){var q=ans(p)[k+'#'];if(q&&shown<3){shown++;var nn_=el('span','nt',p.n+'：'+q);nn_.title=p.n+'：'+q;c.appendChild(nn_);}if(q)tt.push('備註 '+p.n+'：'+q);});if(nc>3)c.appendChild(el('span','ct','…還有 '+(nc-3)+' 則備註'));}
       var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;var anyd=core2.some(function(p){return ans(p)[k];});c.classList.add(!anyd?'g0':bad===0?'g1':bad<=2?'g2':'g3');
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
       tt.push(bad?'戲劇＋門神 沒確定可以：'+badl.map(function(p){return p.n;}).join('、'):'戲劇與門神都可以');tt.push('可以 '+y+'、不確定 '+m+'、不行 '+nn);
