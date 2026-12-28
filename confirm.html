@@ -205,7 +205,7 @@ function idOf(name){var b=new TextEncoder().encode(name),h='p';for(var i=0;i<b.l
 var rows={},store=null,filter='all',people=[],picks={},active=null;
 try{picks=JSON.parse(localStorage.getItem('confirmPicks')||'{}');}catch(e){}
 function savePicks(){try{localStorage.setItem('confirmPicks',JSON.stringify(picks));}catch(e){}}
-var ORIG=['2027-01-09','2027-01-19','2027-01-23','2027-01-30'];
+var ORIG=['2027-01-09','2027-01-23','2027-01-26','2027-01-30'];
 var ST={y:'✓',m:'△',n:'✗'};
 
 function buildPeople(){
