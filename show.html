@@ -546,7 +546,7 @@ function shortJoin(a){return a.length>1&&a[0].replace(/[^\u4e00-\u9fff]/g,'').le
 /* 投影字幕暫時只用國語（12/22）。左邊要和劇本台詞一字不差；刪掉這份對照表就恢復台語＋翻譯 */
 /* 劇本沒標、但要提醒操作者的笑點：原句 → laugh（按 L）或 chuckle（按 K） */
 var JOKE_LOCAL={'蘿蔔腿又要出勤了。':'chuckle'};
-var ZH={
+var ZH={'修道精進，步步高升，甜甜蜜蜜，羊年行大運！':'幸福羊億，羊年行大運！',
 '切小塊一點！':'要切小塊一點喔！',
 '起床囉！年欲到囉，大掃除啦！':'起床囉！要過年了，大掃除啦！',
 '乖孫，咱咧炊粿的時陣，毋通黑白講話喔！':'乖孫，我們在炊粿的時候，不可以亂講話喔！',
@@ -583,6 +583,7 @@ function buildCues(md){
     note=[];cues.push(c);return c;
   }
   /* 笑點只做標記：笑聲由操作者按 L（大笑）或 K（輕笑）即時播放，不佔步數 */
+  var late=[];   /* 第四階段的祝詞兩句：劇本寫在舞蹈中間，演出要放在《好運樣樣來》之後（12/28 Harry） */
   function laugh(v){var p=cues[cues.length-1];p.joke=v;p.note=(p.note?p.note+'\n':'')+(v==='laugh'?'😄 笑點：演員講完按 L':'🙂 小笑點：講完按 K');}
   push({sec:'開場',fest:true,title:'門神報喜・阿嬤辦桌迎金羊',sub:'2027 新春團拜｜吉「羊」如意',note:'開場等待畫面。按下一步：無人機進場。'});
   for(i=0;i<lines.length;i++){
@@ -622,11 +623,12 @@ function buildCues(md){
       if(tx.indexOf('寫「春嬌」')===0)prop='lid';
       if(phase===3&&who==='全體'&&tx==='過年囉！')push({who:'小寶、妞妞',line:'哇！小羊！謝謝阿嬤！',parts:['哇！小羊！謝謝阿嬤！'],tr:'',note:'小寶、妞妞看著金羊，驚喜。（投影頁加的一步，劇本沒寫）\n小寶＝'+ACTORS['小寶']+'　妞妞＝'+ACTORS['妞妞']}),tx='過～年～囉～！';
       if(ZH[tx]){tx=ZH[tx];tr='';}
-      var ss=tr?[tx]:shortJoin(sentences(tx).map(function(x){return ZH[x]||x;}));
+      var ss=tr?[tx]:shortJoin(sentences(tx).map(function(x){return ZH[x]||x;})),n0=cues.length;
       ss.forEach(function(p,k){
         var s=[].concat(p).join('');
         push({who:who,line:s,parts:[].concat(p),sfx:k===0&&d.text.indexOf('敲門聲')>=0?'knock':undefined,tr:k===ss.length-1?tr:'',note:[note.join('\n'),ACTORS[who]?who+'＝'+ACTORS[who]:'',k===0?act:''].filter(Boolean).join('\n')});
       });
+      if(phase===4)late=late.concat(cues.splice(n0));
       if(phase===3&&/【笑點/.test(d.text))laugh('laugh');else if(jk)laugh(jk);
       continue;
     }
@@ -663,6 +665,7 @@ function buildCues(md){
   }
   sec='四、好運樣樣來';scene='finale';focus='full';prop=null;freeze=false;deco=false;
   music=null;push({video:true,note:'M6《好運樣樣來》全體帶動。P 可暫停；跳完按下一步。'});
+  late.forEach(function(c){c.music=null;c.scene='finale';c.focus='full';c.deco=false;c.freeze=false;c.prop=null;c.sec='四、好運樣樣來';cues.push(c);});
   push({title:'過年囉！',sub:'',sfx:'crackers',note:'帶動結尾全體高喊，接鞭炮聲。'});
   music='M5';push({sec:'發放結緣品',title:'恭賀新禧',sub:'3D列印福定吉羊　結緣發放中',note:'M5 循環播放。花絮影片另外播。各區發完再按下一步。'});
   music=null;push({sec:'發放結緣品',title:'謝謝大家',sub:'羊年行大運',note:'結束。'});
