@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>排練時間確認｜2027 新春團拜</title>
+<style>
+:root{--g:#2f6b4f;--yes:#2f8f5b;--yes-s:#e3f4ea;--m:#d99a1c;--m-s:#fff3d6;--no:#c4503f;--no-s:#fbe6e2;--ink:#222;--mut:#6b736e;--bg:#f6f4ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:18px 14px 60px}
+.eyebrow{color:var(--mut);font-size:13px}
+h1{margin:4px 0 6px;font-size:24px}
+.hi{font-size:18px;margin:6px 0 10px}
+.banner{border-radius:12px;padding:12px 14px;font-weight:600;margin:10px 0 14px;background:var(--m-s);color:#7a5200}
+.banner.ok{background:var(--yes-s);color:#1d6b40}
+.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card.todo{border:2px solid var(--m)}
+.d{font-size:20px;font-weight:700}
+.d small{font-weight:500;color:var(--mut);font-size:14px;margin-left:4px}
+.t{color:var(--g);font-weight:600;margin:2px 0 2px}
+.s{color:var(--mut);font-size:14px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.opts button{font:inherit;font-weight:700;padding:14px 4px;border-radius:12px;border:2px solid #d9ddd9;background:#fff;color:#444}
+.opts button[aria-pressed=true].y{background:var(--yes);border-color:var(--yes);color:#fff}
+.opts button[aria-pressed=true].m{background:var(--m);border-color:var(--m);color:#fff}
+.opts button[aria-pressed=true].n{background:var(--no);border-color:var(--no);color:#fff}
+input.nt{width:100%;margin-top:8px;font:inherit;font-size:16px;padding:10px;border:1px solid #cfd5d0;border-radius:10px}
+.sv{font-size:13px;color:var(--yes);height:18px;margin-top:4px}
+.sv.err{color:var(--no)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.names a{display:block;padding:12px;background:#fff;border-radius:10px;text-align:center;color:var(--ink);text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.foot{color:var(--mut);font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2027 教定區新春團拜｜門神報喜・阿嬤辦桌迎金羊</div>
+  <h1>排練時間確認</h1>
+  <div id="app">連線中…</div>
+  <div class="foot">點一下就自動儲存，不用按送出。選錯了可以再點別的。<br>想看全部人的狀況：<a href="confirm.html">完整出席表</a></div>
+</div>
+<script>
+(function(){
+// 已定案的排練日（2026/12/28 會議）
+var DAYS=[
+ ['2027-01-10','日','晚上（約 18:30～19:00 開始）','白天有分壇經理會'],
+ ['2027-01-17','日','晚上，年末懺悔班後直接留下','懺悔班上午 8:00 開始'],
+ ['2027-01-24','日','下午 13:00～15:30',''],
+ ['2027-01-30','六','晚上',''],
+ ['2027-01-31','日','下午 13:00～15:30',''],
+ ['2027-02-03','三','晚上｜總彩排＋試裝試妝','在彌勒山，會一起用晚餐'],
+ ['2027-02-04','四','下午 13:00～16:00（小年夜加強）','暫定，場地預約中']
+];
+var ROSTER={"李冠德":"drama","戴瑋德":"drama","陳羽芯":"drama","徐任佑":"drama","劉欣柔":"drama","林佳慧":"drama","黃家倍":"door","周義順":"door","陳錦秀":"door","周晴宣":"door","劉慶明":"door","彭永才":"door","李鉢卿":"door","劉冠麟":"door","陳志杰":"door","周昱豪":"door","蘇湘澄":"door","陳塏侖":"door","江敏娟":"crew","廖德玲":"crew","林蜂":"crew","蔡志涼":"crew","莊佳容":"crew","蔡秉恩":"crew","林佳津":"crew","吳國禎":"crew","范植勇":"crew","曾玉錦":"crew","劉治中":"crew","張德光":"crew","田濙菁":"crew"};
+var WD=['日','一','二','三','四','五','六'];
+function idOf(name){var b=new TextEncoder().encode(name),h='p';for(var i=0;i<b.length;i++)h+=('0'+b[i].toString(16)).slice(-2);return h;}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+var app=document.getElementById('app');
+var raw=(location.search.match(/[?&]n=([^&]+)/)||[])[1];
+var name=raw?decodeURIComponent(raw):'';
+if(!name||!ROSTER[name]){
+  app.textContent='';
+  app.appendChild(el('div','hi',name?'找不到「'+name+'」，請點選自己的名字：':'請點選自己的名字：'));
+  var g=el('div','names');Object.keys(ROSTER).forEach(function(n){var a=el('a',null,n);a.href='?n='+encodeURIComponent(n);g.appendChild(a);});app.appendChild(g);
+  return;
+}
+var B='https://www.gstatic.com/firebasejs/12.19.0/';
+var CFG={apiKey:'AIzaSyC92LrFKqAp8nRAmNmH6uWNE1nWUNUkBBs',authDomain:'rehearsal-2027.firebaseapp.com',projectId:'rehearsal-2027'};
+var imp=new Function('u','return import(u)');
+var ans={},note='',exists=false,F,col,ready=false,timers={};
+var id=idOf(name);
+function pending(){return DAYS.filter(function(d){return !ans[d[0]];}).length;}
+function draw(){
+  app.textContent='';
+  app.appendChild(el('div','hi',name+' 您好 🙂'));
+  var n=pending();
+  app.appendChild(el('div','banner'+(n?'':' ok'),n?'還有 '+n+' 天還沒確認，請每一天都點一下':'全部確認完成，謝謝！之後要改隨時可以再點'));
+  DAYS.forEach(function(d){
+    var k=d[0],p=k.split('-'),c=el('div','card'+(ans[k]?'':' todo'));
+    var h=el('div','d',(+p[1])+'/'+(+p[2]));h.appendChild(el('small',null,'（'+d[1]+'）'));c.appendChild(h);
+    c.appendChild(el('div','t',d[2]));if(d[3])c.appendChild(el('div','s',d[3]));
+    var o=el('div','opts');
+    [['y','可以'],['m','不確定'],['n','不行']].forEach(function(x){
+      var b=el('button',x[0],x[1]);b.setAttribute('aria-pressed',ans[k]===x[0]);
+      b.onclick=function(){if(!ready)return;var v=ans[k]===x[0]?null:x[0];put(k,v,s);};o.appendChild(b);});
+    c.appendChild(o);
+    var inp=el('input','nt');inp.placeholder='備註（選填，例如幾點後才可以）';inp.value=ans[k+'#']||'';
+    inp.oninput=function(){clearTimeout(timers[k]);timers[k]=setTimeout(function(){put(k+'#',inp.value.trim()||null,s,true);},700);};
+    c.appendChild(inp);
+    var s=el('div','sv','');c.appendChild(s);
+    app.appendChild(c);
+  });
+}
+function put(k,v,s,keep){
+  var a={};a[k]=v===null?F.deleteField():v;
+  var data={name:name,answers:a,note:note,updatedAt:F.serverTimestamp()};
+  if(!exists)data.group=ROSTER[name];
+  s.className='sv';s.textContent='儲存中…';
+  if(v===null)delete ans[k];else ans[k]=v;
+  F.setDoc(F.doc(col,id),data,{merge:true}).then(function(){exists=true;s.textContent='已儲存 ✓';if(!keep)setTimeout(draw,250);},function(e){s.className='sv err';s.textContent='儲存失敗，請重試（'+(e&&e.code||'錯誤')+'）';});
+}
+Promise.all([imp(B+'firebase-app.js'),imp(B+'firebase-firestore.js')]).then(function(m){
+  F=m[1];var db=F.getFirestore(m[0].initializeApp(CFG,'me')),first=true;col=F.collection(db,'rehearsal');
+  F.getDoc(F.doc(col,id)).then(function(s){
+    var d=s.exists()?s.data():null;exists=!!d;ans=(d&&d.answers)||{};note=(d&&typeof d.note==='string')?d.note.slice(0,300):'';ready=true;draw();
+  },function(e){app.textContent='讀取失敗（'+(e&&e.code||'錯誤')+'），請重新整理';});
+},function(){app.textContent='目前連不上資料庫，請稍後再試';});
+})();
+</script>
+</body>
+</html>
