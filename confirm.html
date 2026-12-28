@@ -296,6 +296,27 @@ function render(){
   tb.appendChild(tbd);
   renderPlan(core2);renderCal(core2);
 }
+function renderPlan(core2){
+  var pl=$('plan'),ds=DATES.filter(function(d){return picks[d.k]&&!d.off;});
+  pl.textContent='';pl.appendChild(el('h3',null,'預排檢查（已選 '+ds.length+' 天）'));
+  if(!ds.length){var h=el('div',null,'點日曆或表格上方的日期，把想排練的日子標成黃框，這裡會告訴你每一天誰有問題、誰一次都來不了。選擇只存在你自己的瀏覽器，不影響別人。');h.style.cssText='color:var(--muted);font-size:14px';pl.appendChild(h);return;}
+  var clr=el('button','chip','清除選擇');clr.onclick=function(){picks={};savePicks();render();};pl.appendChild(clr);
+  ds.forEach(function(d){
+    var row=el('div','pd'),n=[],m=[],e=[];
+    people.forEach(function(p){if(p.g==='gift')return;var v=ans(p)[d.k];if(v==='n')n.push(p.n);else if(v==='m')m.push(p.n);else if(!v)e.push(p.n);});
+    row.appendChild(el('b',null,d.m+'/'+d.day+'（'+WD[d.w]+'）'+(d.show?' 初一演出':'')+'　'));
+    if(!n.length&&!m.length&&!e.length)row.appendChild(el('span','ok','全員都可以'));
+    [['n','不行',n],['m','不確定',m],['e','還沒填',e]].forEach(function(x){if(x[2].length){row.appendChild(document.createTextNode(' '));x[2].forEach(function(nm){row.appendChild(el('span','tag '+x[0],nm+'（'+x[1]+'）'));});}});
+    pl.appendChild(row);
+  });
+  var zero=people.filter(function(p){return p.g!=='gift'&&ds.every(function(d){return ans(p)[d.k]!=='y';});});
+  var z=el('div','pd');z.appendChild(el('b',null,'選的這幾天一天都來不了：'));
+  if(!zero.length)z.appendChild(el('span','ok','沒有'));else zero.forEach(function(p){z.appendChild(el('span','tag n',p.n));});
+  pl.appendChild(z);
+  var few=el('div','pd');few.appendChild(el('b',null,'只能來一天：'));var f1=people.filter(function(p){return p.g!=='gift'&&ds.filter(function(d){return ans(p)[d.k]==='y';}).length===1;});
+  if(!f1.length)few.appendChild(el('span','ok','沒有'));else f1.forEach(function(p){few.appendChild(el('span','tag m',p.n));});
+  pl.appendChild(few);
+}
 function renderCal(core2){
   var w=$('calw');w.textContent='';
   var req=people.filter(function(p){return p.g!=='gift';});
