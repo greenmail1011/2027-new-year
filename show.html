@@ -892,6 +892,7 @@ function optSave(){try{localStorage.setItem('show-opt',JSON.stringify(OPT));}cat
 var OPT={top:true,role:true,actor:true,m2:false};try{Object.assign(OPT,JSON.parse(localStorage.getItem('show-opt')||'{}'));}catch(e){}
 function whoLabel(w){return w.split('、').map(function(n){var a=ACTORS[n];if(!a)return OPT.role?n:'';return OPT.role?(OPT.actor?n+'（'+a+'）':n):OPT.actor?a:'';}).filter(Boolean).join('、');}
 function optShow(){document.body.classList.toggle('subTop',OPT.top);[].forEach.call(document.querySelectorAll('#start [data-o]'),function(b){var k=b.dataset.o,on=OPT[k];b.setAttribute('aria-pressed',on||k==='top');b.lastChild.textContent=k==='top'?(on?'上方':'下方'):on?'顯示':'隱藏';});}
+var wasLiving=false;
 function render(forward){
   var c=cues[idx];
   Object.keys(SC).forEach(function(n){SC[n].classList.toggle('on',n===c.scene);});
@@ -911,6 +912,8 @@ function render(forward){
   showVideo(!!c.video);
   stopNar();
   setMusic(mus(c.music));abShow();
+  if(c.scene==='living'&&!wasLiving)OPT.m2=true; /* 進入大掃除自動看動作影片，不用手動按；之後仍可按「看佛堂」 */
+  wasLiving=c.scene==='living';
   m2Show();
   if(forward&&c.sfx)SFX[c.sfx]();
   $('bLaugh').classList.toggle('joke',!!c.joke);
