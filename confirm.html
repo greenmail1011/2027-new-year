@@ -92,6 +92,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .sr .sn{flex:1;min-width:0;font-weight:700;font-size:14px}.sr .sn small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1.2}
 .sr input{flex:1 1 100%;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit;font-size:13px;margin:0 0 2px}
 .sr input.has{background:#FFF8E6;border-color:#E0A93B}
+.chip[disabled]{opacity:.4;cursor:default}
 .qb{width:40px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;color:#8a8f8c}
 .qb.y.on{background:var(--yes);border-color:var(--yes);color:#fff}.qb.m.on{background:#D9942A;border-color:#D9942A;color:#fff}.qb.n.on{background:#B5645D;border-color:#B5645D;color:#fff}
 .cal .cd.sel{box-shadow:0 0 0 3px #3b6fb0}
@@ -336,6 +337,25 @@ var LN='初一,初二,初三,初四,初五,初六,初七,初八,初九,初十,�
 var TERM={'2027-01-05':'小寒','2027-01-20':'大寒','2027-02-04':'立春'};
 function lunar(t){var n=Math.round((t-Date.UTC(2027,0,8))/86400000);if(n<0){var d=30+n;return LN[d-1];}
   if(n<=28){return n===0?'十二月':LN[n];}var m=n-29;return m===0?'正月':LN[m];}
+var UNDO=[],REDO=[];
+var LBL={y:'可以',m:'不確定',n:'不行'};
+function lblOf(k,v){var d=k.replace('#','');var q=d.split('-');return (+q[1])+'/'+(+q[2])+(k.indexOf('#')>0?' 備註':'')+' → '+(v==null||v===''?'清除':(LBL[v]||v));}
+function doSet(p,k,nv,rec){
+  if(!store){alert('資料庫還沒連上，請稍等再試');return Promise.reject();}
+  var a=ans(p),dk=k,old=a[dk];if(old===undefined)old=null;if(nv===''||nv===undefined)nv=null;
+  if(old===nv)return Promise.resolve();
+  return store.set(idOf(p.n),p,dk,nv,!!rows[idOf(p.n)]).then(function(){
+    if(rec!==false){UNDO.push({p:p,k:dk,old:old,nv:nv});if(UNDO.length>100)UNDO.shift();REDO=[];}
+    if(typeof renderSide==='function')renderSide();
+  });
+}
+function undo(){var a=UNDO.pop();if(!a)return;doSet(a.p,a.k,a.old,false).then(function(){REDO.push(a);renderSide();},function(){UNDO.push(a);});}
+function redo(){var a=REDO.pop();if(!a)return;doSet(a.p,a.k,a.nv,false).then(function(){UNDO.push(a);renderSide();},function(){REDO.push(a);});}
+document.addEventListener('keydown',function(e){
+  var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
+  if(!(e.metaKey||e.ctrlKey))return;var key=(e.key||'').toLowerCase();
+  if(key==='z'&&!e.shiftKey){e.preventDefault();undo();}else if((key==='z'&&e.shiftKey)||key==='y'){e.preventDefault();redo();}
+});
 function renderSide(){
   var sd=$('side');sd.textContent='';
   var d=DATES.filter(function(x){return x.k===active&&!x.off;})[0];
@@ -344,6 +364,8 @@ function renderSide(){
   sd.appendChild(el('h3',null,d.m+'/'+d.day+'（'+WD[d.w]+'）'+(d.show?' 初一演出':'')));
   var ev=(EV[k]||[]);if(ev.length){var ed=el('div','hint',ev.map(function(e){return e[0];}).join('；'));ed.style.marginBottom='4px';sd.appendChild(ed);}
   var bar=el('div','sbar'),pk=el('button','chip',picks[k]?'✔ 已預排（點一下取消）':'預排這天');pk.setAttribute('aria-pressed',!!picks[k]);pk.onclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};bar.appendChild(pk);
+  var ub=el('button','chip','↶ 復原');ub.disabled=!UNDO.length;ub.title=UNDO.length?'復原：'+UNDO[UNDO.length-1].p.n+' '+lblOf(UNDO[UNDO.length-1].k,UNDO[UNDO.length-1].nv)+'（Ctrl/⌘+Z）':'沒有可以復原的操作';ub.onclick=undo;
+  var rb=el('button','chip','↷ 重做');rb.disabled=!REDO.length;rb.title=REDO.length?'重做：'+REDO[REDO.length-1].p.n+' '+lblOf(REDO[REDO.length-1].k,REDO[REDO.length-1].nv)+'（Ctrl/⌘+Shift+Z）':'沒有可以重做的操作';rb.onclick=redo;bar.appendChild(ub);bar.appendChild(rb);
   var cl=el('button','chip','關閉');cl.onclick=function(){active=null;render();};bar.appendChild(cl);sd.appendChild(bar);
   var y=0,m=0,n=0,e=0;people.forEach(function(p){if(p.g==='gift')return;var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')n++;else e++;});
   sd.appendChild(el('div','hint','可以 '+y+'　不確定 '+m+'　不行 '+n+'　還沒填 '+e+'（不含發放禮物組）'));
@@ -352,10 +374,10 @@ function renderSide(){
   function row(p){
     var cur=ans(p)[k],r=el('div','sr'),nm=el('div','sn',p.n);var sm=[GN[p.g].replace('（暫不用填）','')].concat(p.r).filter(Boolean).join('・');nm.appendChild(el('small',null,sm));r.appendChild(nm);
     [['y','✓'],['m','？'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
-      b.onclick=function(){if(!store){alert('資料庫還沒連上，請稍等再試');return;}var nv=(cur===o[0])?null:o[0];b.disabled=true;store.set(idOf(p.n),p,k,nv,!!rows[idOf(p.n)]).catch(function(){alert('儲存失敗，請稍後再試');b.disabled=false;});};
+      b.onclick=function(){if(!store){alert('資料庫還沒連上，請稍等再試');return;}var nv=(cur===o[0])?null:o[0];b.disabled=true;doSet(p,k,nv).catch(function(){b.disabled=false;});};
       r.appendChild(b);});
     var ni=el('input',(ans(p)[k+'#']?'has':''));ni.placeholder='備註（例如幾點後可以）';ni.value=ans(p)[k+'#']||'';
-    var commit=function(){var nv=ni.value.trim();if((ans(p)[k+'#']||'')===nv)return;if(!store){alert('資料庫還沒連上');return;}store.set(idOf(p.n),p,k+'#',nv||null,!!rows[idOf(p.n)]).catch(function(){alert('備註儲存失敗');});};
+    var commit=function(){var nv=ni.value.trim();if((ans(p)[k+'#']||'')===nv)return;doSet(p,k+'#',nv||null);};
     ni.onblur=commit;ni.onkeydown=function(e){if(e.key==='Enter'){ni.blur();}};
     r.appendChild(ni);sd.appendChild(r);
   }
@@ -365,7 +387,7 @@ function renderSide(){
   todo.forEach(row);
   if(done.length){sd.appendChild(el('div','sg','已確認（'+done.length+'）'));done.forEach(row);}
   if(gift.length){sd.appendChild(el('div','sg','發放禮物組（不必填）'));gift.forEach(row);}
-  var nt=el('div','hint','再按一次同一個按鈕會取消。每個人下面的格子可以寫那天的備註，寫完按 Enter 或點別處就會存起來。');nt.style.marginTop='8px';sd.appendChild(nt);
+  var nt=el('div','hint','再按一次同一個按鈕會取消，按錯了可以用上面的「↶ 復原」或鍵盤 Ctrl／⌘＋Z（重做是 Shift＋Z）。每個人下面的格子可以寫那天的備註，寫完按 Enter 或點別處就會存起來。');nt.style.marginTop='8px';sd.appendChild(nt);
 }
 function renderCal(core2){
   var w=$('calw');w.textContent='';
