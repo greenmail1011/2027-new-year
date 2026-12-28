@@ -88,8 +88,10 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 @media(max-width:900px){.splitR{flex:1 1 100%;position:static;max-height:none}}
 .splitR h3{font-family:var(--serif);font-size:20px;margin:0 0 4px}.splitR .hint{color:var(--muted);font-size:14px}
 .sg{font-family:var(--serif);font-weight:700;background:#EEF2EC;border-radius:6px;padding:1px 8px;margin:10px 0 2px;font-size:14px}
-.sr{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #eef1ed}
+.sr{flex-wrap:wrap;display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #eef1ed}
 .sr .sn{flex:1;min-width:0;font-weight:700;font-size:14px}.sr .sn small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1.2}
+.sr input{flex:1 1 100%;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit;font-size:13px;margin:0 0 2px}
+.sr input.has{background:#FFF8E6;border-color:#E0A93B}
 .qb{width:40px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;color:#8a8f8c}
 .qb.y.on{background:var(--yes);border-color:var(--yes);color:#fff}.qb.m.on{background:#D9942A;border-color:#D9942A;color:#fff}.qb.n.on{background:#B5645D;border-color:#B5645D;color:#fff}
 .cal .cd.sel{box-shadow:0 0 0 3px #3b6fb0}
@@ -351,9 +353,13 @@ function renderSide(){
       [['y','✓'],['m','？'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
         b.onclick=function(){if(!store){alert('資料庫還沒連上，請稍等再試');return;}var nv=(cur===o[0])?null:o[0];b.disabled=true;store.set(idOf(p.n),p,k,nv,!!rows[idOf(p.n)]).catch(function(){alert('儲存失敗，請稍後再試');b.disabled=false;});};
         r.appendChild(b);});
+      var ni=el('input',(ans(p)[k+'#']?'has':''));ni.placeholder='備註（例如幾點後可以）';ni.value=ans(p)[k+'#']||'';
+      var commit=function(){var nv=ni.value.trim();if((ans(p)[k+'#']||'')===nv)return;if(!store){alert('資料庫還沒連上');return;}store.set(idOf(p.n),p,k+'#',nv||null,!!rows[idOf(p.n)]).catch(function(){alert('備註儲存失敗');});};
+      ni.onblur=commit;ni.onkeydown=function(e){if(e.key==='Enter'){ni.blur();}};
+      r.appendChild(ni);
       sd.appendChild(r);});
   });
-  var nt=el('div','hint','再按一次同一個按鈕會取消。備註請點表格裡的名字填寫。');nt.style.marginTop='8px';sd.appendChild(nt);
+  var nt=el('div','hint','再按一次同一個按鈕會取消。每個人下面的格子可以寫那天的備註，寫完按 Enter 或點別處就會存起來。');nt.style.marginTop='8px';sd.appendChild(nt);
 }
 function renderCal(core2){
   var w=$('calw');w.textContent='';
@@ -372,7 +378,7 @@ function renderCal(core2){
     if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
       var y=0,m=0,nn=0;req.forEach(function(p){var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')nn++;});
       if(dt.show)c.appendChild(el('span','ct','★初一演出'));
-      c.appendChild(el('span','ct','✓'+y+' ？'+m+' ✗'+nn));
+      c.appendChild(el('span','ct','✓'+y+' ？'+m+' ✗'+nn));var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc)c.appendChild(el('span','ct','📝備註 '+nc));
       var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
       c.title=bad?badl.map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以';
