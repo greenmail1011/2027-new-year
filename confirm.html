@@ -80,6 +80,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .cal .cd b{font-family:var(--serif);font-size:15px}.cal .cd.sun b,.cal .cd.sat b{color:var(--accent)}
 .cal .cd.cand{border-color:#9bb8ac}.cal .cd.pk{outline:3px solid #E0A93B;outline-offset:-2px;background:#FFF8E6}
 .cal .cd .ct{display:block;line-height:1.35}.cal .cd .miss{display:block;font-weight:700}.cal .cd .miss.bad{color:var(--accent)}.cal .cd .miss.good{color:var(--yes)}
+.cal .ev{display:block;font-size:11px;line-height:1.3;border-radius:3px;padding:0 4px;margin:2px 0;color:#fff;overflow-wrap:anywhere}.ev.c{background:#C95B3E}.ev.d{background:#D9AE4E;color:#3a2e0d}.ev.h{background:#5C9468}.ev.p{background:#8E5BB0}.ev.r{background:#4E7FB5}.ev.w{background:#fff;color:#C4362B;border:1px solid #C4362B}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
 @media(max-width:600px){.cal .cd{min-height:62px;font-size:11px}}
 /* 編輯視窗 */
@@ -155,6 +156,30 @@ function buildDates(){
   Object.keys(rows||{}).forEach(function(id){var a=rows[id].answers||{};Object.keys(a).forEach(function(k){if(/^2027-0[12]-\d\d$/.test(k))set[k]=1;});});
   DATES=Object.keys(set).sort().map(function(k){var p=k.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return {k:k,m:+p[1],day:+p[2],w:d.getUTCDay(),off:OFF[k]||'',show:k==='2027-02-06',extra:BASE.indexOf(k)<0};});
 }
+var EV={
+'2026-12-27':[['上午9點 10.青少年班','c'],['上午9點 11.高中大專班','c'],['上午10點 10.長青班','c'],['（另有4個，截圖未顯示）','c']],
+'2026-12-28':[['宏宗值夜｜曾安誠','d'],['下午7:30 戲劇組｜新春活動練習','r']],
+'2026-12-31':[['宏宗值夜｜黃文任','d']],
+'2027-01-01':[['敦化班(2)','c'],['中華民國開國紀念日／元旦','h']],
+'2027-01-02':[['敦化班(2)','c'],['彌勒山值夜｜莊銘章、范植勇','d']],
+'2027-01-03':[['敦化班(2)','c']],
+'2027-01-08':[['初一拜香','c']],
+'2027-01-09':[['中華宏宗傳統文化推廣協會會員大會','c'],['下午7:30 實體｜壇辦班','r'],['下午7:30 這天有衝突要特別留意（新…）','w']],
+'2027-01-10':[['上午9點 分壇經理會','c'],['下午1點 3.經典共修聯誼及美食饗宴','c']],
+'2027-01-13':[['下午7:30 分壇三組會議','c']],
+'2027-01-16':[['彌勒山值夜｜莊銘章、范植勇','d'],['點傳師會議(4)','c']],
+'2027-01-17':[['上午8點 年末懺悔班','c']],
+'2027-01-23':[['下午6:30 宏宗年末聚餐','p']],
+'2027-01-24':[['上午9點 11.青少年班','c'],['上午9點 12.高中大專班','c'],['上午11:30 22.青年韜課館','c']],
+'2027-01-26':[['宏宗值夜｜莊銘章','d']],
+'2027-01-28':[['宏宗值夜｜曾安誠','d']],
+'2027-01-30':[['彌勒山值夜｜莊銘章、范植勇','d']],
+'2027-01-31':[['宏宗值夜｜黃文任','d']],
+'2027-02-03':[['彌勒山晚餐','d']],
+'2027-02-04':[['農曆春節假日','h'],['農民節','h'],['立春','h']],
+'2027-02-05':[['農曆除夕','h']],
+'2027-02-06':[['農曆春節','h'],['初一拜香','c'],['彌勒祖師萬壽','c'],['新春團拜','c']]
+};
 var $=function(i){return document.getElementById(i);};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function idOf(name){var b=new TextEncoder().encode(name),h='p';for(var i=0;i<b.length;i++)h+=('0'+b[i].toString(16)).slice(-2);return h;}
@@ -273,17 +298,19 @@ function renderCal(core2){
   var w=$('calw');w.textContent='';
   var req=people.filter(function(p){return p.g!=='gift';});
   var byK={};DATES.forEach(function(d){byK[d.k]=d;});
-  [[2027,1],[2027,2]].forEach(function(ym){
+  [[2026,12],[2027,1],[2027,2]].forEach(function(ym){
     w.appendChild(el('div','calh',ym[0]+' 年 '+ym[1]+' 月'));
     var g=el('div','cal');'日一二三四五六'.split('').forEach(function(x,i){g.appendChild(el('div','ch'+(i===0||i===6?' s':''),x));});
-    var first=new Date(Date.UTC(ym[0],ym[1]-1,1)).getUTCDay(),n=new Date(Date.UTC(ym[0],ym[1],0)).getUTCDate();
+    var d0=(ym[0]===2026?27:1),first=new Date(Date.UTC(ym[0],ym[1]-1,d0)).getUTCDay(),n=new Date(Date.UTC(ym[0],ym[1],0)).getUTCDate();
     for(var i=0;i<first;i++)g.appendChild(el('div','cd blank'));
-    for(var day=1;day<=n;day++){(function(day){
+    for(var day=d0;day<=n;day++){(function(day){
       var k=ym[0]+'-'+('0'+ym[1]).slice(-2)+'-'+('0'+day).slice(-2),dt=byK[k],wd=new Date(Date.UTC(ym[0],ym[1]-1,day)).getUTCDay();
       var late=(ym[1]===2&&day>6);
       var c=el('div','cd'+(wd===0?' sun':'')+(wd===6?' sat':''));c.appendChild(el('b',null,String(day)));
+      (EV[k]||[]).forEach(function(e){c.appendChild(el('span','ev '+e[1],e[0]));});
+      if(ym[0]===2026){c.title=(EV[k]||[]).length?'':'';g.appendChild(c);return;}
       if(late){c.classList.add('x');g.appendChild(c);return;}
-      if(dt&&dt.off){c.classList.add('o');c.appendChild(el('span','ct','不排：'+dt.off));g.appendChild(c);return;}
+      if(dt&&dt.off){c.classList.add('o');c.insertBefore(el('span','ct','不排：'+dt.off),c.children[1]||null);g.appendChild(c);return;}
       if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
         var y=0,m=0,nn=0;req.forEach(function(p){var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')nn++;});
         if(dt.show)c.appendChild(el('span','ct','★初一演出'));
@@ -297,7 +324,7 @@ function renderCal(core2){
       g.appendChild(c);})(day);}
     w.appendChild(g);
   });
-  var h=el('div','note','日曆說明：有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下標成預排（黃框）。沒框的日子（例如週日、週一）點一下就會加入候選日，讓大家去填。');w.appendChild(h);
+  var h=el('div','note','日曆說明：彩色小條是道務活動（橘＝班務會議、黃＝值夜、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意）。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下標成預排（黃框）。沒框的日子（例如週日、週一）點一下就會加入候選日，讓大家去填。');w.appendChild(h);
 }
 function renderPlan(core2){
   var pl=$('plan'),ds=DATES.filter(function(d){return picks[d.k]&&!d.off;});
