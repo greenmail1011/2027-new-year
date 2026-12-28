@@ -91,7 +91,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .sc{display:flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:8px;padding:2px 3px 2px 6px;background:#fff;min-width:0}
 .sc.s-y{background:#E3F3EA;border-color:#9fcdb8}.sc.s-m{background:#FDF0C9;border-color:#e6c46f}.sc.s-n{background:#F9DDD9;border-color:#d99a93}
-.sc .sn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.sc .sn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:700;line-height:1.25}.sc .sn small{display:block;font-weight:400;font-size:11px;color:#5f6a63;overflow:hidden;text-overflow:ellipsis}
 .sc .qb{width:28px;height:28px;font-size:14px;border-radius:6px;padding:0;flex:0 0 28px}
 .sc .qb.nb{font-size:12px;opacity:.45}.sc .qb.nb.has{opacity:1;background:#FFF3D0;border-color:#E0A93B}
 .nrow{grid-column:1 / span 2}.nrow input{width:100%;border:1px solid #E0A93B;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
@@ -242,7 +242,7 @@ function render(){
   var td=$('todo');td.textContent='';
   if(none.length){
     td.hidden=false;
-    if(none.length){var d1=el('div');d1.appendChild(el('b',null,'還沒填：'));none.forEach(function(p){var b=el('button','nm',p.n);b.onclick=function(){openEdit(p);};d1.appendChild(b);});td.appendChild(d1);}
+    if(none.length){var d1=el('div');d1.appendChild(el('b',null,'還沒填：'));none.forEach(function(p){var b=el('button','nm',p.n+(p.r.length?'（'+p.r[0]+'）':''));b.onclick=function(){active=active||null;openEdit(p);};d1.appendChild(b);});td.appendChild(d1);}
   }else td.hidden=true;
   // 群組篩選
   var gf=$('gf');gf.textContent='';
@@ -382,7 +382,7 @@ function renderSide(){
   function mkgrid(list){var g=el('div','sgrid');list.forEach(function(p){row(g,p);});sd.appendChild(g);}
   function row(g,p){
     var cur=ans(p)[k],note=ans(p)[k+'#']||'';
-    var r=el('div','sc'+(cur?' s-'+cur:'')),nm=el('div','sn',p.n);nm.title=[GN[p.g].replace('（暫不用填）',''),p.r.join('、')].filter(Boolean).join('・')+(note?'\n備註：'+note:'');r.appendChild(nm);
+    var r=el('div','sc'+(cur?' s-'+cur:'')),nm=el('div','sn',p.n);if(p.r.length){var rs_=el('small',null,p.r.join('・'));nm.appendChild(rs_);}nm.title=[GN[p.g].replace('（暫不用填）',''),p.r.join('、')].filter(Boolean).join('・')+(note?'\n備註：'+note:'');r.appendChild(nm);
     [['y','✓'],['m','△'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
       b.onclick=function(){var nv=(cur===o[0])?null:o[0];b.disabled=true;doSet(p,k,nv).catch(function(){b.disabled=false;});};
       r.appendChild(b);});
