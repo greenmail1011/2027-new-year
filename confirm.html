@@ -82,6 +82,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .cal .cd .ct{display:block;line-height:1.35}.cal .cd .miss{display:block;font-weight:700}.cal .cd .miss.bad{color:var(--accent)}.cal .cd .miss.good{color:var(--yes)}
 .cal .ev{display:block;font-size:11px;line-height:1.3;border-radius:3px;padding:0 4px;margin:2px 0;color:#fff;overflow-wrap:anywhere}.ev.c{background:#C95B3E}.ev.d{background:#D9AE4E;color:#3a2e0d}.ev.h{background:#5C9468}.ev.p{background:#8E5BB0}.ev.r{background:#4E7FB5}.ev.w{background:#fff;color:#C4362B;border:1px solid #C4362B}
 .cal .rm{display:block;margin-top:3px;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:0 6px;cursor:pointer}
+.cal .cd.m1{border-top:3px solid var(--accent)}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
 @media(max-width:600px){.cal .cd{min-height:62px;font-size:11px}}
 /* 編輯視窗 */
@@ -299,55 +300,30 @@ function renderCal(core2){
   var w=$('calw');w.textContent='';
   var req=people.filter(function(p){return p.g!=='gift';});
   var byK={};DATES.forEach(function(d){byK[d.k]=d;});
-  [[2026,12],[2027,1],[2027,2]].forEach(function(ym){
-    w.appendChild(el('div','calh',ym[0]+' 年 '+ym[1]+' 月'));
-    var g=el('div','cal');'日一二三四五六'.split('').forEach(function(x,i){g.appendChild(el('div','ch'+(i===0||i===6?' s':''),x));});
-    var d0=(ym[0]===2026?27:1),first=new Date(Date.UTC(ym[0],ym[1]-1,d0)).getUTCDay(),n=new Date(Date.UTC(ym[0],ym[1],0)).getUTCDate();
-    for(var i=0;i<first;i++)g.appendChild(el('div','cd blank'));
-    for(var day=d0;day<=n;day++){(function(day){
-      var k=ym[0]+'-'+('0'+ym[1]).slice(-2)+'-'+('0'+day).slice(-2),dt=byK[k],wd=new Date(Date.UTC(ym[0],ym[1]-1,day)).getUTCDay();
-      var late=(ym[1]===2&&day>6);
-      var c=el('div','cd'+(wd===0?' sun':'')+(wd===6?' sat':''));c.appendChild(el('b',null,String(day)));
-      (EV[k]||[]).forEach(function(e){c.appendChild(el('span','ev '+e[1],e[0]));});
-      if(ym[0]===2026){c.title=(EV[k]||[]).length?'':'';g.appendChild(c);return;}
-      if(late){c.classList.add('x');g.appendChild(c);return;}
-      if(dt&&dt.off){c.classList.add('o');c.insertBefore(el('span','ct','不排：'+dt.off),c.children[1]||null);g.appendChild(c);return;}
-      if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
-        var y=0,m=0,nn=0;req.forEach(function(p){var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')nn++;});
-        if(dt.show)c.appendChild(el('span','ct','★初一演出'));
-        c.appendChild(el('span','ct','✓'+y+' ？'+m+' ✗'+nn));
-        var bad=core2.filter(function(p){return ans(p)[k]!=='y';}).length;
-        c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
-        c.title=(bad?core2.filter(function(p){return ans(p)[k]!=='y';}).map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以');
-        c.onclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};
-        if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
-      }else{c.title='點一下加入這天當候選日';
-        c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;saveExtra();savePicks();render();};}
-      g.appendChild(c);})(day);}
-    w.appendChild(g);
-  });
-  var h=el('div','note','日曆說明：彩色小條是道務活動（橘＝班務會議、黃＝值夜、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意）。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下標成預排（黃框）。沒框的日子（例如週日、週一）點一下就會加入候選日，讓大家去填；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。');w.appendChild(h);
-}
-function renderPlan(core2){
-  var pl=$('plan'),ds=DATES.filter(function(d){return picks[d.k]&&!d.off;});
-  pl.textContent='';pl.appendChild(el('h3',null,'預排檢查（已選 '+ds.length+' 天）'));
-  if(!ds.length){var h=el('div',null,'點表格上方的日期，把想排練的日子標成黃框，這裡會告訴你每一天誰有問題、誰一次都來不了。選擇只存在你自己的瀏覽器，不影響別人。');h.style.cssText='color:var(--muted);font-size:14px';pl.appendChild(h);return;}
-  var clr=el('button','chip','清除選擇');clr.onclick=function(){picks={};savePicks();render();};pl.appendChild(clr);
-  ds.forEach(function(d){
-    var row=el('div','pd'),n=[],m=[],e=[];
-    people.forEach(function(p){if(p.g==='gift')return;var v=ans(p)[d.k];if(v==='n')n.push(p.n);else if(v==='m')m.push(p.n);else if(!v)e.push(p.n);});
-    row.appendChild(el('b',null,d.m+'/'+d.day+'（'+WD[d.w]+'）'+(d.show?' 初一演出':'')+'　'));
-    if(!n.length&&!m.length&&!e.length)row.appendChild(el('span','ok','全員都可以'));
-    [['n','不行',n],['m','不確定',m],['e','還沒填',e]].forEach(function(x){if(x[2].length){row.appendChild(document.createTextNode(' '));x[2].forEach(function(nm){row.appendChild(el('span','tag '+x[0],nm+'（'+x[1]+'）'));});}});
-    pl.appendChild(row);
-  });
-  var zero=people.filter(function(p){return p.g!=='gift'&&ds.every(function(d){return ans(p)[d.k]!=='y';});});
-  var z=el('div','pd');z.appendChild(el('b',null,'選的這幾天一天都來不了：'));
-  if(!zero.length)z.appendChild(el('span','ok','沒有'));else zero.forEach(function(p){z.appendChild(el('span','tag n',p.n));});
-  pl.appendChild(z);
-  var few=el('div','pd');few.appendChild(el('b',null,'只能來一天：'));var f1=people.filter(function(p){return p.g!=='gift'&&ds.filter(function(d){return ans(p)[d.k]==='y';}).length===1;});
-  if(!f1.length)few.appendChild(el('span','ok','沒有'));else f1.forEach(function(p){few.appendChild(el('span','tag m',p.n));});
-  pl.appendChild(few);
+  var g=el('div','cal');'日一二三四五六'.split('').forEach(function(x,i){g.appendChild(el('div','ch'+(i===0||i===6?' s':''),x));});
+  var t0=Date.UTC(2026,11,27),t1=Date.UTC(2027,1,6);
+  for(var t=t0;t<=t1;t+=86400000){(function(t){
+    var D=new Date(t),yy=D.getUTCFullYear(),mm=D.getUTCMonth()+1,day=D.getUTCDate(),wd=D.getUTCDay();
+    var k=yy+'-'+('0'+mm).slice(-2)+'-'+('0'+day).slice(-2),dt=byK[k];
+    var c=el('div','cd'+(wd===0?' sun':'')+(wd===6?' sat':'')+(day===1?' m1':''));
+    c.appendChild(el('b',null,(day===1||t===t0)?mm+'/'+day:String(day)));
+    (EV[k]||[]).forEach(function(e){c.appendChild(el('span','ev '+e[1],e[0]));});
+    if(yy===2026){g.appendChild(c);return;}
+    if(dt&&dt.off){c.classList.add('o');c.insertBefore(el('span','ct','不排：'+dt.off),c.children[1]||null);g.appendChild(c);return;}
+    if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
+      var y=0,m=0,nn=0;req.forEach(function(p){var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')nn++;});
+      if(dt.show)c.appendChild(el('span','ct','★初一演出'));
+      c.appendChild(el('span','ct','✓'+y+' ？'+m+' ✗'+nn));
+      var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;
+      c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
+      c.title=bad?badl.map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以';
+      c.onclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};
+      if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
+    }else{c.title='點一下加入這天當候選日';
+      c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;saveExtra();savePicks();render();};}
+    g.appendChild(c);})(t);}
+  w.appendChild(g);
+  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。彩色小條是道務活動（橘＝班務會議、黃＝值夜、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意）。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下標成預排（黃框）。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
 }
 
 // ── 編輯 ──
