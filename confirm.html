@@ -138,7 +138,6 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 <div class="wrap">
   <div class="eyebrow">2027 教定區新春團拜｜門神報喜・阿嬤辦桌迎金羊</div>
   <h1>1～2 月出席確認</h1>
-  <p class="lead">一張表看到每個人 1 月到 2/6 的時間。點名字或格子，就能更新自己的安排。</p>
   <div class="status" id="status">連線中…</div>
 
   <div class="cards" id="cards"></div>
@@ -157,7 +156,6 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
     </span>
   </div>
   <div class="scroll"><table id="tb"></table></div>
-  <p class="note">每一天的人數統計包含上面全部的人。右上角小紅點代表那一格有備註，點進去看。灰色是已決定不排練的日子。2/6（大年初一）是正式演出，請大家都確認。想排別的日子（不一定是週二、週六）用上面的「加日期」。點日期可以預排，「沒到齊」那一列看每天戲劇＋門神缺幾人，滑鼠停在上面（手機長按）會顯示是誰。</p>
 </div>
 
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
@@ -367,7 +365,7 @@ document.addEventListener('keydown',function(e){
 function renderSide(){
   var sd=$('side');sd.textContent='';
   var d=DATES.filter(function(x){return x.k===active&&!x.off;})[0];
-  if(!d){sd.appendChild(el('h3',null,'逐一確認'));sd.appendChild(el('div','hint','點日曆上的任何一天（沒框的日子點一下會先加入），這裡就會列出所有人，一個個按 ✓（可以）、△（不確定）、✗（不行），按下去馬上存起來。'));return;}
+  if(!d){sd.appendChild(el('h3',null,'逐一確認'));sd.appendChild(el('div','hint','點日曆上的一天'));return;}
   var k=d.k;
   sd.appendChild(el('h3',null,d.m+'/'+d.day+'（'+WD[d.w]+'）'+(d.show?' 初一演出':'')));
   var ev=(EV[k]||[]);if(ev.length){var ed=el('div','hint',ev.map(function(e){return e[0];}).join('；'));ed.style.marginBottom='4px';sd.appendChild(ed);}
@@ -376,7 +374,7 @@ function renderSide(){
   var rb=el('button','chip','↷ 重做');rb.disabled=!REDO.length;rb.title=REDO.length?'重做：'+REDO[REDO.length-1].p.n+' '+lblOf(REDO[REDO.length-1].k,REDO[REDO.length-1].nv)+'（Ctrl/⌘+Shift+Z）':'沒有可以重做的操作';rb.onclick=redo;bar.appendChild(ub);bar.appendChild(rb);
   var cl=el('button','chip','關閉');cl.onclick=function(){active=null;render();};bar.appendChild(cl);sd.appendChild(bar);
   var y=0,m=0,n=0,e=0;people.forEach(function(p){if(p.g==='gift')return;var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')n++;else e++;});
-  sd.appendChild(el('div','hint','可以 '+y+'　不確定 '+m+'　不行 '+n+'　還沒填 '+e+'（不含發放禮物組）'));
+  sd.appendChild(el('div','hint','✓ '+y+'　△ '+m+'　✗ '+n+'　未填 '+e));
   var notes=people.filter(function(p){return ans(p)[k+'#'];});
   if(notes.length){var nb=el('div','sg','備註');sd.appendChild(nb);notes.forEach(function(p){var l=el('div','hint',p.n+'（'+(ans(p)[k]==='y'?'可以':ans(p)[k]==='m'?'不確定':ans(p)[k]==='n'?'不行':'未填')+'）：'+ans(p)[k+'#']);l.style.cssText='padding:2px 0;color:#7a5a12';sd.appendChild(l);});}
   function mkgrid(list){var g=el('div','sgrid');list.forEach(function(p){row(g,p);});sd.appendChild(g);}
@@ -400,7 +398,6 @@ function renderSide(){
   if(!todo.length){var okd=el('div','hint','全部都確認了 🎉');okd.style.padding='6px 0';sd.appendChild(okd);}else mkgrid(todo);
   if(done.length){sd.appendChild(el('div','sg','已確認（'+done.length+'）'));mkgrid(done);}
   if(gift.length){sd.appendChild(el('div','sg','發放禮物組（不必填）'));mkgrid(gift);}
-  var nt=el('div','hint','再按一次同一個按鈕會取消，按錯了可以用上面的「↶ 復原」或鍵盤 Ctrl／⌘＋Z（重做是 Shift＋Z）。每個人下面的格子可以寫那天的備註，寫完按 Enter 或點別處就會存起來。');nt.style.marginTop='8px';sd.appendChild(nt);
 }
 function renderCal(core2){
   var w=$('calw');w.textContent='';
@@ -429,7 +426,6 @@ function renderCal(core2){
       c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;saveExtra();savePicks();render();};}
     fin();})(t);}
   w.appendChild(g);
-  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。格子底色代表戲劇＋門神到齊的程度（綠＝全員可以、黃＝缺 1～2 人、紅＝缺 3 人以上、白＝還沒人填）。彩色小條是道務活動（橘＝班務會議、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意），紅色粗框是你標記的預定排練日（右邊按「標記為預定排練」，或在格子上連點兩下）。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下選那天，右邊（手機在下面）會列出所有人，一個個按 ✓△✗ 確認；沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
 }
 
 // ── 編輯 ──
