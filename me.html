@@ -75,7 +75,7 @@ function draw(){
   app.textContent='';
   app.appendChild(el('div','hi',name+' 您好 🙂'));
   var n=pending();
-  app.appendChild(el('div','banner'+(n?'':' ok'),n?'還有 '+n+' 天還沒確認，請每一天都點一下':'全部確認完成，謝謝！之後要改隨時可以再點'));
+  app.appendChild(el('div','banner'+(n?'':' ok'),n?'還有 '+n+' 天還沒確認，請協助確認':'全部確認完成，謝謝！之後要改隨時可以再點'));
   DAYS.forEach(function(d){
     var k=d[0],p=k.split('-'),c=el('div','card'+(ans[k]?'':' todo'));
     var h=el('div','d',(+p[1])+'/'+(+p[2]));h.appendChild(el('small',null,'（'+d[1]+'）'));c.appendChild(h);
