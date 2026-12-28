@@ -620,6 +620,7 @@ function buildCues(md){
       var who=d.spk.indexOf('全體')===0?'全體':d.spk.split('（')[0];
       if(prop==='lid')prop=null;
       if(tx.indexOf('寫「春嬌」')===0)prop='lid';
+      if(phase===3&&who==='全體'&&tx==='過年囉！')push({who:'小寶、妞妞',line:'哇！小羊！謝謝阿嬤！',parts:['哇！小羊！謝謝阿嬤！'],tr:'',note:'小寶、妞妞看著金羊，驚喜。（投影頁加的一步，劇本沒寫）\n小寶＝'+ACTORS['小寶']+'　妞妞＝'+ACTORS['妞妞']}),tx='過～年～囉～！';
       if(ZH[tx]){tx=ZH[tx];tr='';}
       var ss=tr?[tx]:shortJoin(sentences(tx).map(function(x){return ZH[x]||x;}));
       ss.forEach(function(p,k){
