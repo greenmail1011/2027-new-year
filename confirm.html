@@ -199,6 +199,7 @@ function buildDates(){
   Object.keys(rows||{}).forEach(function(id){var a=rows[id].answers||{};Object.keys(a).forEach(function(k){if(/^2027-0[12]-\d\d$/.test(k))set[k]=1;});});
   DATES=Object.keys(set).sort().map(function(k){var p=k.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return {k:k,m:+p[1],day:+p[2],w:d.getUTCDay(),off:OFF[k]||'',show:k==='2027-02-06',extra:BASE.indexOf(k)<0};});
 }
+var TODAYK=(function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})();
 var EV={
 '2026-12-27':[['上午9點 10.青少年班','c'],['上午9點 11.高中大專班','c'],['上午10點 10.長青班','c'],['（另有4個，截圖未顯示）','c']],
 '2026-12-28':[['下午7:30 戲劇組｜新春活動練習','r']],
@@ -429,7 +430,7 @@ function renderCal(core2){
     var k=yy+'-'+('0'+mm).slice(-2)+'-'+('0'+day).slice(-2),dt=byK[k];
     var c=el('div','cd'+(wd===0?' sun':'')+(wd===6?' sat':'')+(day===1?' m1':''));
     var nb=el('b',null,(day===1||t===t0)?mm+'/'+day:String(day));c.appendChild(nb);var lu=el('small',null,'（'+(TERM[k]||lunar(t))+'）');lu.style.cssText='color:#8a8f8c;font-size:11px;margin-left:3px';c.appendChild(lu);
-    var tt=[mm+'/'+day+'（'+WD[wd]+'）'];(EV[k]||[]).forEach(function(e){var x=el('span','ev '+e[1],e[0]);x.title=e[0];c.appendChild(x);tt.push(e[0]);});function fin(){if(typeof extraT!=='undefined')tt.push(extraT);c.title=tt.join('\n');g.appendChild(c);}
+    var tt=[mm+'/'+day+'（'+WD[wd]+'）'];(k<TODAYK?[]:(EV[k]||[])).forEach(function(e){var x=el('span','ev '+e[1],e[0]);x.title=e[0];c.appendChild(x);tt.push(e[0]);});function fin(){if(typeof extraT!=='undefined')tt.push(extraT);c.title=tt.join('\n');g.appendChild(c);}
     if(yy===2026){fin();return;}
     if(dt&&dt.off){c.classList.add('o');c.insertBefore(el('span','ct','不排：'+dt.off),c.children[1]||null);fin();return;}
     if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
