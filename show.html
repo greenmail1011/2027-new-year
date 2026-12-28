@@ -688,7 +688,7 @@ var doorAu=new Audio('sfx/door.mp3?v=2');doorAu.preload='auto';
 var VO={},narOn=null,narT=0,ducked=null,noNar=false;
 try{noNar=localStorage.getItem('show-nonar')==='1';}catch(e){}
 ['N1','N2','N3','N5','N6','laugh','chuckle'].forEach(function(k){
-  var u='voice/'+k+'.mp3?v=3',a=new Audio(u);a.preload='auto';VO[k]=a;
+  var u='voice/'+k+'.mp3?v=4',a=new Audio(u);a.preload='auto';VO[k]=a;
   GVP.push(fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){if(a.paused)a.src=URL.createObjectURL(b);}));
 });
 /* 旁白時配樂壓低，念完或按下一步就恢復 */
