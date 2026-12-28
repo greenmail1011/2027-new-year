@@ -6,6 +6,9 @@
 <style>:root{--blur:url(data:image/webp;base64,UklGRoIBAABXRUJQVlA4IHYBAAAwCACdASowABkAPsFQoEwnpCMiMBVaqPAYCWIArDlBVkGaXpdGfVLlReXhaMg1b/pYm1GCNbW5Z4KEDH+caZ0vGbLh4AJXSi7LGAD+/Mi2CG0LQ7Zj2feQP9mRhVm0rnFqFQQUXR56l4V8Q/nXbWtZ6LePmrrnNfqo0Dh01Dsxxhq8XVtO1Ous19S+D4popJ6ndSaGqx/Yf3ZecZMFG65Yrkp5C+3N80bNslKqKE7qaTq9jsNwSowyaoiPQo5lYTyLu/+rtRZKA8f30l1Tmje5R+KNNGgr51wAsqkjHN36g/QZpkciE25olPEuyMCVMB3/jb4GmMsAkp8oq2wHsGCrmpZvJdb6ulS6IL4mxyJc+Jywm6wPG01vmfsIsLi/hbOGg+d9+97hRFdGk80t3+D4TG71WNdzPAwN8W/rOhuadFvBpFA3xy0xjL4W7Kn1c/v46tPO3F5n6avMjBgP9K8dclb2ACiy2nuyOaDjuBeQfUGvDQAAAA==)} /* 首頁封面的模糊縮圖，正圖載到前先顯示 */</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>門神報喜・阿嬤辦桌迎金羊｜演出投影</title>
 <meta name="description" content="2027 教定區新春團拜節目《門神報喜・阿嬤辦桌迎金羊》演出投影頁，有背景畫面、字幕、音樂與角色配音。">
 <link rel="canonical" href="https://greenmail1011.github.io/2027-new-year/show.html">
@@ -514,7 +517,7 @@ var ORIG=PHOTOS.then(function(){return COVER;}).then(function(){return Promise.r
 var ROLES=['阿嬤','阿誠','麗玲','小寶','妞妞','春嬌'];
 var ACTORS={'阿嬤':'冠德','阿誠':'瑋德','麗玲':'羽芯','小寶':'冠麟','妞妞':'欣柔','春嬌':'佳慧'};
 /* 開場兩首各有 A、B 兩版，現場可切換（右上角、鍵盤 1／2、提示視窗），記在這台電腦 */
-var AB={'M0-1':'A','M0-2':'A'},abN=0;try{var ab0=JSON.parse(localStorage.getItem('show-ab')||'{}');Object.keys(AB).forEach(function(k){if(ab0[k]==='B')AB[k]='B';});}catch(e){}
+var AB={'M0-1':'A','M0-2':'B'},abN=0;/* 投票定案：無人機 A 版、門神出場 B 版，不再切換 */
 function mus(k){return AB[k]?k+AB[k]:k;}
 var TRACK={'M0-1A':{f:'M0-1_A.mp3',loop:true,v:.85},'M0-1B':{f:'M0-1_B.mp3',loop:true,v:.85},'M0-2A':{f:'M0-2_A.mp3',v:.85},'M0-2B':{f:'M0-2_B.mp3',v:.85},
   M1:{f:'M1_v3-web.mp3'},M2:{f:'M2-v1-web.mp3'},M3:{f:'M3-web.mp3',loop:true,v:.28},M4:{f:'M4-web.mp3'},M5:{f:'M5-web.mp3',loop:true},
@@ -578,8 +581,8 @@ function buildCues(md){
     if(ln.indexOf('### ')===0){
       var h=ln.slice(4);
       if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';
-        push({dark:true,music:'M0-1',note:'M0-1 起。全場熄燈，兩台無人機各牽 5 顆氣球，從大門一左一右繞過觀眾席上方，飛到舞台兩側（約 1 分鐘）。畫面同步播龍華廳虛擬飛行，最後停在木門。飛到了再按下一步。\n現場要全黑就按 B。\n換音樂：鍵盤 1＝A 版、2＝B 版。'});
-        push({walk:true,music:'M0-2',note:'M0-2 起。畫面門神走出鏡頭（8 秒），接著真人門神走上台。就定位後按下一步。\n換音樂：鍵盤 1＝A 版、2＝B 版。'});
+        push({dark:true,music:'M0-1',note:'M0-1 起。全場熄燈，兩台無人機各牽 5 顆氣球，從大門上方二樓一左一右起飛，繞過觀眾席上方，飛到舞台兩側（約 1 分鐘）。畫面同步播龍華廳虛擬飛行，最後停在木門。飛到了再按下一步。\n現場要全黑就按 B。'});
+        push({walk:true,music:'M0-2',note:'M0-2 起。畫面門神走出鏡頭（8 秒），接著真人門神走上台。就定位後按下一步。'});
         push({empty:true,note:'M1 起（前面加 8 拍）。主門神持兵器亮相、門神持大旗上場。整首跳完再按下一步（門神回門板、開門）。'});push({ret:true,empty:true,sfx:'door',note:'M1 跳完再按到這一步：金光一閃，門神瞬間回到門板上，門自動打開。\n開門迎客：阿嬤出現在門中間。'});}
       else if(h.indexOf('第二階段')===0){phase=2;sec='二、歡樂大掃除';}
       else if(h.indexOf('第三階段')===0){phase=3;sec='三、家庭話劇';}
@@ -923,7 +926,7 @@ function render(forward){
   opDraw();
 }
 /* 換 A／B 版：從頭播，門神走出來的影片也重來 */
-function abKey(){var c=running&&cues[idx];return c&&AB[c.music]?c.music:null;}
+function abKey(){return null;}
 function abSet(v){var k=abKey();if(!k)return;AB[k]=v;abN++;try{localStorage.setItem('show-ab',JSON.stringify(AB));}catch(e){}
   if(cur===k+v){AU[cur].currentTime=0;if(paused)togglePause();}else setMusic(k+v);
   gvMode=null;gateVideo(cues[idx]);abShow();opDraw();}
