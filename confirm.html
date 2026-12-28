@@ -343,7 +343,7 @@ var LN='初一,初二,初三,初四,初五,初六,初七,初八,初九,初十,�
 var TERM={'2027-01-05':'小寒','2027-01-20':'大寒','2027-02-04':'立春'};
 function lunar(t){var n=Math.round((t-Date.UTC(2027,0,8))/86400000);if(n<0){var d=30+n;return LN[d-1];}
   if(n<=28){return n===0?'十二月':LN[n];}var m=n-29;return m===0?'正月':LN[m];}
-var UNDO=[],REDO=[],NOTEOPEN={};
+var UNDO=[],REDO=[],NOTEOPEN={},GIFTOPEN=false;
 var LBL={y:'可以',m:'不確定',n:'不行'};
 function lblOf(k,v){var d=k.replace('#','');var q=d.split('-');return (+q[1])+'/'+(+q[2])+(k.indexOf('#')>0?' 備註':'')+' → '+(v==null||v===''?'清除':(LBL[v]||v));}
 function doSet(p,k,nv,rec){
@@ -397,7 +397,7 @@ function renderSide(){
   sd.appendChild(el('div','sg','還沒確認（'+todo.length+'）'));
   if(!todo.length){var okd=el('div','hint','全部都確認了 🎉');okd.style.padding='6px 0';sd.appendChild(okd);}else mkgrid(todo);
   if(done.length){sd.appendChild(el('div','sg','已確認（'+done.length+'）'));mkgrid(done);}
-  if(gift.length){sd.appendChild(el('div','sg','發放禮物組（不必填）'));mkgrid(gift);}
+  if(gift.length){var gh=el('div','sg',(GIFTOPEN?'▼ ':'▶ ')+'發放禮物組（不必填）'+(GIFTOPEN?'':'　'+gift.filter(function(p){return ans(p)[k];}).length+'／'+gift.length+' 已填'));gh.style.cursor='pointer';gh.onclick=function(){GIFTOPEN=!GIFTOPEN;renderSide();};sd.appendChild(gh);if(GIFTOPEN)mkgrid(gift);}
 }
 function renderCal(core2){
   var w=$('calw');w.textContent='';
