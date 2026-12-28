@@ -74,12 +74,13 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .plan .ok{color:var(--yes);font-weight:700}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 14px}
 .cal .ch{text-align:center;font-size:13px;color:var(--muted);padding:2px}.cal .ch.s{color:var(--accent)}
-.cal .cd{min-height:74px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:3px 5px;font-size:12px;cursor:pointer;position:relative;overflow:hidden}
+.cal{grid-auto-rows:132px}.cal .cd{height:132px;min-height:0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:3px 5px;font-size:12px;cursor:pointer;position:relative;overflow:hidden}
 .cal .cd.x{background:#f3f5f2;color:#b5bbb7;cursor:default}.cal .cd.o{background:var(--off);cursor:default;color:#8a8f8c}
 .cal .cd.blank{border:0;background:none;cursor:default}
 .cal .cd b{font-family:var(--serif);font-size:15px}.cal .cd.sun b,.cal .cd.sat b{color:var(--accent)}
 .cal .cd.cand{border-color:#9bb8ac}.cal .cd.pk{outline:3px solid #E0A93B;outline-offset:-2px;background:#FFF8E6}
 .cal .cd .ct{display:block;line-height:1.35}.cal .cd .miss{display:block;font-weight:700}.cal .cd .miss.bad{color:var(--accent)}.cal .cd .miss.good{color:var(--yes)}
+.cal .ev,.cal .nt,.cal .ct,.cal .miss{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal .ev{display:block;font-size:11px;line-height:1.3;border-radius:3px;padding:0 4px;margin:2px 0;color:#fff;overflow-wrap:anywhere}.ev.c{background:#C95B3E}.ev.d{background:#D9AE4E;color:#3a2e0d}.ev.h{background:#5C9468}.ev.p{background:#8E5BB0}.ev.r{background:#4E7FB5}.ev.w{background:#fff;color:#C4362B;border:1px solid #C4362B}
 .cal .rm{display:block;margin-top:3px;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:0 6px;cursor:pointer}
 .cal .cd.m1{border-top:3px solid var(--accent)}
@@ -101,7 +102,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .cal .nt{display:block;font-size:11px;color:#7a5a12;background:#FFF3D0;border-radius:3px;padding:0 4px;margin:2px 0;overflow-wrap:anywhere}
 .cal .cd.orig{border:3px solid #C4362B}.cal .cd.orig b{color:#C4362B}.cal .badge{display:inline-block;background:#C4362B;color:#fff;font-weight:700;font-size:12px;border-radius:5px;padding:0 6px;margin:2px 0}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
-@media(max-width:600px){.cal .cd{min-height:62px;font-size:11px}}
+@media(max-width:600px){.cal{grid-auto-rows:116px}.cal .cd{height:116px;font-size:11px}}
 /* 編輯視窗 */
 .ov{position:fixed;inset:0;background:rgba(20,25,22,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px}
@@ -400,21 +401,21 @@ function renderCal(core2){
     var k=yy+'-'+('0'+mm).slice(-2)+'-'+('0'+day).slice(-2),dt=byK[k];
     var c=el('div','cd'+(wd===0?' sun':'')+(wd===6?' sat':'')+(day===1?' m1':''));
     var nb=el('b',null,(day===1||t===t0)?mm+'/'+day:String(day));c.appendChild(nb);var lu=el('small',null,'（'+(TERM[k]||lunar(t))+'）');lu.style.cssText='color:#8a8f8c;font-size:11px;margin-left:3px';c.appendChild(lu);
-    (EV[k]||[]).forEach(function(e){c.appendChild(el('span','ev '+e[1],e[0]));});
-    if(yy===2026){g.appendChild(c);return;}
-    if(dt&&dt.off){c.classList.add('o');c.insertBefore(el('span','ct','不排：'+dt.off),c.children[1]||null);g.appendChild(c);return;}
+    var tt=[mm+'/'+day+'（'+WD[wd]+'）'];(EV[k]||[]).forEach(function(e){var x=el('span','ev '+e[1],e[0]);x.title=e[0];c.appendChild(x);tt.push(e[0]);});function fin(){if(typeof extraT!=='undefined')tt.push(extraT);c.title=tt.join('\n');g.appendChild(c);}
+    if(yy===2026){fin();return;}
+    if(dt&&dt.off){c.classList.add('o');c.insertBefore(el('span','ct','不排：'+dt.off),c.children[1]||null);fin();return;}
     if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
       var y=0,m=0,nn=0;req.forEach(function(p){var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')nn++;});
       if(dt.show)c.appendChild(el('span','ct','★初一演出'));
-      c.appendChild(el('span','ct','✓'+y+' △'+m+' ✗'+nn));var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc){var shown=0;people.forEach(function(p){var q=ans(p)[k+'#'];if(q&&shown<3){shown++;c.appendChild(el('span','nt',p.n+'：'+q));}});if(nc>3)c.appendChild(el('span','ct','…還有 '+(nc-3)+' 則備註'));}
+      c.appendChild(el('span','ct','✓'+y+' △'+m+' ✗'+nn));var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc){var shown=0;people.forEach(function(p){var q=ans(p)[k+'#'];if(q&&shown<3){shown++;var nn_=el('span','nt',p.n+'：'+q);nn_.title=p.n+'：'+q;c.appendChild(nn_);}if(q)tt.push('備註 '+p.n+'：'+q);});if(nc>3)c.appendChild(el('span','ct','…還有 '+(nc-3)+' 則備註'));}
       var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;var anyd=core2.some(function(p){return ans(p)[k];});c.classList.add(!anyd?'g0':bad===0?'g1':bad<=2?'g2':'g3');
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
-      c.title=bad?badl.map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以';
+      tt.push(bad?'戲劇＋門神 沒確定可以：'+badl.map(function(p){return p.n;}).join('、'):'戲劇與門神都可以');tt.push('可以 '+y+'、不確定 '+m+'、不行 '+nn);
       if(ORIG.indexOf(k)>=0){c.classList.add('orig');c.insertBefore(el('span','badge','原定排練'),c.children[1]||null);}if(k===active)c.classList.add('sel');c.onclick=function(){active=k;render();};
       if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
-    }else{c.title='點一下加入這天當候選日';
+    }else{tt.push('點一下加入這天當候選日');
       c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;saveExtra();savePicks();render();};}
-    g.appendChild(c);})(t);}
+    fin();})(t);}
   w.appendChild(g);
   w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。格子底色代表戲劇＋門神到齊的程度（綠＝全員可以、黃＝缺 1～2 人、紅＝缺 3 人以上、白＝還沒人填）。彩色小條是道務活動（橘＝班務會議、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意），紅色粗框是原定的排練日。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下選那天，右邊（手機在下面）會列出所有人，一個個按 ✓△✗ 確認；要預排請按右邊的「預排這天」。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
 }
