@@ -382,7 +382,7 @@ function renderSide(){
   function mkgrid(list){var g=el('div','sgrid');list.forEach(function(p){row(g,p);});sd.appendChild(g);}
   function row(g,p){
     var cur=ans(p)[k],note=ans(p)[k+'#']||'';
-    var r=el('div','sc'+(cur?' s-'+cur:'')),nm=el('div','sn',p.n);if(p.r.length){var rs_=el('small',null,p.r.join('・'));nm.appendChild(rs_);}nm.title=[GN[p.g].replace('（暫不用填）',''),p.r.join('、')].filter(Boolean).join('・')+(note?'\n備註：'+note:'');r.appendChild(nm);
+    var r=el('div','sc'+(cur?' s-'+cur:'')),nm=el('div','sn',p.n);nm.title=[GN[p.g].replace('（暫不用填）',''),p.r.join('、')].filter(Boolean).join('・')+(note?'\n備註：'+note:'');r.appendChild(nm);
     [['y','✓'],['m','△'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
       b.onclick=function(){var nv=(cur===o[0])?null:o[0];b.disabled=true;doSet(p,k,nv).catch(function(){b.disabled=false;});};
       r.appendChild(b);});
@@ -396,9 +396,10 @@ function renderSide(){
     }
   }
   var core=people.filter(function(p){return p.g!=='gift';}),todo=core.filter(function(p){return !ans(p)[k];}),done=core.filter(function(p){return ans(p)[k];}),gift=people.filter(function(p){return p.g==='gift';});
-  sd.appendChild(el('div','sg','還沒確認（'+todo.length+'）'));
-  if(!todo.length){var okd=el('div','hint','全部都確認了 🎉');okd.style.padding='6px 0';sd.appendChild(okd);}else mkgrid(todo);
-  if(done.length){sd.appendChild(el('div','sg','已確認（'+done.length+'）'));mkgrid(done);}
+  [['drama','戲劇組'],['door','門神組'],['crew','幕後・其他']].forEach(function(gg){
+    var list=core.filter(function(p){return p.g===gg[0]||(gg[0]==='crew'&&p.g==='other');});if(!list.length)return;
+    var fin=list.filter(function(p){return ans(p)[k];}).length;
+    sd.appendChild(el('div','sg',gg[1]+'（'+fin+'／'+list.length+'）'));mkgrid(list);});
   if(gift.length){var gh=el('div','sg',(GIFTOPEN?'▼ ':'▶ ')+'發放禮物組（不必填）'+(GIFTOPEN?'':'　'+gift.filter(function(p){return ans(p)[k];}).length+'／'+gift.length+' 已填'));gh.style.cursor='pointer';gh.onclick=function(){GIFTOPEN=!GIFTOPEN;renderSide();};sd.appendChild(gh);if(GIFTOPEN)mkgrid(gift);}
 }
 function renderCal(core2){
