@@ -94,6 +94,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .qb.y.on{background:var(--yes);border-color:var(--yes);color:#fff}.qb.m.on{background:#D9942A;border-color:#D9942A;color:#fff}.qb.n.on{background:#B5645D;border-color:#B5645D;color:#fff}
 .cal .cd.act{box-shadow:0 0 0 3px #3b6fb0}
 .sbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.cal .cd.orig{background:#FFD7CF;border:3px solid #C4362B}.cal .cd.orig b{color:#C4362B}.cal .cd.orig.pk{background:#FFD7CF}.cal .badge{display:inline-block;background:#C4362B;color:#fff;font-weight:700;font-size:12px;border-radius:5px;padding:0 6px;margin:2px 0}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
 @media(max-width:600px){.cal .cd{min-height:62px;font-size:11px}}
 /* 編輯視窗 */
@@ -171,24 +172,24 @@ function buildDates(){
 }
 var EV={
 '2026-12-27':[['上午9點 10.青少年班','c'],['上午9點 11.高中大專班','c'],['上午10點 10.長青班','c'],['（另有4個，截圖未顯示）','c']],
-'2026-12-28':[['宏宗值夜｜曾安誠','d'],['下午7:30 戲劇組｜新春活動練習','r']],
-'2026-12-31':[['宏宗值夜｜黃文任','d']],
+'2026-12-28':[['下午7:30 戲劇組｜新春活動練習','r']],
+'2026-12-31':[],
 '2027-01-01':[['敦化班(2)','c'],['中華民國開國紀念日／元旦','h']],
-'2027-01-02':[['敦化班(2)','c'],['彌勒山值夜｜莊銘章、范植勇','d']],
+'2027-01-02':[['敦化班(2)','c']],
 '2027-01-03':[['敦化班(2)','c']],
 '2027-01-08':[['初一拜香','c']],
 '2027-01-09':[['中華宏宗傳統文化推廣協會會員大會','c'],['下午7:30 實體｜壇辦班','r'],['下午7:30 這天有衝突要特別留意（新…）','w']],
 '2027-01-10':[['上午9點 分壇經理會','c'],['下午1點 3.經典共修聯誼及美食饗宴','c']],
 '2027-01-13':[['下午7:30 分壇三組會議','c']],
-'2027-01-16':[['彌勒山值夜｜莊銘章、范植勇','d'],['點傳師會議(4)','c']],
+'2027-01-16':[['點傳師會議(4)','c']],
 '2027-01-17':[['上午8點 年末懺悔班','c']],
 '2027-01-23':[['下午6:30 宏宗年末聚餐','p']],
 '2027-01-24':[['上午9點 11.青少年班','c'],['上午9點 12.高中大專班','c'],['上午11:30 22.青年韜課館','c']],
-'2027-01-26':[['宏宗值夜｜莊銘章','d']],
-'2027-01-28':[['宏宗值夜｜曾安誠','d']],
-'2027-01-30':[['彌勒山值夜｜莊銘章、范植勇','d']],
-'2027-01-31':[['宏宗值夜｜黃文任','d']],
-'2027-02-03':[['彌勒山晚餐','d']],
+'2027-01-26':[],
+'2027-01-28':[],
+'2027-01-30':[],
+'2027-01-31':[],
+'2027-02-03':[['彌勒山用晚餐','p']],
 '2027-02-04':[['農曆春節假日','h'],['農民節','h'],['立春','h']],
 '2027-02-05':[['農曆除夕','h']],
 '2027-02-06':[['農曆春節','h'],['初一拜香','c'],['彌勒祖師萬壽','c'],['新春團拜','c']]
@@ -199,6 +200,7 @@ function idOf(name){var b=new TextEncoder().encode(name),h='p';for(var i=0;i<b.l
 var rows={},store=null,filter='all',people=[],picks={},active=null;
 try{picks=JSON.parse(localStorage.getItem('confirmPicks')||'{}');}catch(e){}
 function savePicks(){try{localStorage.setItem('confirmPicks',JSON.stringify(picks));}catch(e){}}
+var ORIG=['2027-01-05','2027-01-09','2027-01-12','2027-01-19','2027-01-23','2027-01-26','2027-01-30'];
 var ST={y:'✓',m:'？',n:'✗'};
 
 function buildPeople(){
@@ -376,13 +378,13 @@ function renderCal(core2){
       var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
       c.title=bad?badl.map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以';
-      if(k===active)c.classList.add('act');c.onclick=function(){active=k;render();};
+      if(ORIG.indexOf(k)>=0){c.classList.add('orig');c.insertBefore(el('span','badge','原定排練'),c.children[1]||null);}if(k===active)c.classList.add('act');c.onclick=function(){active=k;render();};
       if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
     }else{c.title='點一下加入這天當候選日';
       c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;saveExtra();savePicks();render();};}
     g.appendChild(c);})(t);}
   w.appendChild(g);
-  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。彩色小條是道務活動（橘＝班務會議、黃＝值夜、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意）。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下選那天，右邊（手機在下面）會列出所有人，一個個按 ✓？✗ 確認；要預排請按右邊的「預排這天」。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
+  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。彩色小條是道務活動（橘＝班務會議、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意），紅底粗框是原定的排練日。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下選那天，右邊（手機在下面）會列出所有人，一個個按 ✓？✗ 確認；要預排請按右邊的「預排這天」。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
 }
 
 // ── 編輯 ──
