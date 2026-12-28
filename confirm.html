@@ -83,6 +83,17 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .cal .ev{display:block;font-size:11px;line-height:1.3;border-radius:3px;padding:0 4px;margin:2px 0;color:#fff;overflow-wrap:anywhere}.ev.c{background:#C95B3E}.ev.d{background:#D9AE4E;color:#3a2e0d}.ev.h{background:#5C9468}.ev.p{background:#8E5BB0}.ev.r{background:#4E7FB5}.ev.w{background:#fff;color:#C4362B;border:1px solid #C4362B}
 .cal .rm{display:block;margin-top:3px;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:0 6px;cursor:pointer}
 .cal .cd.m1{border-top:3px solid var(--accent)}
+.split{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}.splitL{flex:1 1 560px;min-width:0}
+.splitR{flex:0 0 340px;position:sticky;top:8px;max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+@media(max-width:900px){.splitR{flex:1 1 100%;position:static;max-height:none}}
+.splitR h3{font-family:var(--serif);font-size:20px;margin:0 0 4px}.splitR .hint{color:var(--muted);font-size:14px}
+.sg{font-family:var(--serif);font-weight:700;background:#EEF2EC;border-radius:6px;padding:1px 8px;margin:10px 0 2px;font-size:14px}
+.sr{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #eef1ed}
+.sr .sn{flex:1;min-width:0;font-weight:700;font-size:14px}.sr .sn small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1.2}
+.qb{width:40px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;color:#8a8f8c}
+.qb.y.on{background:var(--yes);border-color:var(--yes);color:#fff}.qb.m.on{background:#D9942A;border-color:#D9942A;color:#fff}.qb.n.on{background:#B5645D;border-color:#B5645D;color:#fff}
+.cal .cd.act{box-shadow:0 0 0 3px #3b6fb0}
+.sbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
 @media(max-width:600px){.cal .cd{min-height:62px;font-size:11px}}
 /* 編輯視窗 */
@@ -130,7 +141,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
       <span class="lg"><i class="sw" style="background:var(--blank);border:1px solid #ccd2cd"></i>還沒填</span>
     </span>
   </div>
-  <div id="calw"></div>
+  <div class="split"><div id="calw" class="splitL"></div><div id="side" class="splitR"></div></div>
   <div class="scroll"><table id="tb"></table></div>
   <p class="note">每一天的人數統計包含上面全部的人。右上角小紅點代表那一格有備註，點進去看。灰色是已決定不排練的日子。2/6（大年初一）是正式演出，請大家都確認。想排別的日子（不一定是週二、週六）用上面的「加日期」。點日期可以預排，「沒到齊」那一列看每天戲劇＋門神缺幾人，滑鼠停在上面（手機長按）會顯示是誰。</p>
 </div>
@@ -185,7 +196,7 @@ var EV={
 var $=function(i){return document.getElementById(i);};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function idOf(name){var b=new TextEncoder().encode(name),h='p';for(var i=0;i<b.length;i++)h+=('0'+b[i].toString(16)).slice(-2);return h;}
-var rows={},store=null,filter='all',people=[],picks={};
+var rows={},store=null,filter='all',people=[],picks={},active=null;
 try{picks=JSON.parse(localStorage.getItem('confirmPicks')||'{}');}catch(e){}
 function savePicks(){try{localStorage.setItem('confirmPicks',JSON.stringify(picks));}catch(e){}}
 var ST={y:'✓',m:'？',n:'✗'};
@@ -226,7 +237,7 @@ function render(){
   // 加日期
   var ad=$('addd');ad.textContent='';
   var di=el('input');di.type='date';di.min='2027-01-01';di.max='2027-02-06';di.style.cssText='border:1px solid var(--line);border-radius:8px;padding:3px 8px;font:inherit;font-size:14px';
-  var db_=el('button','chip','＋加日期');db_.onclick=function(){var v=di.value;if(!v)return;if(!extra.some(function(x){return x===v;})&&BASE.indexOf(v)<0)extra.push(v);saveExtra();render();};
+  var db_=el('button','chip','＋加日期');db_.onclick=function(){var v=di.value;if(!v)return;if(!extra.some(function(x){return x===v;})&&BASE.indexOf(v)<0)extra.push(v);active=v;saveExtra();render();};
   ad.appendChild(di);ad.appendChild(db_);
   var sun=el('button','chip','＋全部週日');sun.title='加入 1/3、1/10、1/17、1/24、1/31';sun.onclick=function(){['2027-01-03','2027-01-10','2027-01-17','2027-01-24','2027-01-31'].forEach(function(k){if(extra.indexOf(k)<0)extra.push(k);});saveExtra();render();};
   ad.appendChild(sun);
@@ -239,7 +250,7 @@ function render(){
   months.forEach(function(m){var t=el('th',null,m.m+' 月');t.colSpan=m.n;r1.appendChild(t);});
   DATES.forEach(function(d){
     var t=el('th',(d.w===6?'sat ':'')+(d.show?'show ':'')+(d.off?'offc ':'dh ')+(picks[d.k]?'pick':''));
-    if(!d.off)t.onclick=function(){if(picks[d.k])delete picks[d.k];else picks[d.k]=1;savePicks();render();};
+    if(!d.off)t.onclick=function(){active=d.k;render();};
     t.appendChild(el('span','dn',String(d.day)));
     t.appendChild(el('span','wd',d.show?'初一演出':d.off?'不排':'（'+WD[d.w]+'）'));
     if(d.off)t.title='不排練：'+d.off;
@@ -294,7 +305,7 @@ function render(){
     });
   });
   tb.appendChild(tbd);
-  renderPlan(core2);renderCal(core2);
+  renderPlan(core2);renderCal(core2);renderSide();
 }
 function renderPlan(core2){
   var pl=$('plan'),ds=DATES.filter(function(d){return picks[d.k]&&!d.off;});
@@ -321,6 +332,29 @@ var LN='初一,初二,初三,初四,初五,初六,初七,初八,初九,初十,�
 var TERM={'2027-01-05':'小寒','2027-01-20':'大寒','2027-02-04':'立春'};
 function lunar(t){var n=Math.round((t-Date.UTC(2027,0,8))/86400000);if(n<0){var d=30+n;return LN[d-1];}
   if(n<=28){return n===0?'十二月':LN[n];}var m=n-29;return m===0?'正月':LN[m];}
+function renderSide(){
+  var sd=$('side');sd.textContent='';
+  var d=DATES.filter(function(x){return x.k===active&&!x.off;})[0];
+  if(!d){sd.appendChild(el('h3',null,'逐一確認'));sd.appendChild(el('div','hint','點日曆上的任何一天（沒框的日子點一下會先加入），這裡就會列出所有人，一個個按 ✓（可以）、？（不確定）、✗（不行），按下去馬上存起來。'));return;}
+  var k=d.k;
+  sd.appendChild(el('h3',null,d.m+'/'+d.day+'（'+WD[d.w]+'）'+(d.show?' 初一演出':'')));
+  var ev=(EV[k]||[]);if(ev.length){var ed=el('div','hint',ev.map(function(e){return e[0];}).join('；'));ed.style.marginBottom='4px';sd.appendChild(ed);}
+  var bar=el('div','sbar'),pk=el('button','chip',picks[k]?'✔ 已預排（點一下取消）':'預排這天');pk.setAttribute('aria-pressed',!!picks[k]);pk.onclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};bar.appendChild(pk);
+  var cl=el('button','chip','關閉');cl.onclick=function(){active=null;render();};bar.appendChild(cl);sd.appendChild(bar);
+  var y=0,m=0,n=0,e=0;people.forEach(function(p){if(p.g==='gift')return;var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')n++;else e++;});
+  sd.appendChild(el('div','hint','可以 '+y+'　不確定 '+m+'　不行 '+n+'　還沒填 '+e+'（不含發放禮物組）'));
+  ['drama','door','crew','other','gift'].forEach(function(g){
+    var list=people.filter(function(p){return p.g===g;});if(!list.length)return;
+    sd.appendChild(el('div','sg',GN[g]));
+    list.forEach(function(p){
+      var cur=ans(p)[k],r=el('div','sr'),nm=el('div','sn',p.n);if(p.r.length)nm.appendChild(el('small',null,p.r.join('、')));r.appendChild(nm);
+      [['y','✓'],['m','？'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
+        b.onclick=function(){if(!store){alert('資料庫還沒連上，請稍等再試');return;}var nv=(cur===o[0])?null:o[0];b.disabled=true;store.set(idOf(p.n),p,k,nv,!!rows[idOf(p.n)]).catch(function(){alert('儲存失敗，請稍後再試');b.disabled=false;});};
+        r.appendChild(b);});
+      sd.appendChild(r);});
+  });
+  var nt=el('div','hint','再按一次同一個按鈕會取消。備註請點表格裡的名字填寫。');nt.style.marginTop='8px';sd.appendChild(nt);
+}
 function renderCal(core2){
   var w=$('calw');w.textContent='';
   var req=people.filter(function(p){return p.g!=='gift';});
@@ -342,13 +376,13 @@ function renderCal(core2){
       var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
       c.title=bad?badl.map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以';
-      c.onclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};
+      if(k===active)c.classList.add('act');c.onclick=function(){active=k;render();};
       if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
     }else{c.title='點一下加入這天當候選日';
-      c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;saveExtra();savePicks();render();};}
+      c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;saveExtra();savePicks();render();};}
     g.appendChild(c);})(t);}
   w.appendChild(g);
-  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。彩色小條是道務活動（橘＝班務會議、黃＝值夜、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意）。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下標成預排（黃框）。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
+  w.appendChild(el('div','note','日曆說明：從今天（12/27 那週）排到 2/6 大年初一。彩色小條是道務活動（橘＝班務會議、黃＝值夜、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意）。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下選那天，右邊（手機在下面）會列出所有人，一個個按 ✓？✗ 確認；要預排請按右邊的「預排這天」。沒框的日子（例如週日、週一）點一下就會加入候選日；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。'));
 }
 
 // ── 編輯 ──
@@ -405,7 +439,11 @@ loadExtra();render();
 Promise.all([imp(B+'firebase-app.js'),imp(B+'firebase-firestore.js')]).then(function(m){
   var A=m[0],F=m[1],db=F.getFirestore(A.initializeApp(CFG,'confirm')),col=F.collection(db,'rehearsal');
   F.onSnapshot(col,function(s){onRows(s.docs.map(function(d){return d.data();}));status('已連線：大家更新的資料會即時同步','ok');},function(e){status('資料庫讀取失敗（'+(e.code||'錯誤')+'），請重新整理','warn');});
-  store={save:function(id,p,out,del,exists){
+  store={set:function(id,p,k,v,exists){
+    var a={};a[k]=v===null?F.deleteField():v;
+    var data={name:p.n,answers:a,updatedAt:F.serverTimestamp()};if(!exists)data.group=GKEY[p.g]||'crew';
+    return F.setDoc(F.doc(col,id),data,{merge:true}).then(function(){});
+  },save:function(id,p,out,del,exists){
     var data={name:p.n,answers:out,updatedAt:F.serverTimestamp()};
     if(!exists)data.group=GKEY[p.g]||'crew';
     // answers 以整包取代前先合併：保留不在本頁日期內的舊答案（例如 11、12 月）
