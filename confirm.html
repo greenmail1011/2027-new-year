@@ -109,6 +109,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 
   <div class="tools">
     <span id="gf"></span>
+    <span id="addd" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"></span>
     <span class="legend">
       <span class="lg"><i class="sw" style="background:var(--yes-soft);border:1px solid var(--yes)"></i>可以</span>
       <span class="lg"><i class="sw" style="background:var(--maybe-soft);border:1px solid var(--maybe)"></i>不確定</span>
@@ -117,7 +118,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
     </span>
   </div>
   <div class="scroll"><table id="tb"></table></div>
-  <p class="note">每一天的人數統計包含上面全部的人。右上角小紅點代表那一格有備註，點進去看。灰色是已決定不排練的日子。2/6（大年初一）是正式演出，請大家都確認。點日期可以預排，「沒到齊」那一列看每天戲劇＋門神缺幾人，滑鼠停在上面（手機長按）會顯示是誰。</p>
+  <p class="note">每一天的人數統計包含上面全部的人。右上角小紅點代表那一格有備註，點進去看。灰色是已決定不排練的日子。2/6（大年初一）是正式演出，請大家都確認。想排別的日子（不一定是週二、週六）用上面的「加日期」。點日期可以預排，「沒到齊」那一列看每天戲劇＋門神缺幾人，滑鼠停在上面（手機長按）會顯示是誰。</p>
 </div>
 
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
@@ -132,11 +133,17 @@ var OFF={'2027-01-02':'總壇敦化班','2027-01-16':'經理會'};
 var WD='日一二三四五六';
 // 日期：1 月、2 月的週二與週六，加上 2/6 正式演出
 var DATES=[];
-(function(){
-  function add(k,show){var p=k.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));DATES.push({k:k,m:+p[1],day:+p[2],w:d.getUTCDay(),off:OFF[k]||'',show:!!show});}
-  ['2027-01-02','2027-01-05','2027-01-09','2027-01-12','2027-01-16','2027-01-19','2027-01-23','2027-01-26','2027-01-30','2027-02-02'].forEach(function(k){add(k);});
-  add('2027-02-06',true);
-})();
+var BASE=['2027-01-02','2027-01-05','2027-01-09','2027-01-12','2027-01-16','2027-01-19','2027-01-23','2027-01-26','2027-01-30','2027-02-02','2027-02-06'];
+var extra=[];
+function loadExtra(){var a=[];try{a=JSON.parse(localStorage.getItem('confirmExtra')||'[]');}catch(e){}
+  var q=(location.search.match(/[?&]d=([^&]+)/)||[])[1];if(q)q.split(',').forEach(function(x){if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&a.indexOf(x)<0)a.push(x);});extra=a;}
+function saveExtra(){try{localStorage.setItem('confirmExtra',JSON.stringify(extra));}catch(e){}}
+function buildDates(){
+  var set={};BASE.concat(extra).forEach(function(k){set[k]=1;});
+  // 有人填過的 1～2 月日期也一定顯示
+  Object.keys(rows||{}).forEach(function(id){var a=rows[id].answers||{};Object.keys(a).forEach(function(k){if(/^2027-0[12]-\d\d$/.test(k))set[k]=1;});});
+  DATES=Object.keys(set).sort().map(function(k){var p=k.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return {k:k,m:+p[1],day:+p[2],w:d.getUTCDay(),off:OFF[k]||'',show:k==='2027-02-06',extra:BASE.indexOf(k)<0};});
+}
 var $=function(i){return document.getElementById(i);};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function idOf(name){var b=new TextEncoder().encode(name),h='p';for(var i=0;i<b.length;i++)h+=('0'+b[i].toString(16)).slice(-2);return h;}
@@ -154,7 +161,7 @@ function ans(p){var r=rows[idOf(p.n)];return r&&r.answers?r.answers:{};}
 function openDates(){return DATES.filter(function(d){return !d.off;});}
 
 function render(){
-  buildPeople();
+  buildDates();buildPeople();
   var vis=people.filter(function(p){return filter==='all'||p.g===filter;});
   // 統計
   var OD=openDates(),filled=0,none=[],partial=[],core=people.filter(function(p){return p.g!=='gift';});
@@ -178,6 +185,12 @@ function render(){
   // 群組篩選
   var gf=$('gf');gf.textContent='';
   [['all','全部'],['drama','戲劇組'],['door','門神組'],['crew','幕後・其他'],['gift','發放禮物組']].forEach(function(o){var b=el('button','chip',o[1]);b.setAttribute('aria-pressed',filter===o[0]);b.onclick=function(){filter=o[0];render();};gf.appendChild(b);gf.appendChild(document.createTextNode(' '));});
+  // 加日期
+  var ad=$('addd');ad.textContent='';
+  var di=el('input');di.type='date';di.min='2027-01-01';di.max='2027-02-06';di.style.cssText='border:1px solid var(--line);border-radius:8px;padding:3px 8px;font:inherit;font-size:14px';
+  var db_=el('button','chip','＋加日期');db_.onclick=function(){var v=di.value;if(!v)return;if(!extra.some(function(x){return x===v;})&&BASE.indexOf(v)<0)extra.push(v);saveExtra();render();};
+  ad.appendChild(di);ad.appendChild(db_);
+  if(extra.length){var sh=el('button','chip','複製分享連結');sh.onclick=function(){var u=location.origin+location.pathname+'?d='+extra.join(',');(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){sh.textContent='已複製';},function(){prompt('複製這個連結',u);});};ad.appendChild(sh);}
   // 表格
   var tb=$('tb');tb.textContent='';
   var th=el('thead'),r1=el('tr','m'),r2=el('tr','d');
@@ -190,6 +203,7 @@ function render(){
     t.appendChild(el('span','dn',String(d.day)));
     t.appendChild(el('span','wd',d.show?'初一演出':d.off?'不排':'（'+WD[d.w]+'）'));
     if(d.off)t.title='不排練：'+d.off;
+    if(d.extra&&extra.indexOf(d.k)>=0){t.title='加入的日期：連點兩下可移除（已有人填的日期仍會顯示）';t.ondblclick=function(){extra=extra.filter(function(x){return x!==d.k;});saveExtra();render();};}
     r2.appendChild(t);
   });
   th.appendChild(r1);th.appendChild(r2);tb.appendChild(th);
@@ -314,7 +328,7 @@ function onRows(list){rows={};list.forEach(function(r){if(r&&r.name)rows[idOf(r.
 var B='https://www.gstatic.com/firebasejs/12.19.0/';
 var CFG={apiKey:'AIzaSyC92LrFKqAp8nRAmNmH6uWNE1nWUNUkBBs',authDomain:'rehearsal-2027.firebaseapp.com',projectId:'rehearsal-2027',storageBucket:'rehearsal-2027.firebasestorage.app',messagingSenderId:'835466650574',appId:'1:835466650574:web:71aaa7357ef97829fc419f'};
 var imp=new Function('u','return import(u)');
-render();
+loadExtra();render();
 Promise.all([imp(B+'firebase-app.js'),imp(B+'firebase-firestore.js')]).then(function(m){
   var A=m[0],F=m[1],db=F.getFirestore(A.initializeApp(CFG,'confirm')),col=F.collection(db,'rehearsal');
   F.onSnapshot(col,function(s){onRows(s.docs.map(function(d){return d.data();}));status('已連線：大家更新的資料會即時同步','ok');},function(e){status('資料庫讀取失敗（'+(e.code||'錯誤')+'），請重新整理','warn');});
