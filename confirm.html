@@ -113,8 +113,9 @@ td.hot{box-shadow:inset 0 -3px 0 var(--yes)}
 <script>
 var ROSTER=[{"n": "李冠德", "g": "drama", "r": ["陳老壇主（阿嬤）"]}, {"n": "戴瑋德", "g": "drama", "r": ["阿誠"]}, {"n": "陳羽芯", "g": "drama", "r": ["麗玲"]}, {"n": "徐任佑", "g": "drama", "r": ["小寶"]}, {"n": "劉欣柔", "g": "drama", "r": ["妞妞", "戲劇組（提詞、催場）"]}, {"n": "林佳慧", "g": "drama", "r": ["春嬌"]}, {"n": "黃家倍", "g": "door", "r": ["主門神甲"]}, {"n": "周義順", "g": "door", "r": ["主門神乙"]}, {"n": "陳錦秀", "g": "door", "r": ["門神①組", "人力號召"]}, {"n": "周晴宣", "g": "door", "r": ["門神①組", "服裝道具組（道具組負責人）"]}, {"n": "劉慶明", "g": "door", "r": ["門神②組"]}, {"n": "彭永才", "g": "door", "r": ["門神②組"]}, {"n": "李鉢卿", "g": "door", "r": ["門神③組", "AI 音樂／後製、角色表"]}, {"n": "劉冠麟", "g": "door", "r": ["門神③組", "排練花絮拍攝／剪輯"]}, {"n": "陳志杰", "g": "door", "r": ["門神④組"]}, {"n": "周昱豪", "g": "door", "r": ["門神④組"]}, {"n": "蘇湘澄", "g": "door", "r": ["小門神組"]}, {"n": "陳塏侖", "g": "door", "r": ["小門神組"]}, {"n": "江敏娟", "g": "crew", "r": ["編舞（大掃除、門神）"]}, {"n": "廖德玲", "g": "crew", "r": ["後台道具交接（左側翼）"]}, {"n": "林蜂", "g": "crew", "r": ["後台道具交接（右側翼）", "發送（左區）"]}, {"n": "蔡志涼", "g": "crew", "r": ["門神著裝協助", "發送（右區）"]}, {"n": "莊佳容", "g": "crew", "r": ["門神著裝協助（當天）"]}, {"n": "蔡秉恩", "g": "crew", "r": ["門神著裝協助（當天）"]}, {"n": "林佳津", "g": "crew", "r": ["協助髮妝"]}, {"n": "吳國禎", "g": "crew", "r": ["視聽（播音樂、音效）"]}, {"n": "范植勇", "g": "crew", "r": ["發送（中區）"]}, {"n": "曾玉錦", "g": "crew", "r": ["發送"]}, {"n": "劉治中", "g": "crew", "r": ["發送"]}, {"n": "張德光", "g": "crew", "r": ["交通"]}];
 (function(){
-var GN={drama:'戲劇組',door:'門神組',crew:'幕後・發送・其他',other:'其他（調查有填）'};
-var GKEY={drama:'drama',door:'door',crew:'crew',other:'crew'};
+var GIFT=["廖德玲", "林蜂", "蔡志涼", "莊佳容", "蔡秉恩", "林佳津", "吳國禎", "范植勇", "曾玉錦", "劉治中", "張德光"];
+var GN={gift:'發放禮物組（暫不用填）',drama:'戲劇組',door:'門神組',crew:'幕後・發送・其他',other:'其他（調查有填）'};
+var GKEY={gift:'crew',drama:'drama',door:'door',crew:'crew',other:'crew'};
 var OFF={'2027-01-02':'總壇敦化班','2027-01-16':'經理會'};
 var WD='日一二三四五六';
 // 日期：1 月、2 月的週二與週六，加上 2/6 正式演出
@@ -131,6 +132,7 @@ var rows={},store=null,filter='all',people=[];
 var ST={y:'✓',m:'？',n:'✗'};
 
 function buildPeople(){
+  ROSTER.forEach(function(p){if(GIFT.indexOf(p.n)>=0)p.g='gift';});
   var seen={};people=ROSTER.map(function(p){seen[p.n]=1;return {n:p.n,g:p.g,r:p.r};});
   Object.keys(rows).forEach(function(id){var r=rows[id];if(!r.name||seen[r.name]||/^測試/.test(r.name))return;seen[r.name]=1;people.push({n:r.name,g:'other',r:[]});});
 }
@@ -141,14 +143,14 @@ function render(){
   buildPeople();
   var vis=people.filter(function(p){return filter==='all'||p.g===filter;});
   // 統計
-  var OD=openDates(),filled=0,none=[],partial=[];
-  people.forEach(function(p){
+  var OD=openDates(),filled=0,none=[],partial=[],core=people.filter(function(p){return p.g!=='gift';});
+  core.forEach(function(p){
     var a=ans(p),c=OD.filter(function(d){return a[d.k];}).length;
     if(c===0)none.push(p);else{filled++;if(c<OD.length)partial.push({p:p,miss:OD.filter(function(d){return !a[d.k];})});}
   });
   var cs=$('cards');cs.textContent='';
   function card(b,s,w){var c=el('div','card'+(w?' warn':''));c.appendChild(el('b',null,b));c.appendChild(el('span',null,s));cs.appendChild(c);}
-  card(people.length+' 人','名單人數');
+  card(core.length+' 人','需要填的人（另有發放禮物組 '+(people.length-core.length)+' 人）');
   card(filled+' 人','已經填過');
   card(none.length+' 人','完全還沒填',none.length>0);
   card(partial.length+' 人','有填但還有空格',partial.length>0);
@@ -161,7 +163,7 @@ function render(){
   }else td.hidden=true;
   // 群組篩選
   var gf=$('gf');gf.textContent='';
-  [['all','全部'],['drama','戲劇組'],['door','門神組'],['crew','幕後・其他']].forEach(function(o){var b=el('button','chip',o[1]);b.setAttribute('aria-pressed',filter===o[0]);b.onclick=function(){filter=o[0];render();};gf.appendChild(b);gf.appendChild(document.createTextNode(' '));});
+  [['all','全部'],['drama','戲劇組'],['door','門神組'],['crew','幕後・其他'],['gift','發放禮物組']].forEach(function(o){var b=el('button','chip',o[1]);b.setAttribute('aria-pressed',filter===o[0]);b.onclick=function(){filter=o[0];render();};gf.appendChild(b);gf.appendChild(document.createTextNode(' '));});
   // 表格
   var tb=$('tb');tb.textContent='';
   var th=el('thead'),r1=el('tr','m'),r2=el('tr','d');
@@ -195,7 +197,7 @@ function render(){
     sum.appendChild(t);
   });
   tbd.appendChild(sum);
-  ['drama','door','crew','other'].forEach(function(g){
+  ['drama','door','crew','other','gift'].forEach(function(g){
     var list=vis.filter(function(p){return p.g===g;});if(!list.length)return;
     var gr=el('tr','grp'),gd=el('td',null,GN[g]+'（'+list.length+'）');gd.colSpan=DATES.length+1;gr.appendChild(gd);tbd.appendChild(gr);
     list.forEach(function(p){
