@@ -115,6 +115,22 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 /* 編輯視窗 */
 .ov{position:fixed;inset:0;background:rgba(20,25,22,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px}
+.sclose{display:none}
+@media(max-width:700px){
+.wrap{padding:10px 8px 40px}
+.cal{grid-auto-rows:minmax(62px,auto);gap:2px}
+.cal .cd{min-height:62px!important;padding:3px 3px;font-size:10px;overflow:hidden}
+.cal .cd small,.cal .cd .ev,.cal .cd .nt,.cal .cd .miss,.cal .cd .ct,.cal .cd .rm{display:none}
+.cal .cd b{font-size:13px}
+.cal .cnt{gap:3px;font-size:11px;flex-wrap:wrap;line-height:1.2}
+.cal .badge{font-size:10px;padding:0 3px}
+.cal .cd.orig{border-width:2px}
+#side{display:none}
+body.sideopen #side{display:block;position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;overflow:auto;z-index:60;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.28);padding:10px 10px 18px}
+.sclose{display:block;float:right;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;font-weight:700}
+.sgrid{grid-template-columns:1fr}
+.sc .qb{width:36px;height:34px;flex:0 0 36px}
+}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px}}
 .sheet h2{font-family:var(--serif);font-size:21px;margin:0}.sheet .role{color:var(--muted);font-size:13px}
 .mh{font-family:var(--serif);font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:1px 10px;margin:14px 0 6px;font-size:15px}
@@ -368,6 +384,7 @@ function renderSide(){
   var d=DATES.filter(function(x){return x.k===active&&!x.off;})[0];
   if(!d){sd.appendChild(el('h3',null,'逐一確認'));sd.appendChild(el('div','hint','點日曆上的一天'));return;}
   var k=d.k;
+  var cb=el('button','sclose','✕ 關閉');cb.onclick=function(){document.body.classList.remove('sideopen');};sd.appendChild(cb);
   sd.appendChild(el('h3',null,d.m+'/'+d.day+'（'+WD[d.w]+'）'+(d.show?' 初一演出':'')));
   var ev=(EV[k]||[]);if(ev.length){var ed=el('div','hint',ev.map(function(e){return e[0];}).join('；'));ed.style.marginBottom='4px';sd.appendChild(ed);}
   var bar=el('div','sbar'),pk=el('button','chip',picks[k]?'✔ 預定排練（點一下取消）':'標記為預定排練');pk.setAttribute('aria-pressed',!!picks[k]);pk.onclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};bar.appendChild(pk);
@@ -422,10 +439,10 @@ function renderCal(core2){
       var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;var anyd=core2.some(function(p){return ans(p)[k];});c.classList.add(!anyd?'g0':bad===0?'g1':bad<=2?'g2':'g3');
       c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
       tt.push(bad?'戲劇＋門神 沒確定可以：'+badl.map(function(p){return p.n;}).join('、'):'戲劇與門神都可以');tt.push('可以 '+y+'、不確定 '+m+'、不行 '+nn);
-      if(picks[k]){c.classList.add('orig');c.insertBefore(el('span','badge','預定排練'),c.children[1]||null);}c.ondblclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};if(k===active)c.classList.add('sel');c.onclick=function(){active=k;render();};
+      if(picks[k]){c.classList.add('orig');c.insertBefore(el('span','badge','預定排練'),c.children[1]||null);}c.ondblclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};if(k===active)c.classList.add('sel');c.onclick=function(){active=k;document.body.classList.add('sideopen');render();};
       if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
     }else{tt.push('點一下加入這天當候選日');
-      c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;saveExtra();savePicks();render();};}
+      c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;active=k;document.body.classList.add('sideopen');saveExtra();savePicks();render();};}
     fin();})(t);}
   w.appendChild(g);
 }
