@@ -81,6 +81,7 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .cal .cd.cand{border-color:#9bb8ac}.cal .cd.pk{outline:3px solid #E0A93B;outline-offset:-2px;background:#FFF8E6}
 .cal .cd .ct{display:block;line-height:1.35}.cal .cd .miss{display:block;font-weight:700}.cal .cd .miss.bad{color:var(--accent)}.cal .cd .miss.good{color:var(--yes)}
 .cal .ev{display:block;font-size:11px;line-height:1.3;border-radius:3px;padding:0 4px;margin:2px 0;color:#fff;overflow-wrap:anywhere}.ev.c{background:#C95B3E}.ev.d{background:#D9AE4E;color:#3a2e0d}.ev.h{background:#5C9468}.ev.p{background:#8E5BB0}.ev.r{background:#4E7FB5}.ev.w{background:#fff;color:#C4362B;border:1px solid #C4362B}
+.cal .rm{display:block;margin-top:3px;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:0 6px;cursor:pointer}
 .calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
 @media(max-width:600px){.cal .cd{min-height:62px;font-size:11px}}
 /* 編輯視窗 */
@@ -228,7 +229,7 @@ function render(){
   ad.appendChild(di);ad.appendChild(db_);
   var sun=el('button','chip','＋全部週日');sun.title='加入 1/3、1/10、1/17、1/24、1/31';sun.onclick=function(){['2027-01-03','2027-01-10','2027-01-17','2027-01-24','2027-01-31'].forEach(function(k){if(extra.indexOf(k)<0)extra.push(k);});saveExtra();render();};
   ad.appendChild(sun);
-  if(extra.length){var sh=el('button','chip','複製分享連結');sh.onclick=function(){var u=location.origin+location.pathname+'?d='+extra.join(',');(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){sh.textContent='已複製';},function(){prompt('複製這個連結',u);});};ad.appendChild(sh);}
+  if(extra.length){var rs=el('button','chip','移除所有加入的日期');rs.onclick=function(){extra=[];picks={};saveExtra();savePicks();render();};ad.appendChild(rs);var sh=el('button','chip','複製分享連結');sh.onclick=function(){var u=location.origin+location.pathname+'?d='+extra.join(',');(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){sh.textContent='已複製';},function(){prompt('複製這個連結',u);});};ad.appendChild(sh);}
   // 表格
   var tb=$('tb');tb.textContent='';
   var th=el('thead'),r1=el('tr','m'),r2=el('tr','d');
@@ -319,12 +320,13 @@ function renderCal(core2){
         c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
         c.title=(bad?core2.filter(function(p){return ans(p)[k]!=='y';}).map(function(p){return p.n;}).join('、')+' 沒確定可以':'戲劇與門神都可以');
         c.onclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};
+        if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
       }else{c.title='點一下加入這天當候選日';
         c.onclick=function(){if(extra.indexOf(k)<0)extra.push(k);picks[k]=1;saveExtra();savePicks();render();};}
       g.appendChild(c);})(day);}
     w.appendChild(g);
   });
-  var h=el('div','note','日曆說明：彩色小條是道務活動（橘＝班務會議、黃＝值夜、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意）。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下標成預排（黃框）。沒框的日子（例如週日、週一）點一下就會加入候選日，讓大家去填。');w.appendChild(h);
+  var h=el('div','note','日曆說明：彩色小條是道務活動（橘＝班務會議、黃＝值夜、綠＝節日、紫＝聚餐、藍＝戲劇／壇辦、紅框＝要留意）。有綠框的是候選日，數字是 可以／不確定／不行 的人數，點一下標成預排（黃框）。沒框的日子（例如週日、週一）點一下就會加入候選日，讓大家去填；加進來的日子格子裡有「✕ 移除」可以取消，也可以用上面的「移除所有加入的日期」。');w.appendChild(h);
 }
 function renderPlan(core2){
   var pl=$('plan'),ds=DATES.filter(function(d){return picks[d.k]&&!d.off;});
