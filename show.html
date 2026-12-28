@@ -583,7 +583,7 @@ function buildCues(md){
       if(h.indexOf('第一階段')===0){phase=1;sec='一、門神亮相';scene='gate';music='M1';
         push({dark:true,music:'M0-1',note:'M0-1 起。全場熄燈，兩台無人機各牽 5 顆氣球，從大門上方二樓一左一右起飛，繞過觀眾席上方，飛到舞台兩側（約 1 分鐘）。畫面同步播龍華廳虛擬飛行，最後停在木門。飛到了再按下一步。\n現場要全黑就按 B。'});
         push({walk:true,music:'M0-2',note:'M0-2 起。畫面門神走出鏡頭（8 秒），接著真人門神走上台。就定位後按下一步。'});
-        push({empty:true,note:'M1 起（前面加 8 拍）。主門神持兵器亮相、門神持大旗上場。整首跳完再按下一步（門神回門板、開門）。'});push({ret:true,empty:true,sfx:'door',note:'M1 跳完再按到這一步：金光一閃，門神瞬間回到門板上，門自動打開。\n開門迎客：阿嬤出現在門中間。'});}
+        push({empty:true,note:'M1 起（前面加 8 拍）。主門神持兵器亮相、門神持大旗上場。整首跳完再按下一步（門神回門板、開門）。'});push({ret:true,empty:true,music:null,sfx:'door',note:'M1 跳完再按到這一步：音樂收掉，金光一閃，門神瞬間回到門板上，門自動打開（開門時沒有音樂）。\n開門迎客：阿嬤出現在門中間。'});music=null;}
       else if(h.indexOf('第二階段')===0){phase=2;sec='二、歡樂大掃除';}
       else if(h.indexOf('第三階段')===0){phase=3;sec='三、家庭話劇';}
       else if(h.indexOf('第四階段')===0){phase=4;sec='門神轉場';}
