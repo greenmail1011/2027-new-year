@@ -70,6 +70,13 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC"
 #prop{opacity:0;transition:opacity .6s;background:#fbf3e6}
 #prop.on{opacity:1}
 #prop img{width:100%;height:100%;object-fit:contain}
+/* 手機畫面：手指按「送出」（只在 phone1 顯示） */
+#tap{position:absolute;inset:0;display:none;pointer-events:none;overflow:hidden}
+#prop.p1 #tap{display:block}
+#tap .rip{position:absolute;left:59.4%;top:88.6%;width:7cqh;height:7cqh;margin:-3.5cqh 0 0 -3.5cqh;border-radius:50%;border:.5cqh solid rgba(0,170,80,.75);opacity:0;animation:tapRip 4.2s ease-out infinite}
+#tap .hand{position:absolute;left:60.6%;top:90%;font-size:13cqh;line-height:1;transform:translate(-44%,-6%);opacity:0;animation:tapHand 4.2s ease-in-out infinite;filter:drop-shadow(0 .6cqh .8cqh rgba(0,0,0,.35))}
+@keyframes tapHand{0%{opacity:0;transform:translate(8%,70%)}18%{opacity:1;transform:translate(-30%,25%)}34%{opacity:1;transform:translate(-44%,-6%) scale(1)}42%{opacity:1;transform:translate(-44%,2%) scale(.88)}52%{opacity:1;transform:translate(-44%,-6%) scale(1)}78%{opacity:1;transform:translate(-44%,-6%)}92%,100%{opacity:0;transform:translate(-20%,40%)}}
+@keyframes tapRip{0%,40%{opacity:0;transform:scale(.4)}44%{opacity:1;transform:scale(.6)}70%,100%{opacity:0;transform:scale(2.2)}}
 #title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#ffe7a8;text-shadow:0 .4cqh 2cqh #000;font-family:"Noto Serif TC","Songti TC",serif;pointer-events:none;opacity:0;transition:opacity .8s}
 #title.on{opacity:1}#title{background:radial-gradient(ellipse at center,rgba(10,3,3,.82) 20%,rgba(10,3,3,.35) 70%)}
 /* 標題和旁白字幕同時出現時，標題往上讓 */
@@ -270,7 +277,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <div class="layer" id="cam"></div>
   <div class="layer" id="mist"><i></i><i></i><u></u></div>
   <script>(function(){var u=document.querySelector('#mist u'),s='',r=Math.random;for(var i=0;i<70;i++){var z=(i%9===0?5+r()*3:1.6+r()*2.6).toFixed(1);var x=r()*96,y=r()*93,e=r()*7;if(i%2){x=i%4===1?e:96-e;}else{y=i%4===0?e:93-e;}s+='<b style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;width:'+z+'cqh;height:'+z+'cqh;animation-delay:-'+(r()*1.8).toFixed(2)+'s;animation-duration:'+(1.2+r()*1.4).toFixed(2)+'s"></b>';}u.innerHTML=s;})();</script>
-  <div class="layer" id="prop"><img alt=""></div>
+  <div class="layer" id="prop"><img alt=""><div id="tap"><i class="rip"></i><span class="hand">👆</span></div></div>
   <div class="layer" id="dark"><video id="droneV" class="gv" muted playsinline preload="none" src="video/drone_hall.mp4?v=5"></video></div>
   <div class="layer" id="title"><div class="plq"><b></b><span></span></div></div>
   <div class="layer" id="m2v"></div>
@@ -908,6 +915,7 @@ function render(forward){
   $('stage').classList.toggle('freeze',c.freeze);
   if(c.prop)$('prop').firstChild.src=PROP[c.prop];
   $('prop').classList.toggle('on',!!c.prop);
+  $('prop').classList.toggle('p1',c.prop==='phone1');
   var t=$('title');t.classList.toggle('on',!!c.title);if(c.title)t.classList.toggle('fest',!!c.fest);document.body.classList.toggle('festBg',!!c.fest);
   if(c.title){t.querySelector('b').textContent=c.title;t.querySelector('span').textContent=c.sub||'';}
   var sb=$('subbox');sb.classList.toggle('on',!!c.line&&!(c.nar&&noNar));
