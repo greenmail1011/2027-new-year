@@ -278,7 +278,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <div class="layer" id="mist"><i></i><i></i><u></u></div>
   <script>(function(){var u=document.querySelector('#mist u'),s='',r=Math.random;for(var i=0;i<70;i++){var z=(i%9===0?5+r()*3:1.6+r()*2.6).toFixed(1);var x=r()*96,y=r()*93,e=r()*7;if(i%2){x=i%4===1?e:96-e;}else{y=i%4===0?e:93-e;}s+='<b style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;width:'+z+'cqh;height:'+z+'cqh;animation-delay:-'+(r()*1.8).toFixed(2)+'s;animation-duration:'+(1.2+r()*1.4).toFixed(2)+'s"></b>';}u.innerHTML=s;})();</script>
   <div class="layer" id="prop"><img alt=""><div id="tap"><i class="rip"></i><span class="hand">👆</span></div></div>
-  <div class="layer" id="dark"><video id="droneV" class="gv" muted playsinline preload="none" src="video/drone_hall.mp4?v=8"></video></div>
+  <div class="layer" id="dark"><video id="droneV" class="gv" muted playsinline preload="none" src="video/drone_hall.mp4?v=9"></video></div>
   <div class="layer" id="title"><div class="plq"><b></b><span></span></div></div>
   <div class="layer" id="m2v"></div>
   <div class="layer" id="video"></div>
@@ -418,7 +418,7 @@ var cam=document.getElementById('cam'), SC={};
 /* 寫實背景照片（約 1980 年風格）；讀不到照片時保留上面的插畫 */
 /* 門神影片：gvA＝發光、走出門板、走出鏡頭，剩空門（8 秒）；gvB＝M1 跳完後金光一閃、門神瞬間回到門板（2 秒），播完門自動打開（CSS 兩扇門板） */
 var GVSEL=['.gvA','.gvB','#droneV'],drT=0,drLoop=false; /* droneV＝第 2 步：無人機在龍華廳飛行（70 秒，用 3D 園區場景算圖，無人機從門口二樓起飛），結尾推進到舞台螢幕上的原木門 */
-var GV=['video/gate_walk.mp4?v=2','video/gate_flash.mp4','video/drone_hall.mp4?v=8'],gvEl=null,gvIdx=-1,gvMode=null,gvOpened=false,GVBACK=2000;
+var GV=['video/gate_walk.mp4?v=2','video/gate_flash.mp4','video/drone_hall.mp4?v=9'],gvEl=null,gvIdx=-1,gvMode=null,gvOpened=false,GVBACK=2000;
 function gateVid(c,i){return '<video class="gv '+c+'" muted playsinline preload="none" src="'+GV[i]+'"></video>';}
 var GVP=GV.map(function(u,i){return PHOTOS.then(function(){return ORIG;}).then(function(){return fetch(u);}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
   GV[i]=URL.createObjectURL(b);var v=document.querySelector(GVSEL[i]);if(v&&v!==gvEl)v.src=GV[i];});});
