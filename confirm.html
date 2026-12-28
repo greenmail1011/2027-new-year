@@ -150,6 +150,7 @@ body.sideopen #side{display:block;position:fixed;left:0;right:0;bottom:0;top:aut
 .btn[disabled]{opacity:.5}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0;font-size:13px;align-items:center;color:var(--muted)}
 .quick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 12px;font:inherit;font-size:13px;cursor:pointer}
+.rehstat{margin:12px 0}.rehstat h3{margin:0 0 6px;font-size:16px}.rehstat .rl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.rehstat .pc{border-radius:999px;padding:3px 10px;font-size:13px;border:1px solid var(--line);background:var(--surface)}.rehstat .pc.ok{background:#e3f4ea;border-color:#2f8f5b;color:#1d6b40}.rehstat .pc.part{background:#fff3d6;border-color:#d99a1c;color:#7a5200}.rehstat .pc.zero{background:#fbe6e2;border-color:#c4503f;color:#8a2b1d}
 </style>
 </head>
 <body>
@@ -160,6 +161,7 @@ body.sideopen #side{display:block;position:fixed;left:0;right:0;bottom:0;top:aut
 
   <div class="cards" id="cards"></div>
   <div class="todo" id="todo" hidden style="display:none"></div>
+  <div id="rehstat" class="rehstat"></div>
   <div class="plan" id="plan" hidden><h3>預排檢查</h3><div style="color:var(--muted);font-size:14px">點表格上方的日期，把想排練的日子標成黃框，這裡會馬上告訴你每一天誰有問題、誰一次都來不了。選擇只存在你自己的瀏覽器，不影響別人。</div></div>
 
   <div class="split"><div id="calw" class="splitL"></div><div id="side" class="splitR"></div></div>
@@ -256,6 +258,18 @@ function render(){
   card(core.length+' 人','需要填的人（另有發放禮物組 '+(people.length-core.length)+' 人）');
   card(filled+' 人','已經填過');
   card(none.length+' 人','完全還沒填',none.length>0);
+  // 預定排練日確認進度
+  (function(){var rs=$('rehstat');rs.textContent='';var ks=Object.keys(REH).sort();
+    var ok=[],part=[],zero=[];
+    core.forEach(function(p){var a=ans(p),miss=ks.filter(function(k){return !a[k];});
+      if(!miss.length)ok.push(p);else if(miss.length===ks.length)zero.push({p:p,miss:miss});else part.push({p:p,miss:miss});});
+    var md=function(k){return (+k.slice(5,7))+'/'+(+k.slice(8));};
+    rs.appendChild(el('h3',null,'預定排練日確認進度（'+ks.map(md).join('、')+'，共 '+ks.length+' 天）'));
+    function row(t,list,cls,fn){if(!list.length)return;rs.appendChild(el('div','hint',t));var d=el('div','rl');list.forEach(function(x){d.appendChild(el('span','pc '+cls,fn(x)));});rs.appendChild(d);}
+    row('✅ 全部填完（'+ok.length+' 人）',ok,'ok',function(p){return p.n;});
+    row('🟡 還差幾天（'+part.length+' 人）',part,'part',function(x){return x.p.n+'：差 '+x.miss.map(md).join('、');});
+    row('🔴 一天都還沒填（'+zero.length+' 人）',zero,'zero',function(x){return x.p.n;});
+  })();
   // 待辦
   var td=$('todo');td.textContent='';
   if(false){
