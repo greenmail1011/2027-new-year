@@ -85,9 +85,16 @@ td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{
 .cal .rm{display:block;margin-top:3px;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:0 6px;cursor:pointer}
 .cal .cd.m1{border-top:3px solid var(--accent)}
 .split{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}.splitL{flex:1 1 560px;min-width:0}
-.splitR{flex:0 0 340px;position:sticky;top:8px;max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-@media(max-width:900px){.splitR{flex:1 1 100%;position:static;max-height:none}}
+.splitR{flex:0 0 470px;position:sticky;top:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+@media(max-width:1100px){.splitR{flex:1 1 100%;position:static}}
 .splitR h3{font-family:var(--serif);font-size:20px;margin:0 0 4px}.splitR .hint{color:var(--muted);font-size:14px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sc{display:flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:8px;padding:2px 3px 2px 6px;background:#fff;min-width:0}
+.sc.s-y{background:#E3F3EA;border-color:#9fcdb8}.sc.s-m{background:#FDF0C9;border-color:#e6c46f}.sc.s-n{background:#F9DDD9;border-color:#d99a93}
+.sc .sn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.sc .qb{width:28px;height:28px;font-size:14px;border-radius:6px;padding:0;flex:0 0 28px}
+.sc .qb.nb{font-size:12px;opacity:.45}.sc .qb.nb.has{opacity:1;background:#FFF3D0;border-color:#E0A93B}
+.nrow{grid-column:1 / span 2}.nrow input{width:100%;border:1px solid #E0A93B;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
 .sg{font-family:var(--serif);font-weight:700;background:#EEF2EC;border-radius:6px;padding:1px 8px;margin:10px 0 2px;font-size:14px}
 .sr{flex-wrap:wrap;display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #eef1ed}
 .sr .sn{flex:1;min-width:0;font-weight:700;font-size:14px}.sr .sn small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1.2}
@@ -338,7 +345,7 @@ var LN='初一,初二,初三,初四,初五,初六,初七,初八,初九,初十,�
 var TERM={'2027-01-05':'小寒','2027-01-20':'大寒','2027-02-04':'立春'};
 function lunar(t){var n=Math.round((t-Date.UTC(2027,0,8))/86400000);if(n<0){var d=30+n;return LN[d-1];}
   if(n<=28){return n===0?'十二月':LN[n];}var m=n-29;return m===0?'正月':LN[m];}
-var UNDO=[],REDO=[];
+var UNDO=[],REDO=[],NOTEOPEN={};
 var LBL={y:'可以',m:'不確定',n:'不行'};
 function lblOf(k,v){var d=k.replace('#','');var q=d.split('-');return (+q[1])+'/'+(+q[2])+(k.indexOf('#')>0?' 備註':'')+' → '+(v==null||v===''?'清除':(LBL[v]||v));}
 function doSet(p,k,nv,rec){
@@ -372,22 +379,27 @@ function renderSide(){
   sd.appendChild(el('div','hint','可以 '+y+'　不確定 '+m+'　不行 '+n+'　還沒填 '+e+'（不含發放禮物組）'));
   var notes=people.filter(function(p){return ans(p)[k+'#'];});
   if(notes.length){var nb=el('div','sg','備註');sd.appendChild(nb);notes.forEach(function(p){var l=el('div','hint',p.n+'（'+(ans(p)[k]==='y'?'可以':ans(p)[k]==='m'?'不確定':ans(p)[k]==='n'?'不行':'未填')+'）：'+ans(p)[k+'#']);l.style.cssText='padding:2px 0;color:#7a5a12';sd.appendChild(l);});}
-  function row(p){
-    var cur=ans(p)[k],r=el('div','sr'),nm=el('div','sn',p.n);var sm=[GN[p.g].replace('（暫不用填）','')].concat(p.r).filter(Boolean).join('・');nm.appendChild(el('small',null,sm));r.appendChild(nm);
+  function mkgrid(list){var g=el('div','sgrid');list.forEach(function(p){row(g,p);});sd.appendChild(g);}
+  function row(g,p){
+    var cur=ans(p)[k],note=ans(p)[k+'#']||'';
+    var r=el('div','sc'+(cur?' s-'+cur:'')),nm=el('div','sn',p.n);nm.title=[GN[p.g].replace('（暫不用填）',''),p.r.join('、')].filter(Boolean).join('・')+(note?'\n備註：'+note:'');r.appendChild(nm);
     [['y','✓'],['m','△'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
-      b.onclick=function(){if(!store){alert('資料庫還沒連上，請稍等再試');return;}var nv=(cur===o[0])?null:o[0];b.disabled=true;doSet(p,k,nv).catch(function(){b.disabled=false;});};
+      b.onclick=function(){var nv=(cur===o[0])?null:o[0];b.disabled=true;doSet(p,k,nv).catch(function(){b.disabled=false;});};
       r.appendChild(b);});
-    var ni=el('input',(ans(p)[k+'#']?'has':''));ni.placeholder='備註（例如幾點後可以）';ni.value=ans(p)[k+'#']||'';
-    var commit=function(){var nv=ni.value.trim();if((ans(p)[k+'#']||'')===nv)return;doSet(p,k+'#',nv||null);};
-    ni.onblur=commit;ni.onkeydown=function(e){if(e.key==='Enter'){ni.blur();}};
-    r.appendChild(ni);sd.appendChild(r);
+    var nb=el('button','qb nb'+(note?' has':''),'📝');nb.title=note?'備註：'+note:'加備註';
+    nb.onclick=function(){NOTEOPEN[p.n+k]=!NOTEOPEN[p.n+k];renderSide();};r.appendChild(nb);
+    g.appendChild(r);
+    if(NOTEOPEN[p.n+k]||note&&NOTEOPEN[p.n+k]!==false&&false){
+      var nr=el('div','nrow');var ni=el('input',(note?'has':''));ni.placeholder=p.n+' 的備註（例如幾點後可以）';ni.value=note;
+      var commit=function(){var nv=ni.value.trim();if(note===nv)return;doSet(p,k+'#',nv||null);};
+      ni.onblur=commit;ni.onkeydown=function(e){if(e.key==='Enter'){ni.blur();}};nr.appendChild(ni);g.appendChild(nr);setTimeout(function(){if(!ni.value)ni.focus();},0);
+    }
   }
   var core=people.filter(function(p){return p.g!=='gift';}),todo=core.filter(function(p){return !ans(p)[k];}),done=core.filter(function(p){return ans(p)[k];}),gift=people.filter(function(p){return p.g==='gift';});
   sd.appendChild(el('div','sg','還沒確認（'+todo.length+'）'));
-  if(!todo.length){var okd=el('div','hint','全部都確認了 🎉');okd.style.padding='6px 0';sd.appendChild(okd);}
-  todo.forEach(row);
-  if(done.length){sd.appendChild(el('div','sg','已確認（'+done.length+'）'));done.forEach(row);}
-  if(gift.length){sd.appendChild(el('div','sg','發放禮物組（不必填）'));gift.forEach(row);}
+  if(!todo.length){var okd=el('div','hint','全部都確認了 🎉');okd.style.padding='6px 0';sd.appendChild(okd);}else mkgrid(todo);
+  if(done.length){sd.appendChild(el('div','sg','已確認（'+done.length+'）'));mkgrid(done);}
+  if(gift.length){sd.appendChild(el('div','sg','發放禮物組（不必填）'));mkgrid(gift);}
   var nt=el('div','hint','再按一次同一個按鈕會取消，按錯了可以用上面的「↶ 復原」或鍵盤 Ctrl／⌘＋Z（重做是 Shift＋Z）。每個人下面的格子可以寫那天的備註，寫完按 Enter 或點別處就會存起來。');nt.style.marginTop='8px';sd.appendChild(nt);
 }
 function renderCal(core2){
