@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="2027 教定區新春團拜：1～2 月每個人可參與的時間，一張表看完。">
+<link rel="icon" href="favicon-lian.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-lian.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-lian.png">
+<title>1～2 月出席狀況（唯讀）｜2027 新春團拜</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<style>
+:root{--bg:#F5F7F4;--surface:#fff;--ink:#1F2622;--muted:#5F6A63;--line:#E0E5DF;--accent:#C4362B;--accent-soft:#FDECE9;
+ --yes:#2E7560;--yes-soft:#DCEFE6;--maybe:#B7791F;--maybe-soft:#FBEBC8;--no:#9A4A44;--no-soft:#F3DEDB;--off:#E9ECE8;--blank:#FAFBF9;
+ color-scheme:light;--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+[hidden]{display:none!important}
+.wrap{max-width:none;margin:0 auto;padding:18px 24px 64px}
+h1{font-family:var(--serif);font-size:28px;margin:0;line-height:1.3}
+.eyebrow{font-size:13px;letter-spacing:.12em;color:var(--accent);font-weight:700}
+.lead{color:var(--muted);margin:6px 0 0}
+.status{font-size:13px;color:var(--muted);margin-top:8px}.status.warn{color:var(--accent)}.status.ok{color:#1F7A4D}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.card b{display:block;font-family:var(--serif);font-size:26px;line-height:1.2}.card span{font-size:13px;color:var(--muted)}
+.card.warn b{color:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:none!important;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-left:auto;align-items:center}
+.lg{display:inline-flex;align-items:center;gap:5px}.sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+.todo{display:none!important;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:14px}
+.todo b{color:var(--accent)}
+.todo .nm{display:inline-block;background:#fff;border:1px solid #f0c4be;border-radius:999px;padding:0 10px;margin:2px 4px 2px 0;cursor:pointer;font:inherit;font-size:14px}
+.scroll{overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;max-height:78vh}
+table{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid #eef1ed;text-align:center;padding:0}
+thead th{position:sticky;top:0;background:#fff;z-index:3;font-weight:500}
+thead tr.m th{top:0;background:var(--accent);color:#fff;font-family:var(--serif);font-size:15px;height:28px}
+thead tr.d th{top:28px;height:52px;line-height:1.2;padding:4px 0;min-width:46px}
+thead th .dn{font-family:var(--serif);font-size:17px;font-weight:700;display:block}
+thead th .wd{font-size:12px;color:var(--muted)}
+thead th.sat .wd,thead th.sat .dn{color:var(--accent)}
+thead th.show{background:#FFF3D6}
+thead th.offc{background:var(--off);color:#8a8f8c}
+.nm1{position:sticky;left:0;background:#fff;z-index:2;text-align:left;min-width:132px;max-width:150px;padding:6px 10px;border-right:2px solid var(--line)}
+thead .nm1{z-index:4;top:0}
+.nm1 b{display:block;font-weight:700;cursor:pointer}.nm1 small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+tr.grp td{background:#EEF2EC;text-align:left;font-family:var(--serif);font-weight:700;padding:5px 10px;position:sticky;left:0}
+td.c{height:46px;min-width:46px;cursor:pointer;font-size:18px;font-weight:700;position:relative}
+td.y{background:var(--yes-soft);color:var(--yes)}td.m{background:var(--maybe-soft);color:var(--maybe)}td.n{background:var(--no-soft);color:var(--no)}
+td.e{background:var(--blank);color:#c8cec9;font-size:13px;font-weight:400}td.off{background:var(--off);color:#9aa09c;font-size:12px;font-weight:400;cursor:default}
+td.show.e{background:#FFF8E6}
+td.c i{position:absolute;right:3px;top:1px;font-size:9px;color:var(--accent);font-style:normal}
+tr.sum td,tr.sum th{background:#FBFCFA;font-size:12.5px;height:30px}
+tr.sum .nm1{background:#FBFCFA;font-weight:700}
+.bar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:2px 4px;background:#e7eae6}
+.bar i{display:block}.bar .by{background:var(--yes)}.bar .bm{background:#E0A93B}.bar .bn{background:#C98780}
+td.hot{box-shadow:inset 0 -3px 0 var(--yes)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+th.pick{outline:3px solid #E0A93B;outline-offset:-3px;background:#FFF3D6!important}
+thead th.dh{cursor:pointer}
+td.pickc{box-shadow:inset 3px 0 0 #E0A93B,inset -3px 0 0 #E0A93B}
+tr.cf td{font-size:12px;height:26px;background:#fff}
+td.bad{background:#FDECE9!important;color:var(--accent);font-weight:700}td.good{background:#E3F1EB;color:var(--yes);font-weight:700}
+.plan{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.plan h3{margin:0 0 6px;font-family:var(--serif);font-size:18px}
+.plan .pd{border-top:1px solid #eef1ed;padding:6px 0;font-size:14px}
+.plan .pd b{font-family:var(--serif)}.tag{display:inline-block;border-radius:999px;padding:0 9px;margin:2px 3px 2px 0;font-size:13px}
+.tag.n{background:var(--no-soft);color:var(--no)}.tag.m{background:var(--maybe-soft);color:var(--maybe)}.tag.e{background:#eef1ed;color:#6b746e}
+.plan .ok{color:var(--yes);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 14px}
+.cal .ch{text-align:center;font-size:22px;font-weight:700;color:#4a524d;padding:4px 2px}.cal .ch.s{color:var(--accent)}
+.cal{grid-template-rows:auto;grid-auto-rows:minmax(132px,auto)}.cal .cd{height:auto;min-height:132px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:3px 5px;font-size:12px;cursor:pointer;position:relative;overflow:hidden}
+.cal .cd.x{background:#f3f5f2;color:#b5bbb7;cursor:default}.cal .cd.o{background:var(--off);cursor:default;color:#8a8f8c}
+.cal .cd.blank{border:0;background:none;cursor:default}
+.cal .cd b{font-family:var(--serif);font-size:15px}.cal .cd.sun b,.cal .cd.sat b{color:var(--accent)}
+.cal .cd.cand{border-color:#9bb8ac}.cal .cd.pk{}
+.cal .cd .ct{display:block;line-height:1.35}.cal .cd .miss{display:block;font-weight:700}.cal .cd .miss.bad{color:var(--accent)}.cal .cd .miss.good{color:var(--yes)}
+.cal .ev,.cal .nt,.cal .ct,.cal .miss{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev{display:block;font-size:11px;line-height:1.3;border-radius:3px;padding:0 4px;margin:2px 0;color:#fff;overflow-wrap:anywhere}.ev.c{background:#C95B3E}.ev.d{background:#D9AE4E;color:#3a2e0d}.ev.h{background:#5C9468}.ev.p{background:#8E5BB0}.ev.r{background:#4E7FB5}.ev.w{background:#fff;color:#C4362B;border:1px solid #C4362B}
+.cal .rm{display:block;margin-top:3px;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:0 6px;cursor:pointer}
+.cal .cd.m1{border-top:3px solid var(--accent)}
+.split{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}.splitL{flex:1 1 560px;min-width:0}
+.splitR{flex:0 0 470px;position:sticky;top:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+@media(max-width:1100px){.splitR{flex:1 1 100%;position:static}}
+.splitR h3{font-family:var(--serif);font-size:20px;margin:0 0 4px}.splitR .hint{color:var(--muted);font-size:14px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sc{display:flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:8px;padding:2px 3px 2px 6px;background:#fff;min-width:0}
+.sc.s-y{background:#E3F3EA;border-color:#9fcdb8}.sc.s-m{background:#FDF0C9;border-color:#e6c46f}.sc.s-n{background:#F9DDD9;border-color:#d99a93}
+.sc .sn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:700;line-height:1.25}.sc .sn small{display:block;font-weight:400;font-size:11px;color:#5f6a63;overflow:hidden;text-overflow:ellipsis}
+.sc .qb{width:28px;height:28px;font-size:14px;border-radius:6px;padding:0;flex:0 0 28px}
+.sc .qb.nb{font-size:12px;opacity:.45}.sc .qb.nb.has{opacity:1;background:#FFF3D0;border-color:#E0A93B}
+.nrow{grid-column:1 / span 2}.nrow input{width:100%;border:1px solid #E0A93B;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.sg{font-family:var(--serif);font-weight:700;background:#EEF2EC;border-radius:6px;padding:1px 8px;margin:10px 0 2px;font-size:14px}
+.sr{flex-wrap:wrap;display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #eef1ed}
+.sr .sn{flex:1;min-width:0;font-weight:700;font-size:14px}.sr .sn small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1.2}
+.sr input{flex:1 1 100%;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit;font-size:13px;margin:0 0 2px}
+.sr input.has{background:#FFF8E6;border-color:#E0A93B}
+.chip[disabled]{opacity:.4;cursor:default}
+.qb{width:40px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;color:#8a8f8c}
+.qb.y.on{background:var(--yes);border-color:var(--yes);color:#fff}.qb.m.on{background:#D9942A;border-color:#D9942A;color:#fff}.qb.n.on{background:#B5645D;border-color:#B5645D;color:#fff}
+.cal .cd.sel{box-shadow:0 0 0 3px #3b6fb0}
+.sbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.cal .cd.g1,.cal .cd.g2,.cal .cd.g3,.cal .cd.g0{background:#fff}
+.cal .nt{display:block;font-size:11px;color:#7a5a12;background:#FFF3D0;border-radius:3px;padding:0 4px;margin:2px 0;overflow-wrap:anywhere}
+.cal .cd.orig{border:3px solid #C4362B;background:#FFE1DC!important}.cal .cd.orig b{color:#C4362B}.cal .badge{display:inline-block;background:#C4362B;color:#fff;font-weight:700;font-size:12px;border-radius:5px;padding:0 6px;margin:2px 0}
+.cal .cnt{display:flex;gap:9px;font-size:18px;font-weight:700;line-height:1.35;margin-top:2px}.cal .cnt .y{color:var(--yes)}.cal .cnt .m{color:#C58A12}.cal .cnt .n{color:#B5453B}
+.cal .cd .miss{font-size:14px}
+.calh{font-family:var(--serif);font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:1px 10px;display:inline-block;margin-top:8px}
+@media(max-width:600px){.cal{grid-template-rows:auto;grid-auto-rows:minmax(116px,auto)}.cal .cd{height:auto;min-height:116px;font-size:11px}}
+/* 編輯視窗 */
+.ov{position:fixed;inset:0;background:rgba(20,25,22,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px}
+.sclose{display:none}.cal .rt{display:none}
+@media(max-width:700px){
+.wrap{padding:10px 8px 40px}
+.cal{grid-auto-rows:minmax(62px,auto);gap:3px;background:#9aa8a0;padding:3px;border-radius:10px}.cal .ch{background:#fff;border-radius:6px}.cal .cd{border:1px solid #6f8579!important}.cal .cd.blank{border:0!important}.cal .cd.x{background:#e4e8e5}.cal .cd.cand{background:#fff;border-color:#3f6b57!important;border-width:2px!important}.cal .cd.orig{border-color:#C4362B!important;border-width:3px!important;background:#FFD2CB!important}.cal .cd .rt{display:block}
+.cal .cd{min-height:62px!important;padding:3px 3px;font-size:10px;overflow:hidden}
+.cal .cd small,.cal .cd .ev,.cal .cd .nt,.cal .cd .miss,.cal .cd .ct,.cal .cd .rm{display:none}
+.cal .cd b{font-size:13px}
+.cal .cnt{gap:3px;font-size:11px;flex-wrap:wrap;line-height:1.2}
+.cal .badge{font-size:9px;padding:0 2px;white-space:nowrap;letter-spacing:-1px;max-width:100%;overflow:hidden}.cal .rt{font-size:11px;font-weight:700;color:#8f2218;line-height:1.2}
+.cal .cd.orig{border-width:2px}
+#side{display:none}
+body.sideopen #side{display:block;position:fixed;left:0;right:0;bottom:0;top:auto;max-height:calc(100vh - 170px);max-height:calc(100dvh - 150px);overflow:auto;-webkit-overflow-scrolling:touch;z-index:60;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.28);padding:0 10px calc(70px + env(safe-area-inset-bottom))}
+.splitR .sbar .chip.cl{display:none}
+.sclose{position:sticky;top:0;z-index:2;float:none!important;display:block;width:100%;margin:0 0 6px;background:#fff!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 4px!important;text-align:right}
+.sclose{display:block;float:right;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;font-weight:700}
+.sgrid{grid-template-columns:1fr}
+.sc .qb{width:36px;height:34px;flex:0 0 36px}
+}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{font-family:var(--serif);font-size:21px;margin:0}.sheet .role{color:var(--muted);font-size:13px}
+.mh{font-family:var(--serif);font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:1px 10px;margin:14px 0 6px;font-size:15px}
+.dr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eef1ed;flex-wrap:wrap}
+.dr .dl{width:92px;font-weight:700}.dr .dl small{font-weight:400;color:var(--muted)}
+.dr .dl.sat{color:var(--accent)}
+.opts{display:flex;gap:6px}
+.opt{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;min-width:58px}
+.opt[aria-pressed=true].y{background:var(--yes);border-color:var(--yes);color:#fff}
+.opt[aria-pressed=true].m{background:#D9942A;border-color:#D9942A;color:#fff}
+.opt[aria-pressed=true].n{background:#B5645D;border-color:#B5645D;color:#fff}
+.dr input{flex:1;min-width:120px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.dr.offr{color:#8a8f8c;font-size:13px}
+.act{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:-22px;background:#fff;padding:10px 0 4px}
+.btn{border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;flex:1}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line);flex:0 0 auto}
+.btn[disabled]{opacity:.5}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0;font-size:13px;align-items:center;color:var(--muted)}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 12px;font:inherit;font-size:13px;cursor:pointer}
+.rehstat{margin:12px 0}.rehstat h3{margin:0 0 6px;font-size:16px}.rehstat .rl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.rehstat .pc{border-radius:999px;padding:3px 10px;font-size:13px;border:1px solid var(--line);background:var(--surface)}.rehstat .pc.ok{background:#e3f4ea;border-color:#2f8f5b;color:#1d6b40}.rehstat .pc.part{background:#fff3d6;border-color:#d99a1c;color:#7a5200}.rehstat .pc.zero{background:#fbe6e2;border-color:#c4503f;color:#8a2b1d}
+</style>
+<style>.vo{margin:8px 0 12px;padding:10px 14px;background:#fff4d6;border:1px solid #e3c36a;border-radius:10px;font-weight:700;color:#6b4e00;font-size:15px}.tools,.sbar .chip:not(.cl),.sc .qb,.rm,.sc .nrow,#addd{display:none!important}.sc .nm{pointer-events:none}.nm1 b{cursor:default}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2027 教定區新春團拜｜門神報喜・阿嬤辦桌迎金羊</div>
+  <h1>1～2 月出席狀況</h1>
+  <div class="vo">👀 唯讀版：只能查看，不能修改。要填寫請用自己的專屬連結。</div>
+  <div class="status" id="status">連線中…</div>
+
+  <div class="cards" id="cards"></div>
+  <div class="todo" id="todo" hidden style="display:none"></div>
+  <div id="rehstat" class="rehstat"></div>
+  <div class="plan" id="plan" hidden><h3>預排檢查</h3><div style="color:var(--muted);font-size:14px">點表格上方的日期，把想排練的日子標成黃框，這裡會馬上告訴你每一天誰有問題、誰一次都來不了。選擇只存在你自己的瀏覽器，不影響別人。</div></div>
+
+  <div class="split"><div id="calw" class="splitL"></div><div id="side" class="splitR"></div></div>
+  <div class="tools" hidden>
+    <span id="gf" hidden></span>
+    <span id="addd" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"></span>
+    <span class="legend">
+      <span class="lg"><i class="sw" style="background:var(--yes-soft);border:1px solid var(--yes)"></i>可以</span>
+      <span class="lg"><i class="sw" style="background:var(--maybe-soft);border:1px solid var(--maybe)"></i>不確定</span>
+      <span class="lg"><i class="sw" style="background:var(--no-soft);border:1px solid var(--no)"></i>不行</span>
+      <span class="lg"><i class="sw" style="background:var(--blank);border:1px solid #ccd2cd"></i>還沒填</span>
+    </span>
+  </div>
+  <div class="scroll" hidden><table id="tb"></table></div>
+</div>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+var ROSTER=[{"n": "李冠德", "g": "drama", "r": ["陳老壇主（阿嬤）"]}, {"n": "戴瑋德", "g": "drama", "r": ["阿誠"]}, {"n": "陳羽芯", "g": "drama", "r": ["麗玲"]}, {"n": "徐任佑", "g": "drama", "r": ["小寶"]}, {"n": "劉欣柔", "g": "drama", "r": ["妞妞", "戲劇組（提詞、催場）"]}, {"n": "林佳慧", "g": "drama", "r": ["春嬌"]}, {"n": "黃家倍", "g": "door", "r": ["主門神甲"]}, {"n": "周義順", "g": "door", "r": ["主門神乙"]}, {"n": "陳錦秀", "g": "door", "r": ["門神①組", "人力號召"]}, {"n": "周晴宣", "g": "door", "r": ["門神①組", "服裝道具組（道具組負責人）"]}, {"n": "劉慶明", "g": "door", "r": ["門神②組"]}, {"n": "彭永才", "g": "door", "r": ["門神②組"]}, {"n": "李鉢卿", "g": "door", "r": ["門神③組", "AI 音樂／後製、角色表"]}, {"n": "劉冠麟", "g": "door", "r": ["門神③組", "排練花絮拍攝／剪輯"]}, {"n": "陳志杰", "g": "door", "r": ["門神④組"]}, {"n": "周昱豪", "g": "door", "r": ["門神④組"]}, {"n": "蘇湘澄", "g": "door", "r": ["小門神組"]}, {"n": "陳塏侖", "g": "door", "r": ["小門神組"]}, {"n": "江敏娟", "g": "crew", "r": ["編舞（大掃除、門神）"]}, {"n": "廖德玲", "g": "crew", "r": ["後台道具交接（左側翼）"]}, {"n": "林蜂", "g": "crew", "r": ["後台道具交接（右側翼）", "發送（左區）"]}, {"n": "蔡志涼", "g": "crew", "r": ["門神著裝協助", "發送（右區）"]}, {"n": "莊佳容", "g": "crew", "r": ["門神著裝協助（當天）"]}, {"n": "蔡秉恩", "g": "crew", "r": ["門神著裝協助（當天）"]}, {"n": "林佳津", "g": "crew", "r": ["協助髮妝"]}, {"n": "吳國禎", "g": "crew", "r": ["視聽（播音樂、音效）"]}, {"n": "范植勇", "g": "crew", "r": ["發送（中區）"]}, {"n": "曾玉錦", "g": "crew", "r": ["發送"]}, {"n": "劉治中", "g": "crew", "r": ["發送"]}, {"n": "張德光", "g": "crew", "r": ["交通"]}, {"n": "田濙菁", "g": "crew", "r": ["其他"]}, {"n": "彭子真", "g": "crew", "r": ["幕後工作人員"]}, {"n": "彭建森", "g": "crew", "r": ["幕後工作人員"]}];
+(function(){
+var GIFT=["廖德玲", "林蜂", "蔡志涼", "莊佳容", "蔡秉恩", "林佳津", "吳國禎", "范植勇", "曾玉錦", "劉治中", "張德光"];
+var GN={gift:'發放禮物組（暫不用填）',drama:'戲劇組',door:'門神組',crew:'幕後・發送・其他',other:'其他（調查有填）'};
+var GKEY={gift:'crew',drama:'drama',door:'door',crew:'crew',other:'crew'};
+var OFF={'2027-01-02':'總壇敦化班','2027-01-16':'經理會'};
+var WD='日一二三四五六';
+// 日期：1 月、2 月的週二與週六，加上 2/6 正式演出
+var DATES=[];
+var BASE=['2027-01-02','2027-01-05','2027-01-09','2027-01-10','2027-01-12','2027-01-16','2027-01-17','2027-01-19','2027-01-23','2027-01-24','2027-01-26','2027-01-30','2027-01-31','2027-02-02','2027-02-03','2027-02-04','2027-02-06'];
+// 12/28 會議定案的預定排練日與時間
+var REHS={'2027-01-10':'晚18:30','2027-01-17':'晚18:30','2027-01-24':'13:00','2027-01-30':'晚18:30','2027-01-31':'13:00','2027-02-03':'晚18:30','2027-02-04':'13:00'};
+var REH={'2027-01-10':'晚上 18:30～21:30','2027-01-17':'晚上 18:30～21:30（懺悔班後留下）','2027-01-24':'下午 13:00～15:30','2027-01-30':'晚上 18:30～21:30','2027-01-31':'下午 13:00～15:30','2027-02-03':'晚上 18:30～21:30｜總彩排＋試裝試妝','2027-02-04':'下午 13:00～16:00（暫定）'};
+var extra=[];
+function loadExtra(){var a=[];try{a=JSON.parse(localStorage.getItem('viewExtra')||'[]');}catch(e){}
+  var q=(location.search.match(/[?&]d=([^&]+)/)||[])[1];if(q)q.split(',').forEach(function(x){if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&a.indexOf(x)<0)a.push(x);});extra=a;var pq=(location.search.match(/[?&]p=([^&]+)/)||[])[1];if(pq)pq.split(',').forEach(function(x){if(/^\d{4}-\d{2}-\d{2}$/.test(x))picks[x]=1;});}
+function saveExtra(){try{localStorage.setItem('viewExtra',JSON.stringify(extra));}catch(e){}}
+function buildDates(){
+  var set={};BASE.concat(extra).forEach(function(k){set[k]=1;});
+  // 有人填過的 1～2 月日期也一定顯示
+  Object.keys(rows||{}).forEach(function(id){var a=rows[id].answers||{};Object.keys(a).forEach(function(k){if(/^2027-0[12]-\d\d$/.test(k))set[k]=1;});});
+  DATES=Object.keys(set).sort().map(function(k){var p=k.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return {k:k,m:+p[1],day:+p[2],w:d.getUTCDay(),off:OFF[k]||'',show:k==='2027-02-06',extra:BASE.indexOf(k)<0};});
+}
+var TODAYK=(function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})();
+var EV={
+'2026-12-27':[['上午9點 10.青少年班','c'],['上午9點 11.高中大專班','c'],['上午10點 10.長青班','c'],['（另有4個，截圖未顯示）','c']],
+'2026-12-28':[['下午7:30 戲劇組｜新春活動練習','r']],
+'2026-12-31':[],
+'2027-01-01':[['敦化班(2)','c'],['中華民國開國紀念日／元旦','h']],
+'2027-01-02':[['敦化班(2)','c']],
+'2027-01-03':[['敦化班(2)','c']],
+'2027-01-09':[['基礎來訪籌備會 晚上7:30','c'],['下午7:30 實體｜壇辦班','r'],['下午7:30 這天有衝突要特別留意（新…）','w']],
+'2027-01-10':[['上午9點 分壇經理會','c'],['下午1點 3.經典共修聯誼及美食饗宴','c']],
+'2027-01-13':[['下午7:30 分壇三組會議','c']],
+'2027-01-16':[['點傳師會議(4)','c']],
+'2027-01-17':[['上午8點 年末懺悔班','c']],
+'2027-01-23':[['下午6:30 宏宗年末聚餐','p']],
+'2027-01-24':[['上午9點 11.青少年班','c'],['上午9點 12.高中大專班','c'],['上午11:30 22.青年韜課館','c']],
+'2027-01-26':[],
+'2027-01-28':[],
+'2027-01-30':[],
+'2027-01-31':[],
+'2027-02-03':[['彌勒山試裝＋總彩排','r'],['彌勒山用晚餐','p']],
+'2027-02-04':[['農曆春節假日','h'],['農民節','h'],['立春','h']],
+'2027-02-05':[['農曆除夕','h']],
+'2027-02-06':[['約11:00上台','r'],['農曆春節','h'],['新春團拜','c']]
+};
+var $=function(i){return document.getElementById(i);};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function idOf(name){var b=new TextEncoder().encode(name),h='p';for(var i=0;i<b.length;i++)h+=('0'+b[i].toString(16)).slice(-2);return h;}
+var rows={},store=null,filter='all',people=[],picks={},active=null;
+try{picks=JSON.parse(localStorage.getItem('viewPicks')||'{}');}catch(e){}
+function savePicks(){try{localStorage.setItem('viewPicks',JSON.stringify(picks));}catch(e){}}
+var ORIG=['2027-01-09','2027-01-23','2027-01-26','2027-01-30'];
+var ST={y:'✓',m:'△',n:'✗'};
+
+function buildPeople(){
+  ROSTER.forEach(function(p){if(GIFT.indexOf(p.n)>=0)p.g='gift';});
+  var seen={};people=ROSTER.map(function(p){seen[p.n]=1;return {n:p.n,g:p.g,r:p.r};});
+  Object.keys(rows).forEach(function(id){var r=rows[id];if(!r.name||seen[r.name]||/^測試/.test(r.name))return;seen[r.name]=1;people.push({n:r.name,g:'other',r:[]});});
+}
+function ans(p){var r=rows[idOf(p.n)];return r&&r.answers?r.answers:{};}
+function openDates(){return DATES.filter(function(d){return !d.off;});}
+
+function render(){
+  buildDates();buildPeople();
+  var vis=people.filter(function(p){return filter==='all'||p.g===filter;});
+  // 統計
+  var OD=openDates(),filled=0,none=[],partial=[],core=people.filter(function(p){return p.g!=='gift';});
+  core.forEach(function(p){
+    var a=ans(p),c=OD.filter(function(d){return a[d.k];}).length;
+    if(c===0)none.push(p);else{filled++;if(c<OD.length)partial.push({p:p,miss:OD.filter(function(d){return !a[d.k];})});}
+  });
+  var cs=$('cards');cs.textContent='';
+  function card(b,s,w){var c=el('div','card'+(w?' warn':''));c.appendChild(el('b',null,b));c.appendChild(el('span',null,s));cs.appendChild(c);}
+  card(core.length+' 人','需要填的人（另有發放禮物組 '+(people.length-core.length)+' 人）');
+  card(filled+' 人','已經填過');
+  card(none.length+' 人','完全還沒填',none.length>0);
+  // 預定排練日確認進度
+  (function(){var rs=$('rehstat');rs.textContent='';var ks=Object.keys(REH).sort();
+    var ok=[],part=[],zero=[];
+    core.forEach(function(p){var a=ans(p),miss=ks.filter(function(k){return a[k]!=='y'&&a[k]!=='n';});
+      if(!miss.length)ok.push(p);else if(miss.length===ks.length)zero.push({p:p,miss:miss});else part.push({p:p,miss:miss});});
+    var md=function(k){return (+k.slice(5,7))+'/'+(+k.slice(8));};
+    rs.appendChild(el('h3',null,'預定排練日確認進度（'+ks.map(md).join('、')+'，共 '+ks.length+' 天）'));
+    function row(t,list,cls,fn){if(!list.length)return;rs.appendChild(el('div','hint',t));var d=el('div','rl');list.forEach(function(x){d.appendChild(el('span','pc '+cls,fn(x)));});rs.appendChild(d);}
+    row('✅ 全部填完（'+ok.length+' 人）',ok,'ok',function(p){return p.n;});
+    row('🟡 還差幾天（'+part.length+' 人）',part,'part',function(x){return x.p.n+'：差 '+x.miss.map(md).join('、');});
+    row('🔴 一天都還沒填（'+zero.length+' 人）',zero,'zero',function(x){return x.p.n;});
+  })();
+  // 待辦
+  var td=$('todo');td.textContent='';
+  if(false){
+    td.hidden=false;
+    if(none.length){var d1=el('div');d1.appendChild(el('b',null,'還沒填：'));none.forEach(function(p){var b=el('button','nm',p.n+(p.r.length?'（'+p.r[0]+'）':''));b.onclick=function(){active=active||null;openEdit(p);};d1.appendChild(b);});td.appendChild(d1);}
+  }else td.hidden=true;
+  // 群組篩選
+  var gf=$('gf');gf.textContent='';
+  [['all','全部'],['drama','戲劇組'],['door','門神組'],['crew','幕後・其他'],['gift','發放禮物組']].forEach(function(o){var b=el('button','chip',o[1]);b.setAttribute('aria-pressed',filter===o[0]);b.onclick=function(){filter=o[0];render();};gf.appendChild(b);gf.appendChild(document.createTextNode(' '));});
+  // 加日期
+  var ad=$('addd');ad.textContent='';
+  var di=el('input');di.type='date';di.min='2027-01-01';di.max='2027-02-06';di.style.cssText='border:1px solid var(--line);border-radius:8px;padding:3px 8px;font:inherit;font-size:14px';
+  var db_=el('button','chip','＋加日期');db_.onclick=function(){var v=di.value;if(!v)return;if(!extra.some(function(x){return x===v;})&&BASE.indexOf(v)<0)extra.push(v);active=v;saveExtra();render();};
+  ad.appendChild(di);ad.appendChild(db_);
+  var sun=el('button','chip','＋全部週日');sun.title='加入 1/3、1/10、1/17、1/24、1/31';sun.onclick=function(){['2027-01-03','2027-01-10','2027-01-17','2027-01-24','2027-01-31'].forEach(function(k){if(extra.indexOf(k)<0)extra.push(k);});saveExtra();render();};
+  ad.appendChild(sun);
+  {var rs=el('button','chip','移除所有加入的日期');rs.onclick=function(){extra=[];picks={};saveExtra();savePicks();render();};ad.appendChild(rs);var sh=el('button','chip','複製分享連結（含預定排練日）');sh.onclick=function(){var u=location.origin+location.pathname+'?d='+extra.join(',')+'&p='+Object.keys(picks).join(',');(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){sh.textContent='已複製（含預定排練日）';},function(){prompt('複製這個連結',u);});};ad.appendChild(sh);}
+  // 表格
+  var tb=$('tb');tb.textContent='';
+  var th=el('thead'),r1=el('tr','m'),r2=el('tr','d');
+  var c0=el('th','nm1');c0.rowSpan=2;c0.textContent='姓名';r1.appendChild(c0);
+  var months=[];DATES.forEach(function(d){var m=months[months.length-1];if(m&&m.m===d.m)m.n++;else months.push({m:d.m,n:1});});
+  months.forEach(function(m){var t=el('th',null,m.m+' 月');t.colSpan=m.n;r1.appendChild(t);});
+  DATES.forEach(function(d){
+    var t=el('th',(d.w===6?'sat ':'')+(d.show?'show ':'')+(d.off?'offc ':'dh ')+(picks[d.k]?'pick':''));
+    if(!d.off)t.onclick=function(){active=d.k;render();};
+    t.appendChild(el('span','dn',String(d.day)));
+    t.appendChild(el('span','wd',d.show?'初一演出':d.off?'不排':'（'+WD[d.w]+'）'));
+    if(d.off)t.title='不排練：'+d.off;
+    if(d.extra&&extra.indexOf(d.k)>=0){t.title='加入的日期：連點兩下可移除（已有人填的日期仍會顯示）';t.ondblclick=function(){extra=extra.filter(function(x){return x!==d.k;});saveExtra();render();};}
+    r2.appendChild(t);
+  });
+  th.appendChild(r1);th.appendChild(r2);tb.appendChild(th);
+  var tbd=el('tbody');
+  // 統計列（依目前篩選）
+  var sum=el('tr','sum'),sn=el('th','nm1','統計');sum.appendChild(sn);
+  var best=0,cnt={};
+  DATES.forEach(function(d){
+    var y=0,m=0,n=0,e=0;vis.forEach(function(p){var v=ans(p)[d.k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')n++;else e++;});
+    cnt[d.k]={y:y,m:m,n:n,e:e};if(!d.off&&y>best)best=y;
+  });
+  DATES.forEach(function(d){
+    var t=el('td',d.off?'off':'');
+    if(!d.off){var c=cnt[d.k],tot=vis.length||1;
+      t.appendChild(el('div',null,c.y+(c.m?'＋'+c.m:'')));
+      var bar=el('div','bar');[['by',c.y],['bm',c.m],['bn',c.n]].forEach(function(x){var i=el('i',x[0]);i.style.width=(x[1]/tot*100)+'%';bar.appendChild(i);});t.appendChild(bar);
+      t.title=d.m+'/'+d.day+'：可以 '+c.y+'、不確定 '+c.m+'、不行 '+c.n+'、還沒填 '+c.e;
+      if(c.y===best&&best>0)t.classList.add('hot');
+    }
+    sum.appendChild(t);
+  });
+  tbd.appendChild(sum);
+  var cf=el('tr','cf'),cn0=el('th','nm1','戲劇＋門神 沒到齊');cf.appendChild(cn0);
+  var core2=people.filter(function(p){return p.g==='drama'||p.g==='door';});
+  DATES.forEach(function(d){
+    var t=el('td',d.off?'off':'');
+    if(!d.off){var bad=core2.filter(function(p){return ans(p)[d.k]!=='y';});
+      t.textContent=bad.length?bad.length+' 人':'齊';t.className=bad.length?'bad':'good';
+      t.title=bad.length?bad.map(function(p){var v=ans(p)[d.k];return p.n+(v==='n'?'（不行）':v==='m'?'（不確定）':'（未填）');}).join('、'):'戲劇組與門神組都可以';}
+    cf.appendChild(t);
+  });
+  tbd.appendChild(cf);
+  ['drama','door','crew','other','gift'].forEach(function(g){
+    var list=vis.filter(function(p){return p.g===g;});if(!list.length)return;
+    var gr=el('tr','grp'),gd=el('td',null,GN[g]+'（'+list.length+'）');gd.colSpan=DATES.length+1;gr.appendChild(gd);tbd.appendChild(gr);
+    list.forEach(function(p){
+      var tr=el('tr'),a=ans(p),n=el('th','nm1'),b=el('b',null,p.n);b.onclick=function(){openEdit(p);};n.appendChild(b);
+      if(p.r.length)n.appendChild(el('small',null,p.r.join('、')));tr.appendChild(n);
+      DATES.forEach(function(d){
+        var v=a[d.k],note=a[d.k+'#'],t;
+        if(d.off){t=el('td','c off','不排');}
+        else{t=el('td','c '+(v||'e')+(d.show?' show':'')+(picks[d.k]?' pickc':''),v?ST[v]:'・');
+          if(note){t.appendChild(el('i',null,'●'));t.title=note;}
+          t.onclick=function(){openEdit(p,d.k);};}
+        tr.appendChild(t);
+      });
+      tbd.appendChild(tr);
+    });
+  });
+  tb.appendChild(tbd);
+  renderPlan(core2);renderCal(core2);renderSide();
+}
+function renderPlan(core2){
+  var pl=$('plan'),ds=DATES.filter(function(d){return picks[d.k]&&!d.off;});
+  pl.textContent='';pl.appendChild(el('h3',null,'預排檢查（已選 '+ds.length+' 天）'));
+  if(!ds.length){var h=el('div',null,'點日曆或表格上方的日期，把想排練的日子標成黃框，這裡會告訴你每一天誰有問題、誰一次都來不了。選擇只存在你自己的瀏覽器，不影響別人。');h.style.cssText='color:var(--muted);font-size:14px';pl.appendChild(h);return;}
+  var clr=el('button','chip','清除選擇');clr.onclick=function(){picks={};savePicks();render();};pl.appendChild(clr);
+  ds.forEach(function(d){
+    var row=el('div','pd'),n=[],m=[],e=[];
+    people.forEach(function(p){if(p.g==='gift')return;var v=ans(p)[d.k];if(v==='n')n.push(p.n);else if(v==='m')m.push(p.n);else if(!v)e.push(p.n);});
+    row.appendChild(el('b',null,d.m+'/'+d.day+'（'+WD[d.w]+'）'+(d.show?' 初一演出':'')+'　'));
+    if(!n.length&&!m.length&&!e.length)row.appendChild(el('span','ok','全員都可以'));
+    [['n','不行',n],['m','不確定',m],['e','還沒填',e]].forEach(function(x){if(x[2].length){row.appendChild(document.createTextNode(' '));x[2].forEach(function(nm){row.appendChild(el('span','tag '+x[0],nm+'（'+x[1]+'）'));});}});
+    pl.appendChild(row);
+  });
+  var zero=people.filter(function(p){return p.g!=='gift'&&ds.every(function(d){return ans(p)[d.k]!=='y';});});
+  var z=el('div','pd');z.appendChild(el('b',null,'選的這幾天一天都來不了：'));
+  if(!zero.length)z.appendChild(el('span','ok','沒有'));else zero.forEach(function(p){z.appendChild(el('span','tag n',p.n));});
+  pl.appendChild(z);
+  var few=el('div','pd');few.appendChild(el('b',null,'只能來一天：'));var f1=people.filter(function(p){return p.g!=='gift'&&ds.filter(function(d){return ans(p)[d.k]==='y';}).length===1;});
+  if(!f1.length)few.appendChild(el('span','ok','沒有'));else f1.forEach(function(p){few.appendChild(el('span','tag m',p.n));});
+  pl.appendChild(few);
+}
+var LN='初一,初二,初三,初四,初五,初六,初七,初八,初九,初十,十一,十二,十三,十四,十五,十六,十七,十八,十九,二十,廿一,廿二,廿三,廿四,廿五,廿六,廿七,廿八,廿九,三十'.split(',');
+var TERM={'2027-01-05':'小寒','2027-01-20':'大寒','2027-02-04':'立春'};
+function lunar(t){var n=Math.round((t-Date.UTC(2027,0,8))/86400000);if(n<0){var d=30+n;return LN[d-1];}
+  if(n<=28){return n===0?'十二月':LN[n];}var m=n-29;return m===0?'正月':LN[m];}
+var UNDO=[],REDO=[],NOTEOPEN={},GIFTOPEN=false;
+var LBL={y:'可以',m:'不確定',n:'不行'};
+function lblOf(k,v){var d=k.replace('#','');var q=d.split('-');return (+q[1])+'/'+(+q[2])+(k.indexOf('#')>0?' 備註':'')+' → '+(v==null||v===''?'清除':(LBL[v]||v));}
+function doSet(p,k,nv,rec){return Promise.reject(new Error('view-only'));
+  if(!store){alert('資料庫還沒連上，請稍等再試');return Promise.reject();}
+  var a=ans(p),dk=k,old=a[dk];if(old===undefined)old=null;if(nv===''||nv===undefined)nv=null;
+  if(old===nv)return Promise.resolve();
+  return store.set(idOf(p.n),p,dk,nv,!!rows[idOf(p.n)]).then(function(){
+    if(rec!==false){UNDO.push({p:p,k:dk,old:old,nv:nv});if(UNDO.length>100)UNDO.shift();REDO=[];}
+    if(typeof renderSide==='function')renderSide();
+  });
+}
+function undo(){var a=UNDO.pop();if(!a)return;doSet(a.p,a.k,a.old,false).then(function(){REDO.push(a);renderSide();},function(){UNDO.push(a);});}
+function redo(){var a=REDO.pop();if(!a)return;doSet(a.p,a.k,a.nv,false).then(function(){UNDO.push(a);renderSide();},function(){REDO.push(a);});}
+document.addEventListener('keydown',function(e){
+  var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
+  if(!(e.metaKey||e.ctrlKey))return;var key=(e.key||'').toLowerCase();
+  if(key==='z'&&!e.shiftKey){e.preventDefault();undo();}else if((key==='z'&&e.shiftKey)||key==='y'){e.preventDefault();redo();}
+});
+function renderSide(){
+  var sd=$('side');sd.textContent='';
+  var d=DATES.filter(function(x){return x.k===active&&!x.off;})[0];
+  if(!d){sd.appendChild(el('h3',null,'逐一確認'));sd.appendChild(el('div','hint','點日曆上的一天'));return;}
+  var k=d.k;
+  var cb=el('button','sclose','✕ 關閉');cb.onclick=function(){document.body.classList.remove('sideopen');};sd.appendChild(cb);
+  sd.appendChild(el('h3',null,d.m+'/'+d.day+'（'+WD[d.w]+'）'+(d.show?' 初一演出':'')));
+  if(REH[k]){var rh=el('div','hint','預定排練：'+REH[k]);rh.style.cssText='font-weight:700;color:#C4362B;margin-bottom:4px';sd.appendChild(rh);}
+  var ev=(EV[k]||[]);if(ev.length){var ed=el('div','hint',ev.map(function(e){return e[0];}).join('；'));ed.style.marginBottom='4px';sd.appendChild(ed);}
+  var bar=el('div','sbar'),pk=el('button','chip',picks[k]?'✔ 預定排練（點一下取消）':'標記為預定排練');pk.setAttribute('aria-pressed',!!picks[k]);pk.onclick=function(){if(picks[k])delete picks[k];else picks[k]=1;savePicks();render();};bar.appendChild(pk);
+  var ub=el('button','chip','↶ 復原');ub.disabled=!UNDO.length;ub.title=UNDO.length?'復原：'+UNDO[UNDO.length-1].p.n+' '+lblOf(UNDO[UNDO.length-1].k,UNDO[UNDO.length-1].nv)+'（Ctrl/⌘+Z）':'沒有可以復原的操作';ub.onclick=undo;
+  var rb=el('button','chip','↷ 重做');rb.disabled=!REDO.length;rb.title=REDO.length?'重做：'+REDO[REDO.length-1].p.n+' '+lblOf(REDO[REDO.length-1].k,REDO[REDO.length-1].nv)+'（Ctrl/⌘+Shift+Z）':'沒有可以重做的操作';rb.onclick=redo;bar.appendChild(ub);bar.appendChild(rb);
+  var cl=el('button','chip cl','關閉');cl.onclick=function(){active=null;render();};bar.appendChild(cl);sd.appendChild(bar);
+  var y=0,m=0,n=0,e=0;people.forEach(function(p){if(p.g==='gift')return;var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')n++;else e++;});
+  sd.appendChild(el('div','hint','✓ '+y+'　△ '+m+'　✗ '+n+'　未填 '+e));
+  var notes=people.filter(function(p){return ans(p)[k+'#'];});
+  if(notes.length){var nb=el('div','sg','備註');sd.appendChild(nb);notes.forEach(function(p){var l=el('div','hint',p.n+'（'+(ans(p)[k]==='y'?'可以':ans(p)[k]==='m'?'不確定':ans(p)[k]==='n'?'不行':'未填')+'）：'+ans(p)[k+'#']);l.style.cssText='padding:2px 0;color:#7a5a12';sd.appendChild(l);});}
+  function mkgrid(list){var g=el('div','sgrid');list.forEach(function(p){row(g,p);});sd.appendChild(g);}
+  function row(g,p){
+    var cur=ans(p)[k],note=ans(p)[k+'#']||'';
+    var r=el('div','sc'+(cur?' s-'+cur:'')),nm=el('div','sn',p.n);nm.title=[GN[p.g].replace('（暫不用填）',''),p.r.join('、')].filter(Boolean).join('・')+(note?'\n備註：'+note:'');r.appendChild(nm);
+    [['y','✓'],['m','△'],['n','✗']].forEach(function(o){var b=el('button','qb '+o[0]+(cur===o[0]?' on':''),o[1]);b.title=o[0]==='y'?'可以':o[0]==='m'?'不確定':'不行';
+      b.onclick=function(){var nv=(cur===o[0])?null:o[0];b.disabled=true;doSet(p,k,nv).catch(function(){b.disabled=false;});};
+      r.appendChild(b);});
+    var nb=el('button','qb nb'+(note?' has':''),'📝');nb.title=note?'備註：'+note:'加備註';
+    nb.onclick=function(){NOTEOPEN[p.n+k]=!NOTEOPEN[p.n+k];renderSide();};r.appendChild(nb);
+    g.appendChild(r);
+    if(NOTEOPEN[p.n+k]||note&&NOTEOPEN[p.n+k]!==false&&false){
+      var nr=el('div','nrow');var ni=el('input',(note?'has':''));ni.placeholder=p.n+' 的備註（例如幾點後可以）';ni.value=note;
+      var commit=function(){var nv=ni.value.trim();if(note===nv)return;doSet(p,k+'#',nv||null);};
+      ni.onblur=commit;ni.onkeydown=function(e){if(e.key==='Enter'){ni.blur();}};nr.appendChild(ni);g.appendChild(nr);setTimeout(function(){if(!ni.value)ni.focus();},0);
+    }
+  }
+  var core=people.filter(function(p){return p.g!=='gift';}),todo=core.filter(function(p){return !ans(p)[k];}),done=core.filter(function(p){return ans(p)[k];}),gift=people.filter(function(p){return p.g==='gift';});
+  [['drama','戲劇組'],['door','門神組'],['crew','幕後・其他']].forEach(function(gg){
+    var list=core.filter(function(p){return p.g===gg[0]||(gg[0]==='crew'&&p.g==='other');});if(!list.length)return;
+    var fin=list.filter(function(p){return ans(p)[k];}).length;
+    sd.appendChild(el('div','sg',gg[1]+'（'+fin+'／'+list.length+'）'));mkgrid(list);});
+  if(gift.length){var gh=el('div','sg',(GIFTOPEN?'▼ ':'▶ ')+'發放禮物組（不必填）'+(GIFTOPEN?'':'　'+gift.filter(function(p){return ans(p)[k];}).length+'／'+gift.length+' 已填'));gh.style.cursor='pointer';gh.onclick=function(){GIFTOPEN=!GIFTOPEN;renderSide();};sd.appendChild(gh);if(GIFTOPEN)mkgrid(gift);}
+}
+function renderCal(core2){
+  var w=$('calw');w.textContent='';
+  var req=people.filter(function(p){return p.g!=='gift';});
+  var byK={};DATES.forEach(function(d){byK[d.k]=d;});
+  var g=el('div','cal');'日一二三四五六'.split('').forEach(function(x,i){g.appendChild(el('div','ch'+(i===0||i===6?' s':''),x));});
+  var t0=Date.UTC(2026,11,27),t1=Date.UTC(2027,1,6);
+  for(var t=t0;t<=t1;t+=86400000){(function(t){
+    var D=new Date(t),yy=D.getUTCFullYear(),mm=D.getUTCMonth()+1,day=D.getUTCDate(),wd=D.getUTCDay();
+    var k=yy+'-'+('0'+mm).slice(-2)+'-'+('0'+day).slice(-2),dt=byK[k];
+    var c=el('div','cd'+(wd===0?' sun':'')+(wd===6?' sat':'')+(day===1?' m1':''));
+    var nb=el('b',null,(day===1||t===t0)?mm+'/'+day:String(day));c.appendChild(nb);var lu=el('small',null,'（'+(TERM[k]||lunar(t))+'）');lu.style.cssText='color:#8a8f8c;font-size:11px;margin-left:3px';c.appendChild(lu);
+    var tt=[mm+'/'+day+'（'+WD[wd]+'）'];(k<TODAYK?[]:(EV[k]||[])).forEach(function(e){var x=el('span','ev '+e[1],e[0]);x.title=e[0];c.appendChild(x);tt.push(e[0]);});function fin(){if(typeof extraT!=='undefined')tt.push(extraT);c.title=tt.join('\n');g.appendChild(c);}
+    if(yy===2026){fin();return;}
+    if(dt&&dt.off){c.classList.add('o');c.insertBefore(el('span','ct','不排：'+dt.off),c.children[1]||null);fin();return;}
+    if(dt){c.classList.add('cand');if(picks[k])c.classList.add('pk');
+      var y=0,m=0,nn=0;req.forEach(function(p){var v=ans(p)[k];if(v==='y')y++;else if(v==='m')m++;else if(v==='n')nn++;});
+      if(dt.show)c.appendChild(el('span','ct','★初一演出'));
+      var cn=el('div','cnt');[['y','✓'+y],['m','△'+m],['n','✗'+nn]].forEach(function(x){cn.appendChild(el('span',x[0],x[1]));});c.appendChild(cn);var nc=people.filter(function(p){return ans(p)[k+'#'];}).length;if(nc){var shown=0;people.forEach(function(p){var q=ans(p)[k+'#'];if(q&&shown<3){shown++;var nn_=el('span','nt',p.n+'：'+q);nn_.title=p.n+'：'+q;c.appendChild(nn_);}if(q)tt.push('備註 '+p.n+'：'+q);});if(nc>3)c.appendChild(el('span','ct','…還有 '+(nc-3)+' 則備註'));}
+      var badl=core2.filter(function(p){return ans(p)[k]!=='y';}),bad=badl.length;var anyd=core2.some(function(p){return ans(p)[k];});c.classList.add(!anyd?'g0':bad===0?'g1':bad<=2?'g2':'g3');
+      c.appendChild(el('span','miss '+(bad?'bad':'good'),bad?'缺 '+bad+' 人':'戲劇門神齊'));
+      tt.push(bad?'戲劇＋門神 沒確定可以：'+badl.map(function(p){return p.n;}).join('、'):'戲劇與門神都可以');tt.push('可以 '+y+'、不確定 '+m+'、不行 '+nn);
+      if(picks[k]||REH[k]){c.classList.add('orig');c.insertBefore(el('span','rt',REHS[k]||''),c.children[1]||null);var rt=el('span','ct',(REH[k]||'').replace(/（.*$/,'').replace('｜',' '));if(REH[k])c.insertBefore(rt,c.children[1]||null);c.insertBefore(el('span','badge','預定排練'),c.children[1]||null);}if(k===active)c.classList.add('sel');c.onclick=function(){active=k;document.body.classList.add('sideopen');render();};
+      if(dt.extra&&extra.indexOf(k)>=0){var x=el('button','rm','✕ 移除');x.onclick=function(e){e.stopPropagation();extra=extra.filter(function(q){return q!==k;});delete picks[k];saveExtra();savePicks();render();};c.appendChild(x);}
+    }else{tt.push('非排練候選日');}
+    fin();})(t);}
+  w.appendChild(g);
+}
+
+// ── 編輯 ──
+var cur=null,draft={};
+function openEdit(p,focusKey){return;
+  cur=p;var a=ans(p);draft={};Object.keys(a).forEach(function(k){draft[k]=a[k];});
+  var s=$('sheet');s.textContent='';
+  s.appendChild(el('h2',null,p.n));if(p.r.length)s.appendChild(el('div','role',p.r.join('、')));
+  s.appendChild(el('div','role','每一天選「可以／不確定／不行」。時間可以的日子請都選「可以」。'));
+  var q=el('div','quick');q.appendChild(document.createTextNode('快速：'));
+  [['y','全部可以'],['n','全部不行']].forEach(function(o){var b=el('button',null,o[1]);b.onclick=function(){openDates().forEach(function(d){draft[d.k]=o[0];});paint();};q.appendChild(b);});
+  var bc=el('button',null,'清空');bc.onclick=function(){openDates().forEach(function(d){delete draft[d.k];});paint();};q.appendChild(bc);
+  s.appendChild(q);
+  var body=el('div');body.id='eb';s.appendChild(body);
+  var ac=el('div','act'),cn=el('button','btn g','取消'),sv=el('button','btn','儲存');sv.id='sv';
+  cn.onclick=closeEdit;sv.onclick=save;ac.appendChild(cn);ac.appendChild(sv);s.appendChild(ac);
+  $('ov').hidden=false;document.body.style.overflow='hidden';paint(focusKey);
+}
+function paint(focusKey){
+  var body=$('eb');body.textContent='';var lastM=0;
+  DATES.forEach(function(d){
+    if(d.m!==lastM){body.appendChild(el('div','mh',d.m+' 月'));lastM=d.m;}
+    var r=el('div','dr'+(d.off?' offr':'')),l=el('div','dl'+(d.w===6?' sat':''),d.m+'/'+d.day);l.appendChild(el('small',null,'（'+WD[d.w]+'）'+(d.show?'初一':'')));r.appendChild(l);
+    if(d.off){r.appendChild(document.createTextNode('不排練：'+d.off));}
+    else{
+      var o=el('div','opts');[['y','可以'],['m','不確定'],['n','不行']].forEach(function(x){
+        var b=el('button','opt '+x[0],x[1]);b.setAttribute('aria-pressed',draft[d.k]===x[0]);
+        b.onclick=function(){if(draft[d.k]===x[0])delete draft[d.k];else draft[d.k]=x[0];paint(d.k);};o.appendChild(b);});
+      r.appendChild(o);
+      var inp=el('input');inp.placeholder='備註（選填，例如幾點後才可以）';inp.value=draft[d.k+'#']||'';
+      inp.oninput=function(){if(inp.value.trim())draft[d.k+'#']=inp.value.trim();else delete draft[d.k+'#'];};r.appendChild(inp);
+    }
+    r.id='dr-'+d.k;body.appendChild(r);
+  });
+  if(focusKey){var f=$('dr-'+focusKey);if(f&&!paint.done){f.scrollIntoView({block:'center'});}}
+}
+function closeEdit(){$('ov').hidden=true;document.body.style.overflow='';cur=null;}
+$('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeEdit();});
+function save(){
+  if(!store||!cur)return;var btn=$('sv');btn.disabled=true;btn.textContent='儲存中…';
+  var p=cur,out={};
+  DATES.forEach(function(d){if(d.off)return;if(draft[d.k])out[d.k]=draft[d.k];if(draft[d.k+'#'])out[d.k+'#']=draft[d.k+'#'];});
+  var old=ans(p),del=[];Object.keys(old).forEach(function(k){var base=k.replace('#','');if(DATES.some(function(d){return d.k===base&&!d.off;})&&!(k in out))del.push(k);});
+  store.save(idOf(p.n),p,out,del,!!rows[idOf(p.n)]).then(function(){closeEdit();},function(e){btn.disabled=false;btn.textContent='儲存';alert('儲存失敗，請稍後再試（'+(e&&e.code||'錯誤')+'）');});
+}
+
+// ── 資料庫（與排練調查共用同一份資料，所以那邊填過的會直接出現在這裡）──
+function status(t,cls){var s=$('status');s.textContent=t;s.className='status'+(cls?' '+cls:'');}
+function onRows(list){rows={};list.forEach(function(r){if(r&&r.name)rows[idOf(r.name)]=r;});render();}
+var B='https://www.gstatic.com/firebasejs/12.19.0/';
+var CFG={apiKey:'AIzaSyC92LrFKqAp8nRAmNmH6uWNE1nWUNUkBBs',authDomain:'rehearsal-2027.firebaseapp.com',projectId:'rehearsal-2027',storageBucket:'rehearsal-2027.firebasestorage.app',messagingSenderId:'835466650574',appId:'1:835466650574:web:71aaa7357ef97829fc419f'};
+var imp=new Function('u','return import(u)');
+loadExtra();render();
+Promise.all([imp(B+'firebase-app.js'),imp(B+'firebase-firestore.js')]).then(function(m){
+  var A=m[0],F=Object.assign({},m[1],{setDoc:function(){return Promise.reject(new Error('唯讀版不能修改'));}}),db=F.getFirestore(A.initializeApp(CFG,'confirm')),col=F.collection(db,'rehearsal');
+  F.onSnapshot(col,function(s){onRows(s.docs.map(function(d){return d.data();}));status('已連線：大家更新的資料會即時同步','ok');},function(e){status('資料庫讀取失敗（'+(e.code||'錯誤')+'），請重新整理','warn');});
+  function NOTE0(id){var n=rows[id]&&rows[id].note;return typeof n==='string'?n.slice(0,300):'';} // 資料庫規則要求一定要有 note（排練調查頁的備註），沒有就送空字串，有就原樣保留
+  store={set:function(id,p,k,v,exists){
+    var a={};a[k]=v===null?F.deleteField():v;
+    var data={name:p.n,answers:a,note:NOTE0(id),updatedAt:F.serverTimestamp()};if(!exists)data.group=GKEY[p.g]||'crew';
+    return F.setDoc(F.doc(col,id),data,{merge:true}).then(function(){});
+  },save:function(id,p,out,del,exists){
+    var data={name:p.n,answers:out,note:NOTE0(id),updatedAt:F.serverTimestamp()};
+    if(!exists)data.group=GKEY[p.g]||'crew';
+    // answers 以整包取代前先合併：保留不在本頁日期內的舊答案（例如 11、12 月）
+    var cur=(rows[id]&&rows[id].answers)||{},merged={};Object.keys(cur).forEach(function(k){merged[k]=cur[k];});
+    del.forEach(function(k){delete merged[k];});Object.keys(out).forEach(function(k){merged[k]=out[k];});
+    data.answers=merged;
+    return F.setDoc(F.doc(col,id),data,{merge:true}).then(function(){});
+  }};
+},function(){status('目前連不上資料庫，只能看，還不能更新','warn');});
+})();
+</script>
+</body>
+</html>
