@@ -709,6 +709,10 @@ $('submit').onclick=function(){
   if(!me||!store)return;
   saving=true;updateProgress();
   var clean={};OPEN.forEach(function(x){if(answers[x.k])clean[x.k]=answers[x.k];var d=(answers[x.k+DN]||'').trim();if(d)clean[x.k+DN]=d.slice(0,40);});
+  // 保留本頁日期範圍以外的答案（例如 1/31、2/3、2/4 等由其他頁填的），避免整包覆蓋掉
+  var inOpen={};OPEN.forEach(function(x){inOpen[x.k]=1;});
+  var cur0=(rows[idOf(me.name)]&&rows[idOf(me.name)].answers)||{};
+  Object.keys(cur0).forEach(function(k){var base=k.slice(-1)===DN?k.slice(0,-1):k;if(!inOpen[base]&&cur0[k])clean[k]=cur0[k];});
   var data={name:me.name,group:me.group,answers:clean,note:($('note').value||'').slice(0,300)};
   var was=!!rows[idOf(me.name)];
   store.save(idOf(me.name),data).then(function(){
